@@ -1,10 +1,10 @@
-# Solution format 1. The format is specified in docs/solution-format.md.
+# Solution format 2. The format is specified in docs/solution-format.md.
 [solution]
 id = "com.facthory.patient_cohort_engine"
 title = "Patient Cohort Engine"
 title_de = "Patientenkohorten-Engine"
-version = "0.2.0"
-contract = "1"
+version = "0.3.0"
+contract = "2"
 packs = ["healthcare"]
 schema = "patient_cohort_engine"
 licence = "Apache-2.0"
@@ -21,12 +21,14 @@ instructions = "skills/patient_cohort_engine.md"
 
 # Sample tables. All synthetic, generated for this repository (CC0-1.0); see data/README.md.
 # `required` is true when a query that reads the table cannot run without the column.
+# `stage`, `built_from` and `built_by` give each table's lineage: raw, extracted, curated.
 
 [[table]]
 name = "notes"
 sample = "data/sample/notes.parquet"
 synthetic = true
 licence = "CC0-1.0"
+stage = "raw"
 columns = [
   { name = "note_id", type = "VARCHAR", required = true },
   { name = "subject_id", type = "VARCHAR", required = true },
@@ -41,6 +43,8 @@ name = "posology"
 sample = "data/sample/posology.parquet"
 synthetic = true
 licence = "CC0-1.0"
+stage = "extracted"
+built_from = ["notes"]
 columns = [
   { name = "note_id", type = "VARCHAR", required = true },
   { name = "subject_id", type = "VARCHAR", required = true },
@@ -60,6 +64,8 @@ name = "clinical_entities"
 sample = "data/sample/clinical_entities.parquet"
 synthetic = true
 licence = "CC0-1.0"
+stage = "extracted"
+built_from = ["notes"]
 columns = [
   { name = "note_id", type = "VARCHAR", required = true },
   { name = "subject_id", type = "VARCHAR", required = true },
@@ -74,6 +80,9 @@ name = "graph_nodes"
 sample = "data/sample/graph_nodes.parquet"
 synthetic = true
 licence = "CC0-1.0"
+stage = "curated"
+built_from = ["notes", "posology", "clinical_entities"]
+built_by = "build_graph_nodes"
 columns = [
   { name = "node_id", type = "VARCHAR", required = true },
   { name = "node_type", type = "VARCHAR", required = true },
@@ -87,6 +96,9 @@ name = "graph_edges"
 sample = "data/sample/graph_edges.parquet"
 synthetic = true
 licence = "CC0-1.0"
+stage = "curated"
+built_from = ["notes", "posology", "clinical_entities"]
+built_by = "build_graph_edges"
 columns = [
   { name = "edge_id", type = "VARCHAR", required = false },
   { name = "source_id", type = "VARCHAR", required = true },
@@ -251,8 +263,8 @@ columns = [
   { name = "valid_from", type = "DATE" },
   { name = "valid_to", type = "DATE" },
   { name = "evidence_document_id", type = "VARCHAR" },
-  { name = "evidence_start", type = "BIGINT" },
-  { name = "evidence_end", type = "BIGINT" },
+  { name = "evidence_start", type = "INTEGER" },
+  { name = "evidence_end", type = "INTEGER" },
   { name = "confidence", type = "DOUBLE" },
   { name = "properties", type = "VARCHAR" },
 ]
@@ -305,6 +317,193 @@ columns = [
 params = [
   { name = "drug_name", type = "text", default = "warfarin", nonempty = true, max = 128 },
 ]
+
+# Queries of the drug_interaction analysis. cohort_narrowing reads only sample tables, so it
+# has a case of its own. The other three read `cohort`, a kept result that is no table: the
+# analysis cases run them.
+
+[[query]]
+name = "cohort_narrowing"
+title = "How the drug-interaction cohort narrows"
+title_de = "Wie sich die Kohorte Medikament mit Wechselwirkung eingrenzt"
+sql = "src/patient_cohort_engine/sql/cohort_narrowing.sql"
+reads = ["graph_nodes", "graph_edges"]
+answer = "narrowing"
+ordered = true
+aggregated = true
+columns = [
+  { name = "step", type = "INTEGER" },
+  { name = "key", type = "VARCHAR" },
+  { name = "patients", type = "BIGINT" },
+]
+params = [
+  { name = "primary_drug", type = "text", default = "warfarin", nonempty = true, max = 128 },
+  { name = "interacting_terms", type = "text", default = "ibuprofen,naproxen,diclofenac,indometacin,ketorolac,aspirin,ketoprofen,dexketoprofen,meloxicam", nonempty = true, max = 1024 },
+]
+
+[[query]]
+name = "cohort_makeup"
+title = "Make-up of the cohort"
+title_de = "Zusammensetzung der Kohorte"
+sql = "src/patient_cohort_engine/sql/cohort_makeup.sql"
+reads = ["cohort", "notes"]
+answer = "makeup"
+ordered = true
+aggregated = true
+columns = [
+  { name = "dimension", type = "VARCHAR" },
+  { name = "value", type = "VARCHAR" },
+  { name = "patients", type = "BIGINT" },
+]
+params = []
+
+[[query]]
+name = "cohort_connections"
+title = "Connections between the cohort's patients and their drugs"
+title_de = "Verbindungen zwischen den Patienten der Kohorte und ihren Medikamenten"
+sql = "src/patient_cohort_engine/sql/cohort_connections.sql"
+reads = ["cohort", "graph_nodes", "graph_edges"]
+answer = "connections"
+ordered = true
+columns = [
+  { name = "source_id", type = "VARCHAR" },
+  { name = "source_label", type = "VARCHAR" },
+  { name = "source_type", type = "VARCHAR" },
+  { name = "target_id", type = "VARCHAR" },
+  { name = "target_label", type = "VARCHAR" },
+  { name = "target_type", type = "VARCHAR" },
+  { name = "relationship", type = "VARCHAR" },
+  { name = "source_connections", type = "BIGINT" },
+  { name = "target_connections", type = "BIGINT" },
+  { name = "nodes_total", type = "BIGINT" },
+]
+params = [
+  { name = "max_nodes", type = "integer", default = 300, max = 300 },
+]
+
+[[query]]
+name = "cohort_evidence"
+title = "Where the notes support the cohort"
+title_de = "Wo die Notizen die Kohorte belegen"
+sql = "src/patient_cohort_engine/sql/cohort_evidence.sql"
+reads = ["cohort", "graph_edges", "notes"]
+answer = "evidence"
+ordered = true
+columns = [
+  { name = "subject_id", type = "VARCHAR" },
+  { name = "note_id", type = "VARCHAR" },
+  { name = "event_date", type = "DATE" },
+  { name = "fact", type = "VARCHAR" },
+  { name = "kind", type = "VARCHAR" },
+  { name = "start", type = "INTEGER" },
+  { name = "end", type = "INTEGER" },
+  { name = "text", type = "VARCHAR" },
+]
+params = []
+
+# The analysis: the tables an app needs to show a patient cohort. The steps run in order; each
+# kept table can be read by the steps after it. The criteria are the parameters of the
+# question's query, cohort_drug_interaction.
+
+[[analysis]]
+name = "drug_interaction"
+title = "Drug together with an interacting drug"
+title_de = "Medikament zusammen mit einem interagierenden Medikament"
+question = "cohort"
+
+[[analysis.step]]
+query = "build_graph_nodes"
+keep = "graph_nodes"
+stage = "curated"
+
+[[analysis.step]]
+query = "build_graph_edges"
+keep = "graph_edges"
+stage = "curated"
+
+[[analysis.step]]
+query = "cohort_drug_interaction"
+keep = "cohort"
+stage = "result"
+
+[[analysis.step]]
+query = "cohort_narrowing"
+keep = "narrowing"
+stage = "result"
+
+[[analysis.step]]
+query = "cohort_makeup"
+keep = "makeup"
+stage = "result"
+
+[[analysis.step]]
+query = "cohort_connections"
+keep = "connections"
+stage = "result"
+
+[[analysis.step]]
+query = "cohort_evidence"
+keep = "evidence"
+stage = "result"
+
+# The app: what it shows and which kept tables it reads. Its files come later.
+
+[app]
+title = "Patient cohort"
+title_de = "Patientenkohorte"
+analyses = ["drug_interaction"]
+
+[[app.table]]
+name = "cohort"
+result = "cohort"
+key = "subject_id"
+
+[[app.table]]
+name = "narrowing"
+result = "narrowing"
+
+[[app.table]]
+name = "makeup"
+result = "makeup"
+
+[[app.table]]
+name = "connections"
+result = "connections"
+
+[[app.table]]
+name = "evidence"
+result = "evidence"
+key = "subject_id"
+
+[[app.section]]
+name = "criteria"
+title = "Criteria"
+title_de = "Kriterien"
+reads = []
+
+[[app.section]]
+name = "narrows"
+title = "How the cohort narrows"
+title_de = "Wie sich die Kohorte eingrenzt"
+reads = ["narrowing"]
+
+[[app.section]]
+name = "who"
+title = "Who is in it"
+title_de = "Wer dazugehört"
+reads = ["cohort", "makeup"]
+
+[[app.section]]
+name = "connections"
+title = "Connections"
+title_de = "Verbindungen"
+reads = ["connections"]
+
+[[app.section]]
+name = "evidence"
+title = "Evidence"
+title_de = "Belege"
+reads = ["evidence"]
 
 # What the platform runs on the samples when a member accepts the offer.
 [story]
@@ -442,6 +641,36 @@ name = "drug_patients_by_month_warfarin"
 query = "drug_patients_by_month"
 params = { drug_name = "warfarin" }
 expected = "cases/drug_patients_by_month_warfarin.parquet"
+
+# Analysis cases: the sample tables in, the steps run in order, and one expected table for every
+# step whose stage is "result". Written by tools/make_cases.py from independent Python logic.
+# The default criteria; a family of primary drugs (statins) with several interacting drugs per
+# patient, a capitalised term and an empty list item; and an empty cohort (warfarin patients
+# exist, none takes a listed interacting drug).
+
+[[case]]
+name = "cohort_narrowing_default"
+query = "cohort_narrowing"
+params = {}
+expected = "cases/cohort_narrowing_default.parquet"
+
+[[case]]
+name = "drug_interaction_warfarin_nsaid"
+analysis = "drug_interaction"
+criteria = { primary_drug = "warfarin", interacting_terms = "ibuprofen,naproxen,diclofenac,indometacin,ketorolac,aspirin,ketoprofen,dexketoprofen,meloxicam" }
+expected = { cohort = "cases/drug_interaction_warfarin_nsaid_cohort.parquet", narrowing = "cases/drug_interaction_warfarin_nsaid_narrowing.parquet", makeup = "cases/drug_interaction_warfarin_nsaid_makeup.parquet", connections = "cases/drug_interaction_warfarin_nsaid_connections.parquet", evidence = "cases/drug_interaction_warfarin_nsaid_evidence.parquet" }
+
+[[case]]
+name = "drug_interaction_statin_several"
+analysis = "drug_interaction"
+criteria = { primary_drug = "STATIN", interacting_terms = "Warfarin,,amlodipine,levothyroxine,clopidogrel,isosorbide" }
+expected = { cohort = "cases/drug_interaction_statin_several_cohort.parquet", narrowing = "cases/drug_interaction_statin_several_narrowing.parquet", makeup = "cases/drug_interaction_statin_several_makeup.parquet", connections = "cases/drug_interaction_statin_several_connections.parquet", evidence = "cases/drug_interaction_statin_several_evidence.parquet" }
+
+[[case]]
+name = "drug_interaction_empty_cohort"
+analysis = "drug_interaction"
+criteria = { primary_drug = "warfarin", interacting_terms = "no such drug" }
+expected = { cohort = "cases/drug_interaction_empty_cohort_cohort.parquet", narrowing = "cases/drug_interaction_empty_cohort_narrowing.parquet", makeup = "cases/drug_interaction_empty_cohort_makeup.parquet", connections = "cases/drug_interaction_empty_cohort_connections.parquet", evidence = "cases/drug_interaction_empty_cohort_evidence.parquet" }
 
 # The Python jobs stay declared. A format-1 platform ignores them until a later step.
 # The two extraction jobs take a TextModel as a third argument; Facthory provides

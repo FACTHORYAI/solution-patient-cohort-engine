@@ -33,7 +33,7 @@ Step 1 needs a text model. Steps 2 and 3 are plain SQL on DuckDB and need none.
 
 - Jobs read tables and write tables. They draw no screens and own no storage; querying, charting, joining with your own data, permissions and audit belong to the platform.
 - The knowledge graph is two tables, not a graph database. See "Graph tables" below. Any graph view can be drawn from them.
-- The manifest `facthory.toml` declares the offer, the tables, the verified SQL queries (run as written, with parameters filled in), a sample story and the cases that prove them. This is solution format 1; see [docs/solution-format.md](docs/solution-format.md).
+- The manifest `facthory.toml` declares the offer, the tables, the verified SQL queries (run as written, with parameters filled in), a sample story and the cases that prove them. From version 0.3.0 it is solution format 2: it also declares the table lineage, an analysis (`drug_interaction`: the tables an app needs to show a patient cohort) and the app that reads them. Format 1 stays valid; see [docs/solution-format.md](docs/solution-format.md).
 - The agent guide in `skills/` and the starter page in `pages/` describe how to work with the tables and the queries.
 - Sample data in this repository is synthetic. No real patient data.
 
@@ -67,7 +67,7 @@ In this repository the knowledge graph is kept as tables: one table of nodes and
 
 The two extraction jobs take a `TextModel` (see `src/patient_cohort_engine/text/interface.py`) as a third argument; Facthory provides model access. Named measures live in `metrics/`.
 
-The SQL behind the graph and cohort jobs, and three measures in `metrics/` (`drug_exposures`, `drug_patient_counts`, `drug_patients_by_month`), are also declared as `[[query]]` entries in `facthory.toml`, each proved by cases under `cases/`. `metrics/cohort_size.sql` measures a kept cohort table, not a sample table, so it is not a format-1 query.
+The SQL behind the graph and cohort jobs, and three measures in `metrics/` (`drug_exposures`, `drug_patient_counts`, `drug_patients_by_month`), are also declared as `[[query]]` entries in `facthory.toml`, each proved by cases under `cases/`. Four more queries (`cohort_narrowing`, `cohort_makeup`, `cohort_connections`, `cohort_evidence`) make the tables of the `drug_interaction` analysis; the last three read a kept `cohort`, so analysis cases prove them. `metrics/cohort_size.sql` measures a kept cohort table, not a sample table, so it is not a format-1 query.
 
 ### Graph tables
 

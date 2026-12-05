@@ -1,0 +1,514 @@
+# A format-1 manifest, kept as a test fixture: format 2 is a superset of format 1, and a format-1
+# platform must still read this. It is this repository's manifest at version 0.2.0 (the paths
+# are those of the repository), with the evidence columns of build_graph_edges as INTEGER, which
+# is what the sample table and the query answer. tests/test_format_rules.py checks it.
+[solution]
+id = "com.facthory.patient_cohort_engine"
+title = "Patient Cohort Engine"
+title_de = "Patientenkohorten-Engine"
+version = "0.2.0"
+contract = "1"
+packs = ["healthcare"]
+schema = "patient_cohort_engine"
+licence = "Apache-2.0"
+health_related = true
+
+[offer]
+question = "Which patients match my inclusion criteria, for example who takes warfarin together with an NSAID, and which note says so?"
+data = "Clinical notes with a patient, a date and the text, plus the drug-usage rows and clinical-entity rows extracted from them."
+question_de = "Welche Patienten erfüllen meine Einschlusskriterien, zum Beispiel wer Warfarin zusammen mit einem NSAR nimmt, und welche Notiz belegt es?"
+data_de = "Klinische Notizen mit Patient, Datum und Text sowie die daraus extrahierten Zeilen zu Medikamenteneinnahme und klinischen Entitäten."
+
+[guide]
+instructions = "skills/patient_cohort_engine.md"
+
+# Sample tables. All synthetic, generated for this repository (CC0-1.0); see data/README.md.
+# `required` is true when a query that reads the table cannot run without the column.
+
+[[table]]
+name = "notes"
+sample = "data/sample/notes.parquet"
+synthetic = true
+licence = "CC0-1.0"
+columns = [
+  { name = "note_id", type = "VARCHAR", required = true },
+  { name = "subject_id", type = "VARCHAR", required = true },
+  { name = "event_date", type = "DATE", required = false },
+  { name = "text", type = "VARCHAR", required = true },
+  { name = "gender", type = "VARCHAR", required = true },
+  { name = "date_of_birth", type = "DATE", required = true },
+]
+
+[[table]]
+name = "posology"
+sample = "data/sample/posology.parquet"
+synthetic = true
+licence = "CC0-1.0"
+columns = [
+  { name = "note_id", type = "VARCHAR", required = true },
+  { name = "subject_id", type = "VARCHAR", required = true },
+  { name = "event_date", type = "DATE", required = true },
+  { name = "relation", type = "VARCHAR", required = false },
+  { name = "entity1", type = "VARCHAR", required = false },
+  { name = "chunk1", type = "VARCHAR", required = true },
+  { name = "entity2", type = "VARCHAR", required = true },
+  { name = "chunk2", type = "VARCHAR", required = true },
+  { name = "confidence", type = "DOUBLE", required = true },
+  { name = "rxnorm_code", type = "VARCHAR", required = true },
+  { name = "drug_resolution", type = "VARCHAR", required = true },
+]
+
+[[table]]
+name = "clinical_entities"
+sample = "data/sample/clinical_entities.parquet"
+synthetic = true
+licence = "CC0-1.0"
+columns = [
+  { name = "note_id", type = "VARCHAR", required = true },
+  { name = "subject_id", type = "VARCHAR", required = true },
+  { name = "event_date", type = "DATE", required = true },
+  { name = "sentence_id", type = "INTEGER", required = false },
+  { name = "chunk", type = "VARCHAR", required = true },
+  { name = "ner_label", type = "VARCHAR", required = true },
+]
+
+[[table]]
+name = "graph_nodes"
+sample = "data/sample/graph_nodes.parquet"
+synthetic = true
+licence = "CC0-1.0"
+columns = [
+  { name = "node_id", type = "VARCHAR", required = true },
+  { name = "node_type", type = "VARCHAR", required = true },
+  { name = "key", type = "VARCHAR", required = true },
+  { name = "label", type = "VARCHAR", required = true },
+  { name = "properties", type = "VARCHAR", required = false },
+]
+
+[[table]]
+name = "graph_edges"
+sample = "data/sample/graph_edges.parquet"
+synthetic = true
+licence = "CC0-1.0"
+columns = [
+  { name = "edge_id", type = "VARCHAR", required = false },
+  { name = "source_id", type = "VARCHAR", required = true },
+  { name = "target_id", type = "VARCHAR", required = true },
+  { name = "relationship", type = "VARCHAR", required = true },
+  { name = "value", type = "VARCHAR", required = true },
+  { name = "valid_from", type = "DATE", required = true },
+  { name = "valid_to", type = "DATE", required = false },
+  { name = "evidence_document_id", type = "VARCHAR", required = true },
+  { name = "evidence_start", type = "INTEGER", required = false },
+  { name = "evidence_end", type = "INTEGER", required = false },
+  { name = "confidence", type = "DOUBLE", required = false },
+  { name = "properties", type = "VARCHAR", required = false },
+]
+
+# Verified queries. The platform runs each SQL file as written and fills in the parameters.
+
+[[query]]
+name = "cohort_by_drug"
+title = "Patients prescribed a drug"
+title_de = "Patienten mit einem verordneten Medikament"
+sql = "src/patient_cohort_engine/sql/cohort_by_drug.sql"
+reads = ["graph_nodes", "graph_edges"]
+answer = "cohort"
+ordered = true
+columns = [
+  { name = "subject_id", type = "VARCHAR" },
+  { name = "event_date", type = "DATE" },
+  { name = "drug_name", type = "VARCHAR" },
+  { name = "rxnorm_code", type = "VARCHAR" },
+  { name = "details", type = "VARCHAR" },
+]
+params = [
+  { name = "drug_name", type = "text", default = "warfarin", nonempty = true, max = 128 },
+  { name = "start_date", type = "text", default = "", max = 10 },
+  { name = "end_date", type = "text", default = "", max = 10 },
+]
+
+[[query]]
+name = "cohort_drug_strength"
+title = "Patients on a drug at or above a dose in mg"
+title_de = "Patienten mit einem Medikament ab einer Dosis in mg"
+sql = "src/patient_cohort_engine/sql/cohort_drug_strength.sql"
+reads = ["graph_nodes", "graph_edges"]
+answer = "cohort"
+ordered = false
+columns = [
+  { name = "subject_id", type = "VARCHAR" },
+  { name = "event_date", type = "DATE" },
+  { name = "drug_name", type = "VARCHAR" },
+  { name = "rxnorm_code", type = "VARCHAR" },
+  { name = "strength", type = "VARCHAR" },
+]
+params = [
+  { name = "drug_name", type = "text", default = "warfarin", nonempty = true, max = 128 },
+  { name = "min_strength_mg", type = "number", default = 3.0, max = 10000 },
+]
+
+[[query]]
+name = "cohort_drug_interaction"
+title = "Patients on a drug together with an interacting drug"
+title_de = "Patienten mit einem Medikament zusammen mit einem Wechselwirkungs-Medikament"
+sql = "src/patient_cohort_engine/sql/cohort_drug_interaction.sql"
+reads = ["graph_nodes", "graph_edges"]
+answer = "cohort"
+ordered = true
+columns = [
+  { name = "subject_id", type = "VARCHAR" },
+  { name = "event_date", type = "DATE" },
+  { name = "primary_drug", type = "VARCHAR" },
+  { name = "interacting_drugs", type = "VARCHAR[]" },
+]
+params = [
+  { name = "primary_drug", type = "text", default = "warfarin", nonempty = true, max = 128 },
+  { name = "interacting_terms", type = "text", default = "ibuprofen,naproxen,diclofenac,indometacin,ketorolac,aspirin,ketoprofen,dexketoprofen,meloxicam", nonempty = true, max = 1024 },
+]
+
+[[query]]
+name = "cohort_by_procedure"
+title = "Patients who had a named procedure"
+title_de = "Patienten mit einem benannten Eingriff"
+sql = "src/patient_cohort_engine/sql/cohort_by_procedure.sql"
+reads = ["clinical_entities"]
+answer = "cohort"
+ordered = true
+columns = [
+  { name = "subject_id", type = "VARCHAR" },
+  { name = "procedures", type = "VARCHAR[]" },
+]
+params = [
+  { name = "procedure_terms", type = "text", default = "hernia repair,appendectomy,cholecystectomy", nonempty = true, max = 1024 },
+]
+
+[[query]]
+name = "cohort_by_symptoms"
+title = "Patients with several named symptoms on the same date"
+title_de = "Patienten mit mehreren benannten Symptomen am selben Tag"
+sql = "src/patient_cohort_engine/sql/cohort_by_symptoms.sql"
+reads = ["clinical_entities"]
+answer = "cohort"
+ordered = true
+columns = [
+  { name = "subject_id", type = "VARCHAR" },
+  { name = "event_date", type = "DATE" },
+  { name = "symptoms", type = "VARCHAR[]" },
+]
+params = [
+  { name = "symptom_terms", type = "text", default = "chest pain,shortness of breath", nonempty = true, max = 1024 },
+  { name = "min_symptoms", type = "integer", default = 2, max = 100 },
+]
+
+[[query]]
+name = "cohort_by_condition"
+title = "Patients with a condition and a named symptom on the same date"
+title_de = "Patienten mit einer Erkrankung und einem benannten Symptom am selben Tag"
+sql = "src/patient_cohort_engine/sql/cohort_by_condition.sql"
+reads = ["clinical_entities"]
+answer = "cohort"
+ordered = true
+columns = [
+  { name = "subject_id", type = "VARCHAR" },
+  { name = "event_date", type = "DATE" },
+  { name = "condition", type = "VARCHAR" },
+  { name = "symptom", type = "VARCHAR" },
+]
+params = [
+  { name = "condition_terms", type = "text", default = "hypertension,diabetes", nonempty = true, max = 1024 },
+  { name = "symptom_term", type = "text", default = "chest pain", nonempty = true, max = 1024 },
+]
+
+[[query]]
+name = "build_graph_nodes"
+title = "Knowledge-graph nodes"
+title_de = "Knoten des Wissensgraphen"
+sql = "src/patient_cohort_engine/sql/build_graph_nodes.sql"
+reads = ["notes", "posology", "clinical_entities"]
+answer = "graph_nodes"
+ordered = true
+columns = [
+  { name = "node_id", type = "VARCHAR" },
+  { name = "node_type", type = "VARCHAR" },
+  { name = "key", type = "VARCHAR" },
+  { name = "label", type = "VARCHAR" },
+  { name = "properties", type = "VARCHAR" },
+]
+params = []
+
+[[query]]
+name = "build_graph_edges"
+title = "Knowledge-graph edges with note evidence"
+title_de = "Kanten des Wissensgraphen mit Belegstellen"
+sql = "src/patient_cohort_engine/sql/build_graph_edges.sql"
+reads = ["notes", "posology", "clinical_entities"]
+answer = "graph_edges"
+ordered = true
+columns = [
+  { name = "edge_id", type = "VARCHAR" },
+  { name = "source_id", type = "VARCHAR" },
+  { name = "target_id", type = "VARCHAR" },
+  { name = "relationship", type = "VARCHAR" },
+  { name = "value", type = "VARCHAR" },
+  { name = "valid_from", type = "DATE" },
+  { name = "valid_to", type = "DATE" },
+  { name = "evidence_document_id", type = "VARCHAR" },
+  { name = "evidence_start", type = "INTEGER" },
+  { name = "evidence_end", type = "INTEGER" },
+  { name = "confidence", type = "DOUBLE" },
+  { name = "properties", type = "VARCHAR" },
+]
+params = []
+
+[[query]]
+name = "drug_exposures"
+title = "Drug exposures in the knowledge graph"
+title_de = "Medikamentenexpositionen im Wissensgraphen"
+sql = "metrics/drug_exposures.sql"
+reads = ["graph_edges"]
+answer = "drug_exposures"
+ordered = false
+aggregated = true
+columns = [
+  { name = "drug_exposures", type = "BIGINT" },
+]
+params = []
+
+[[query]]
+name = "drug_patient_counts"
+title = "Patients per drug"
+title_de = "Patienten je Medikament"
+sql = "metrics/drug_patient_counts.sql"
+reads = ["graph_nodes", "graph_edges"]
+answer = "patients_per_drug"
+ordered = true
+aggregated = true
+columns = [
+  { name = "drug_name", type = "VARCHAR" },
+  { name = "patients", type = "BIGINT" },
+]
+params = [
+  { name = "min_patients", type = "integer", default = 1, max = 1000000 },
+]
+
+[[query]]
+name = "drug_patients_by_month"
+title = "Patients on a drug by month"
+title_de = "Patienten mit einem Medikament je Monat"
+sql = "metrics/drug_patients_by_month.sql"
+reads = ["graph_nodes", "graph_edges"]
+answer = "patients_by_month"
+ordered = true
+aggregated = true
+columns = [
+  { name = "month", type = "DATE" },
+  { name = "patients", type = "BIGINT" },
+]
+params = [
+  { name = "drug_name", type = "text", default = "warfarin", nonempty = true, max = 128 },
+]
+
+# What the platform runs on the samples when a member accepts the offer.
+[story]
+page = "pages/overview.md"
+
+[[story.step]]
+query = "cohort_drug_interaction"
+keep = "warfarin_with_nsaid"
+
+[[story.step]]
+query = "drug_exposures"
+keep = "exposures"
+
+[[story.step]]
+query = "drug_patient_counts"
+params = { min_patients = 1 }
+keep = "patients_per_drug"
+
+[[story.step]]
+query = "drug_patients_by_month"
+params = { drug_name = "warfarin" }
+keep = "warfarin_by_month"
+
+[[story.chart]]
+title = "Patients per drug"
+title_de = "Patienten je Medikament"
+from = "patients_per_drug"
+kind = "bar"
+x = "drug_name"
+y = "patients"
+
+[[story.chart]]
+title = "Warfarin patients by month"
+title_de = "Warfarin-Patienten je Monat"
+from = "warfarin_by_month"
+kind = "line"
+x = "month"
+y = "patients"
+
+[[story.chart]]
+title = "Drug exposures recorded"
+title_de = "Erfasste Medikamentenexpositionen"
+from = "exposures"
+kind = "table"
+
+# Cases: the sample tables in, an expected table out. The expected files are written by
+# tools/make_cases.py from independent Python logic, not by running the SQL.
+
+[[case]]
+name = "cohort_by_drug_warfarin"
+query = "cohort_by_drug"
+params = { drug_name = "warfarin" }
+expected = "cases/cohort_by_drug_warfarin.parquet"
+
+[[case]]
+name = "cohort_by_drug_date_window"
+query = "cohort_by_drug"
+params = { drug_name = "warfarin", start_date = "2024-06-01", end_date = "2025-01-01" }
+expected = "cases/cohort_by_drug_date_window.parquet"
+
+[[case]]
+name = "cohort_by_drug_contains_match"
+query = "cohort_by_drug"
+params = { drug_name = "STATIN" }
+expected = "cases/cohort_by_drug_contains_match.parquet"
+
+[[case]]
+name = "cohort_by_drug_no_match"
+query = "cohort_by_drug"
+params = { drug_name = "no such drug" }
+expected = "cases/cohort_by_drug_no_match.parquet"
+
+[[case]]
+name = "cohort_drug_strength_warfarin"
+query = "cohort_drug_strength"
+params = { drug_name = "warfarin", min_strength_mg = 3.0 }
+expected = "cases/cohort_drug_strength_warfarin.parquet"
+
+[[case]]
+name = "cohort_drug_interaction_warfarin_nsaid"
+query = "cohort_drug_interaction"
+params = {}
+expected = "cases/cohort_drug_interaction_warfarin_nsaid.parquet"
+
+[[case]]
+name = "cohort_by_procedure_surgery"
+query = "cohort_by_procedure"
+params = { procedure_terms = "hernia repair,appendectomy,cholecystectomy" }
+expected = "cases/cohort_by_procedure_surgery.parquet"
+
+[[case]]
+name = "cohort_by_symptoms_same_day"
+query = "cohort_by_symptoms"
+params = { symptom_terms = "chest pain,shortness of breath", min_symptoms = 2 }
+expected = "cases/cohort_by_symptoms_same_day.parquet"
+
+[[case]]
+name = "cohort_by_condition_chest_pain"
+query = "cohort_by_condition"
+params = { condition_terms = "hypertension,diabetes", symptom_term = "chest pain" }
+expected = "cases/cohort_by_condition_chest_pain.parquet"
+
+[[case]]
+name = "build_graph_nodes_sample"
+query = "build_graph_nodes"
+params = {}
+expected = "cases/build_graph_nodes_sample.parquet"
+
+[[case]]
+name = "build_graph_edges_sample"
+query = "build_graph_edges"
+params = {}
+expected = "cases/build_graph_edges_sample.parquet"
+
+[[case]]
+name = "drug_exposures_sample"
+query = "drug_exposures"
+params = {}
+expected = "cases/drug_exposures_sample.parquet"
+
+[[case]]
+name = "drug_patient_counts_all"
+query = "drug_patient_counts"
+params = { min_patients = 1 }
+expected = "cases/drug_patient_counts_all.parquet"
+
+[[case]]
+name = "drug_patient_counts_at_least_five"
+query = "drug_patient_counts"
+params = { min_patients = 5 }
+expected = "cases/drug_patient_counts_at_least_five.parquet"
+
+[[case]]
+name = "drug_patients_by_month_warfarin"
+query = "drug_patients_by_month"
+params = { drug_name = "warfarin" }
+expected = "cases/drug_patients_by_month_warfarin.parquet"
+
+# The Python jobs stay declared. A format-1 platform ignores them until a later step.
+# The two extraction jobs take a TextModel as a third argument; Facthory provides
+# model access. The repository ships only a recorded stand-in (text/recorded.py).
+
+[[job]]
+name = "extract_posology"
+entry = "patient_cohort_engine.jobs.extract_posology:run"
+mode = "job"
+inputs = ["notes"]
+outputs = ["posology", "rejected_posology"]
+
+[[job]]
+name = "extract_entities"
+entry = "patient_cohort_engine.jobs.extract_entities:run"
+mode = "job"
+inputs = ["notes"]
+outputs = ["clinical_entities", "rejected_entities"]
+
+[[job]]
+name = "build_knowledge_graph"
+entry = "patient_cohort_engine.jobs.build_knowledge_graph:run"
+mode = "call"
+inputs = ["notes", "posology", "clinical_entities"]
+outputs = ["graph_nodes", "graph_edges"]
+
+[[job]]
+name = "cohort_by_drug"
+entry = "patient_cohort_engine.jobs.cohort_by_drug:run"
+mode = "call"
+inputs = ["graph_nodes", "graph_edges"]
+outputs = ["cohort"]
+
+[[job]]
+name = "cohort_drug_strength"
+entry = "patient_cohort_engine.jobs.cohort_drug_strength:run"
+mode = "call"
+inputs = ["graph_nodes", "graph_edges"]
+outputs = ["cohort"]
+
+[[job]]
+name = "cohort_drug_interaction"
+entry = "patient_cohort_engine.jobs.cohort_drug_interaction:run"
+mode = "call"
+inputs = ["graph_nodes", "graph_edges"]
+outputs = ["cohort"]
+
+[[job]]
+name = "cohort_by_procedure"
+entry = "patient_cohort_engine.jobs.cohort_by_procedure:run"
+mode = "call"
+inputs = ["clinical_entities"]
+outputs = ["cohort"]
+
+[[job]]
+name = "cohort_by_symptoms"
+entry = "patient_cohort_engine.jobs.cohort_by_symptoms:run"
+mode = "call"
+inputs = ["clinical_entities"]
+outputs = ["cohort"]
+
+[[job]]
+name = "cohort_by_condition"
+entry = "patient_cohort_engine.jobs.cohort_by_condition:run"
+mode = "call"
+inputs = ["clinical_entities"]
+outputs = ["cohort"]

@@ -17,6 +17,7 @@ import hashlib
 import json
 import re
 import tomllib
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -412,6 +413,145 @@ def drug_patients_by_month(tables: Tables, p: Row) -> list[tuple]:
     return sorted((month, len(subjects)) for month, subjects in months.items())
 
 
+# --- the analysis queries ------------------------------------------------------------------
+# These read a kept `cohort` (rows of cohort_drug_interaction) as well as sample tables. In an
+# analysis the graph tables they read are the ones the first two steps built, also computed
+# here in Python. Row dictionaries are keyed by the declared column names.
+
+
+def cohort_narrowing(tables: Tables, p: Row) -> list[tuple]:
+    """Patients left after each condition of cohort_drug_interaction, from the posology rows."""
+    uses = drug_uses(tables)
+    wanted = terms(p["interacting_terms"])
+    everyone = {n["subject_id"] for n in tables["notes"]}
+    on_primary = {s for s, _d, drug, _c, _n in uses if p["primary_drug"].lower() in drug}
+    with_interacting = {s for s, _d, drug, _c, _n in uses if matches_any(drug, wanted)}
+    return [
+        (1, "all_patients", len(everyone)),
+        (2, "on_primary_drug", len(on_primary)),
+        (3, "with_interacting_drug", len(on_primary & with_interacting)),
+    ]
+
+
+AGE_BANDS = [(18, "under_18"), (40, "18_39"), (65, "40_64"), (80, "65_79")]
+
+
+def age_band(date_of_birth: dt.date | None, on: dt.date) -> str:
+    """Whole years on a date; 'unknown' without a birth date or with one after the date."""
+    if date_of_birth is None:
+        return "unknown"
+    years = (
+        on.year
+        - date_of_birth.year
+        - ((on.month, on.day) < (date_of_birth.month, date_of_birth.day))
+    )
+    if years < 0:
+        return "unknown"
+    return next((band for below, band in AGE_BANDS if years < below), "80_plus")
+
+
+def cohort_makeup(tables: Tables, p: Row) -> list[tuple]:
+    first: dict[str, dt.date] = {}
+    drugs: dict[str, set[str]] = {}
+    for r in tables["cohort"]:
+        first[r["subject_id"]] = min(first.get(r["subject_id"], r["event_date"]), r["event_date"])
+        drugs.setdefault(r["subject_id"], set()).update(r["interacting_drugs"])
+    genders: dict[str, list[str]] = {}
+    births: dict[str, list[dt.date]] = {}
+    for n in tables["notes"]:
+        if n["gender"] is not None:
+            genders.setdefault(n["subject_id"], []).append(n["gender"])
+        if n["date_of_birth"] is not None:
+            births.setdefault(n["subject_id"], []).append(n["date_of_birth"])
+    counts: Counter[tuple[str, str]] = Counter()
+    for subject, date in first.items():
+        counts["gender", max(genders[subject]) if subject in genders else "unknown"] += 1
+        counts["age_band", age_band(max(births[subject]) if subject in births else None, date)] += 1
+        counts["first_event_year", str(date.year)] += 1
+        for drug in drugs[subject]:
+            counts["interacting_drug", drug] += 1
+    return sorted(
+        ((dimension, value, n) for (dimension, value), n in counts.items()),
+        key=lambda row: (row[0], -row[2], row[1]),
+    )
+
+
+def cohort_connections(tables: Tables, p: Row) -> list[tuple]:
+    """Patient-to-drug edges for the drugs that put each cohort patient in the cohort."""
+    nodes = {n["node_id"]: n for n in tables["graph_nodes"]}
+    takes = {(subject, drug) for subject, _date, drug, _code, _note in drug_uses(tables)}
+    edges: set[tuple[str, str]] = set()
+    for r in tables["cohort"]:
+        for drug in {r["primary_drug"].lower(), *r["interacting_drugs"]}:
+            if (r["subject_id"], drug) in takes:
+                edges.add((f"Patient:{r['subject_id']}", f"Drug:{drug}"))
+    degree: Counter[str] = Counter()
+    for source, target in edges:
+        degree[source] += 1
+        degree[target] += 1
+    shown = set(sorted(degree, key=lambda node: (-degree[node], node))[: p["max_nodes"]])
+    return [
+        (
+            source, nodes[source]["label"], nodes[source]["node_type"],
+            target, nodes[target]["label"], nodes[target]["node_type"],
+            "TAKES", degree[source], degree[target], len(degree),
+        )
+        for source, target in sorted(edges)
+        if source in shown and target in shown
+    ]  # fmt: skip
+
+
+def cohort_evidence(tables: Tables, p: Row) -> list[tuple]:
+    """One row per span of a note that supports a cohort patient, from the graph's edges."""
+    notes = by_note(tables)
+    edges = tables["graph_edges"]
+    primary = {(r["subject_id"], r["event_date"], r["primary_drug"]) for r in tables["cohort"]}
+    interacting: dict[str, set[str]] = {}
+    for r in tables["cohort"]:
+        interacting.setdefault(r["subject_id"], set()).update(r["interacting_drugs"])
+    drug_of: dict[tuple[str, str], list[str]] = {}
+    for e in edges:
+        if e["relationship"] == "DRUG_GENERIC":
+            drug_of.setdefault((e["source_id"], e["evidence_document_id"]), []).append(
+                e["target_id"].removeprefix("Drug:")
+            )
+    strengths: dict[tuple[str, str], list[Row]] = {}
+    for e in edges:
+        if e["relationship"] == "STRENGTH":
+            key = (e["source_id"].removeprefix("Drug:"), e["evidence_document_id"])
+            strengths.setdefault(key, []).append(e)
+    found: set[tuple] = set()
+    for rx in edges:
+        if rx["relationship"] != "RXNORM_CODE":
+            continue
+        subject = rx["source_id"].removeprefix("Patient:")
+        note, date = rx["evidence_document_id"], rx["valid_from"]
+        for drug in drug_of.get((rx["target_id"], note), []):
+            kinds = []
+            if (subject, date, drug) in primary:
+                kinds.append("primary_drug")
+            if drug in interacting.get(subject, set()):
+                kinds.append("interacting_drug")
+            for kind in kinds:
+                found.add(
+                    (subject, note, date, drug, kind, rx["evidence_start"], rx["evidence_end"])
+                )
+                for e in strengths.get((drug, note), []):
+                    found.add(
+                        (subject, note, date, f"{drug}: {e['value']}", f"{kind}_strength",
+                         e["evidence_start"], e["evidence_end"])
+                    )  # fmt: skip
+
+    def nulls_last(value):
+        return (value is None, value if value is not None else 0)
+
+    ordered = sorted(
+        found,
+        key=lambda r: (r[0], r[2], r[1], nulls_last(r[5]), nulls_last(r[6]), r[4], r[3]),
+    )
+    return [(*r, notes.get(r[1])) for r in ordered]
+
+
 RULES: dict[str, Callable[[Tables, Row], list[tuple]]] = {
     "cohort_by_drug": cohort_by_drug,
     "cohort_drug_strength": cohort_drug_strength,
@@ -424,6 +564,10 @@ RULES: dict[str, Callable[[Tables, Row], list[tuple]]] = {
     "drug_exposures": drug_exposures,
     "drug_patient_counts": drug_patient_counts,
     "drug_patients_by_month": drug_patients_by_month,
+    "cohort_narrowing": cohort_narrowing,
+    "cohort_makeup": cohort_makeup,
+    "cohort_connections": cohort_connections,
+    "cohort_evidence": cohort_evidence,
 }
 
 
@@ -442,12 +586,79 @@ def expected_table(query: dict[str, Any], rows: list[tuple]) -> pa.Table:
     return pa.Table.from_arrays(arrays, schema=schema)
 
 
+def as_rows(query: dict[str, Any], rows: list[tuple]) -> list[Row]:
+    """Rows as dictionaries keyed by the query's declared column names."""
+    names = [c["name"] for c in query["columns"]]
+    return [dict(zip(names, row, strict=True)) for row in rows]
+
+
+def analysis_params(
+    analysis: dict[str, Any],
+    step: dict[str, Any],
+    queries: dict[str, dict[str, Any]],
+    criteria: Row,
+    overrides: Row | None = None,
+) -> Row:
+    """The values a step's query receives: the criterion of the same name, else the step's own
+    value, else the default. `overrides` (for tests only) replaces a non-criterion value."""
+    question = next(s for s in analysis["step"] if s["keep"] == analysis["question"])
+    criterion_names = {p["name"] for p in queries[question["query"]]["params"]}
+    values: Row = {}
+    for param in queries[step["query"]]["params"]:
+        name = param["name"]
+        if name in criterion_names:
+            values[name] = criteria[name]
+        elif name in {**step.get("params", {}), **(overrides or {})}:
+            values[name] = {**step.get("params", {}), **(overrides or {})}[name]
+        else:
+            values[name] = param.get("default")
+    return values
+
+
+def run_analysis(
+    manifest: dict[str, Any],
+    tables: Tables,
+    analysis: dict[str, Any],
+    criteria: Row,
+    overrides: Row | None = None,
+) -> dict[str, list[tuple]]:
+    """Run an analysis in Python: each step's rule over the samples and the kept results so far."""
+    queries = {q["name"]: q for q in manifest["query"]}
+    question = queries[
+        next(s for s in analysis["step"] if s["keep"] == analysis["question"])["query"]
+    ]
+    full = {p["name"]: p.get("default") for p in question["params"]} | criteria
+    available = dict(tables)
+    kept: dict[str, list[tuple]] = {}
+    for step in analysis["step"]:
+        query = queries[step["query"]]
+        values = analysis_params(analysis, step, queries, full, overrides)
+        kept[step["keep"]] = RULES[step["query"]](available, values)
+        available[step["keep"]] = as_rows(query, kept[step["keep"]])
+    return kept
+
+
 def main() -> int:
     with (REPO / "facthory.toml").open("rb") as handle:
         manifest = tomllib.load(handle)
     tables = read_tables(manifest)
     queries = {q["name"]: q for q in manifest["query"]}
+    analyses = {a["name"]: a for a in manifest.get("analysis", [])}
     for case in manifest["case"]:
+        if "analysis" in case:
+            analysis = analyses[case["analysis"]]
+            kept = run_analysis(manifest, tables, analysis, case["criteria"])
+            for step in analysis["step"]:
+                if step["stage"] != "result":
+                    continue
+                query, rows = queries[step["query"]], kept[step["keep"]]
+                path = REPO / case["expected"][step["keep"]]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                pq.write_table(expected_table(query, rows), path, compression="snappy")
+                print(
+                    f"{case['name']}.{step['keep']}: {len(rows)} rows -> {path.relative_to(REPO)}"
+                )
+            continue
         query = queries[case["query"]]
         rows = RULES[case["query"]](tables, with_defaults(query, case["params"]))
         path = REPO / case["expected"]
