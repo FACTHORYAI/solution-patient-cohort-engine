@@ -106,8 +106,8 @@ SELECT edge_id,
        any_value(valid_from) AS valid_from,
        NULL::DATE AS valid_to,
        any_value(evidence_document_id) AS evidence_document_id,
-       any_value(evidence_start) AS evidence_start,
-       any_value(evidence_end) AS evidence_end,
+       any_value(evidence_start)::INTEGER AS evidence_start,
+       any_value(evidence_end)::INTEGER AS evidence_end,
        max(confidence) AS confidence,
        NULL::VARCHAR AS properties
 FROM keyed

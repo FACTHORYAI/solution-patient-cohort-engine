@@ -1,6 +1,8 @@
-# Solution format 1
+# Solution formats 1 and 2
 
-This document specifies **solution format 1**, the shape of a Facthory solution repository. A solution declares in one manifest, `facthory.toml`, everything Facthory needs to offer it: what it answers, which tables it needs, which verified SQL it runs, the sample story to show, and the cases that prove it. This repository is a format-1 solution; `tests/test_format.py` checks its manifest against this document.
+This document specifies **solution format 1** and **solution format 2**, the shapes of a Facthory solution repository. A solution declares in one manifest, `facthory.toml`, everything Facthory needs to offer it: what it answers, which tables it needs, which verified SQL it runs, the sample story to show, and the cases that prove it. Format 2 adds **analyses**: the tables an app needs to show a result, each made by a SQL file and proved by a case, and the **app** that reads them.
+
+The manifest says which format it follows in `[solution].contract`: `"1"` or `"2"`. Format 2 is format 1 with additions, and format 1 stays valid: a format-1 platform reads a format-1 manifest as before, and every rule below applies to both formats unless it is marked **Format 2**. The rules marked Format 2 are collected under "Format 2" after the format-1 rules and listed under "What changed from format 1". This repository is a format-2 solution, version 0.3.0; `tests/test_format.py` checks its manifest and `tests/test_format_rules.py` checks the rules, for both formats, against broken manifests and a format-1 fixture.
 
 The words "must", "must not" and "may" are meant as in a specification. A validator can be written from this document alone.
 
@@ -10,15 +12,16 @@ The words "must", "must not" and "may" are meant as in a specification. A valida
 - **Packs.** A solution belongs to one or more packs (verticals): a healthcare solution may also be in a pharma or an insurance pack. An organization that has any of a solution's packs has the solution. There is no switch per solution.
 - **Samples are read-only.** Facthory delivers the sample tables into a read-only sample catalog, with one schema per solution. The manifest names that schema. Results are never written there.
 - **Cases prove it.** A case is the sample tables in and an expected table out. Cases run in Facthory's gate through the real engine. An expected table comes from independent logic and never from running the query under test.
+- **The app never counts rows.** Format 2: everything an app shows that is a number is a row of a kept table, as computed. No count is hidden or rounded.
 - **English is required, German is optional.**
 
 ## The manifest
 
 `facthory.toml` is a TOML 1.0 file at the root of the repository. Paths in it are relative to the root, use `/`, have no leading `/` and no `..`, and must name an existing file.
 
-The top-level tables are `[solution]`, `[offer]`, `[guide]`, `[[table]]`, `[[query]]`, `[story]`, `[[case]]` and `[[job]]`. `[app]` and `[[analysis]]` are **reserved** for a later version of the format: a format-1 manifest must not contain them. Any other top-level table is an error. Inside every table except `[[job]]`, a key this document does not list is an error.
+The top-level tables are `[solution]`, `[offer]`, `[guide]`, `[[table]]`, `[[query]]`, `[story]`, `[[case]]` and `[[job]]`. **Format 2** adds `[[analysis]]` and `[app]`; they are **reserved** in format 1, where a manifest must not contain them. Any other top-level table is an error. Inside every table except `[[job]]`, a key this document does not list is an error.
 
-Names (`name` of a table, a column, a query, a case, a kept result) match `^[a-z][a-z0-9_]{0,62}$`, unless this document gives another pattern. Within one kind, names are unique.
+Names (`name` of a table, a column, a query, a case, a kept result, and in format 2 an analysis, an app table and an app section) match `^[a-z][a-z0-9_]{0,62}$`, unless this document gives another pattern. Within one kind, names are unique.
 
 ### `[solution]`
 
@@ -28,7 +31,7 @@ Names (`name` of a table, a column, a query, a case, a kept result) match `^[a-z
 | `title` | string | The solution's name, not empty. |
 | `title_de` | string, optional | The German name. |
 | `version` | string | A semantic version (`MAJOR.MINOR.PATCH`, with optional pre-release and build parts). |
-| `contract` | string | Must be `"1"`. |
+| `contract` | string | `"1"` or `"2"`: the format the manifest follows. This solution: `"2"`. |
 | `packs` | array of strings | The packs the solution belongs to: 1 to 16, each `^[a-z][a-z0-9-]{0,31}$`, in ascending order, none twice. This solution: `["healthcare"]`. |
 | `schema` | string | The solution's schema in the sample catalog, `^[a-z_][a-z0-9_]{0,62}$`. This solution: `patient_cohort_engine`. |
 | `licence` | string | The licence of the solution's code, an SPDX identifier, not empty. |
@@ -64,7 +67,9 @@ One entry per sample table. A table is also the **layout a customer's own table 
 | `licence` | string | The licence of the sample data, not empty. |
 | `columns` | array of tables | `{ name, type, required }`, in the table's column order, names unique. |
 
-A column's `type` is a DuckDB type name: `VARCHAR`, `BIGINT`, `INTEGER`, `DOUBLE`, `DATE`, `TIMESTAMP`, `BOOLEAN` or `VARCHAR[]`. The sample file must have exactly these columns, in this order, with these types. `required` is a boolean: it is true when a query that reads the table cannot run without the column. A customer's table must carry every required column with the declared type; a column that is not required may be absent.
+**Format 2** adds the keys `stage`, `built_from` and `built_by` to a table, described under "Table lineage". In format 1 they are errors.
+
+A column's `type` is a DuckDB type name: `VARCHAR`, `BIGINT`, `INTEGER`, `DOUBLE`, `DATE`, `TIMESTAMP`, `BOOLEAN` or `VARCHAR[]`. The sample file must have exactly these columns, in this order, with these types. `required` is a boolean: it is true when a query that reads the table cannot run without the column. In format 2 that includes a query run as a step of an analysis, where the table may be the kept table of an earlier step. A customer's table must carry every required column with the declared type; a column that is not required may be absent.
 
 ### `[[query]]`
 
@@ -76,7 +81,7 @@ One entry per verified query.
 | `title` | string | A short title, not empty. |
 | `title_de` | string, optional | The German title. |
 | `sql` | string | The path of the SQL file. It may live anywhere in the repository. |
-| `reads` | array of strings | The declared tables the query reads, by bare name; each is a `[[table]]` name. At least one, at most 16. |
+| `reads` | array of strings | The tables the query reads, by bare name. At least one, at most 16, none twice. In format 1 each is a `[[table]]` name. In **format 2** a name may also be the `keep` of an analysis step (see "Reads inside an analysis"). |
 | `answer` | string | The default name of the kept result, for example `cohort`. |
 | `ordered` | boolean | Whether row order is part of the answer. |
 | `aggregated` | boolean, optional | Default false. True when the answer is a summary (counts, measures) and not a list of records. Only an aggregated answer may be charted. |
@@ -136,9 +141,11 @@ A step that no chart reads is still run and kept.
 
 ### `[[case]]`
 
+A case has one of two forms. The first is a **query case**, in both formats; the second, an **analysis case**, is Format 2 and is described under "Analysis cases".
+
 | Key | Type | Rule |
 | --- | --- | --- |
-| `name` | string | The case's name. |
+| `name` | string | The case's name, unique among all cases. |
 | `query` | string | A query name. |
 | `params` | inline table | Values for the query's parameters; parameters not given take their defaults. May be empty. |
 | `expected` | string | A Parquet file under `cases/`. |
@@ -148,11 +155,178 @@ The inputs of a case are the sample tables, all of them, as they are in `[[table
 - the same column names, in the same order, with the same DuckDB types as the query's `columns`;
 - the same rows, with repeats. The order is compared only when the query's `ordered` is true.
 
-Every query has at least one case. An expected table is produced from independent logic: here `tools/make_cases.py` computes each one in Python from the sample tables, and does not run the SQL.
+Every query has at least one query case. (In format 2 a query that reads a name that is no `[[table]]` is the exception: it has no query case and is proved by analysis cases.) An expected table is produced from independent logic: here `tools/make_cases.py` computes each one in Python from the sample tables, and does not run the SQL.
 
 ### `[[job]]`
 
 Unchanged from earlier drafts: `name`, `entry`, `mode`, `inputs` and `outputs`, which the Python package uses. A format-1 platform ignores them, and ignores extraction, until a later step.
+
+## Format 2
+
+Format 2 is format 1 plus what follows. Each rule can be checked from the manifest, the SQL files and the sample tables.
+
+### Table lineage
+
+`[[table]]` gains three keys. They say where a table comes from, so the platform can draw a result's lineage as a pipeline (Raw, Extracted, Curated, Results, and the app's sections) without guessing.
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `stage` | string | Required. `"raw"`, `"extracted"` or `"curated"`. |
+| `built_from` | array of strings | Required unless `stage` is `"raw"`, where it must be absent. At least one table name, none twice; each is an existing `[[table]]`, not the table itself. The tables may not form a cycle: following `built_from` from any table never returns to it. |
+| `built_by` | string, optional | A query name: the query whose answer is this table. Not allowed for a raw table. The query's `columns` must equal the table's `columns`, name and type, in order, and every table the query reads must be in `built_from`. |
+
+This solution: `notes` is raw; `posology` and `clinical_entities` are extracted, built from `notes`; `graph_nodes` and `graph_edges` are curated, built from `notes`, `posology` and `clinical_entities` by `build_graph_nodes` and `build_graph_edges`. (`graph_edges` declared `evidence_start` and `evidence_end` as `INTEGER`, as the sample and the Python schema have them, while `build_graph_edges` answered `BIGINT` because DuckDB's `instr` does. The query now casts both to `INTEGER` and the table is unchanged.)
+
+### `[[analysis]]`
+
+An analysis is an ordered list of queries run on the sample tables, each kept result readable by the steps after it. It makes the tables an app needs. At most 8 analyses; names unique.
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `name` | string | The analysis's name. |
+| `title` | string | A short title, not empty. |
+| `title_de` | string, optional | The German title. |
+| `question` | string | The `keep` of the step whose query is the question. |
+| `step` | array of tables | `[[analysis.step]]`, run in order, 1 to 16. |
+
+A **step** is `{ query, keep, stage, params }`:
+
+- `query` is a query name.
+- `keep` names the kept table, `^[a-z][a-z0-9_]{0,62}$`, unique in the analysis.
+- `stage` is `"curated"` or `"result"`.
+- `params` is an inline table of values for the query's parameters, and may be omitted.
+
+**Reads inside an analysis.** Each name in a step's query's `reads` resolves to the `keep` of an **earlier** step if one has that name, else to a `[[table]]`. A read that resolves to neither is an error. A `keep` that has the name of a `[[table]]` must have that table's columns exactly, name and type, in order: a later step that reads that name reads the kept table, not the sample. A query may therefore list in `reads` a name that is no `[[table]]`, if every analysis that uses the query gives that name by an earlier step. A query that does so:
+
+- must be a step of at least one analysis;
+- cannot be a `[story]` step;
+- has no query case: it is proved by analysis cases, so at least one step that runs it has the stage `"result"` (an expected table compares its answer).
+
+**Criteria.** The criteria of an analysis are the declared parameters of the question's query. A step's query receives, for each of its declared parameters:
+
+1. the criterion of the same name, when the question's query declares one; the two declarations must then be identical: `type`, `max`, `nonempty`, `optional` and `default`;
+2. else the value in the step's `params`;
+3. else the parameter's default.
+
+A step may not give a value for a criterion: no key of a step's `params` is the name of a criterion. Every value in `params` obeys its parameter's `type`, `max` and `nonempty`.
+
+**Kept tables and caps.** A step answers at most what the platform keeps. Format 2 sets no cap of its own on the rows of a kept table. The caps that exist are those in the caps table below: 4 MiB for one file, which bounds each expected file of a case, 8 MiB for a version, and 1,000 rows for a chart.
+
+**What the platform does with an analysis.** It runs the steps in order with the criteria the member gives, binding parameters as values and running each SQL file as written. It keeps the tables in the organization's `results` catalog, in the solution's `schema`; running again writes a new version of the same tables. The curated tables an analysis builds are kept beside the results. The lineage it shows is read from the manifest: Raw, Extracted and Curated from each table's `stage` and `built_from`, Results from the steps whose stage is `"result"`, and the app's sections from `[[app.section]]` through `[[app.table]]` to a result's `keep`.
+
+### Analysis cases
+
+A `[[case]]` of the second form is `{ name, analysis, criteria, expected }`:
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `name` | string | The case's name. |
+| `analysis` | string | An analysis name. |
+| `criteria` | inline table | Values for the question's parameters; each key is a criterion and each value obeys it. Criteria not given take their defaults. May be empty. |
+| `expected` | inline table | From `keep` name to a Parquet file under `cases/`: a key for **every step whose stage is `"result"`** and for no other. |
+
+The inputs are the sample tables. The steps run in order, each kept result feeding the next, and the keeps that have a table's name are the built tables, not the samples. A step sees only the tables its query reads. The comparison for each expected table is that of a query case: the same column names, in order, with the same DuckDB types as the step's query declares, and the same rows, with repeats; order is compared only when the step's query is `ordered`.
+
+Every analysis has at least two cases with different criteria (compared with the defaults filled in), and at least one of them has an empty cohort: the question's answer has no rows. Every result table must then still be well-formed, in its declared columns; what each holds is stated for this solution below. As for query cases, an expected table is produced from independent logic: `tools/make_cases.py` computes each in Python from the sample tables and never runs the SQL.
+
+### `[app]`
+
+The app's own files come later. The tables and sections are declared now, so that lineage and the platform's reads are settled.
+
+| Key | Type | Rule |
+| --- | --- | --- |
+| `title` | string | The app's name, not empty. |
+| `title_de` | string, optional | The German name. |
+| `analyses` | array of strings | At least one analysis name, none twice. |
+| `entry` | string, optional | The path of the app's entry file; when present it must exist. |
+| `table` | array of tables | `[[app.table]]`, at most 16. |
+| `section` | array of tables | `[[app.section]]`, at most 16. |
+
+An **app table** is `{ name, result, key }`:
+
+- `name` is what the app calls the table, unique among app tables.
+- `result` is a `keep` name that every analysis in `analyses` has, with the same columns, name and type, in order.
+- `key` is optional: one column of the result that the app may filter on by equality. It must exist and be `VARCHAR`, `BIGINT` or `DATE`.
+
+An **app section** is `{ name, title, title_de, reads }`: `name` is unique among sections, `title` is required and not empty, `title_de` is optional, and `reads` is an array of `[[app.table]]` names, none twice, which may be empty for a section that shows only the criteria. The sections are shown in the order they are listed.
+
+### What changed from format 1
+
+- `[solution].contract` may be `"2"`.
+- `[[table]]` has `stage`, `built_from` and optional `built_by`.
+- `[[query]].reads` may name a kept result that is no `[[table]]`, and such a query has no query case.
+- `[[analysis]]` and `[app]` (with `[[app.table]]` and `[[app.section]]`) have meaning; in format 1 they are reserved.
+- `[[case]]` has a second form, for an analysis.
+- The caps table has four new rows.
+- A format-2 platform also reads each analysis case's expected files and the app's `entry`.
+
+Everything else is as in format 1, including `[[job]]`, which a platform may still ignore.
+
+## This solution's analysis: `drug_interaction`
+
+Title "Drug together with an interacting drug" (German "Medikament zusammen mit einem interagierenden Medikament"). Its steps run in this order. The criteria are `primary_drug` and `interacting_terms`, the parameters of the question's query, `cohort_drug_interaction`: a drug matches a term when its name contains the term as plain text, ignoring case (`%` and `_` are ordinary characters); a list is one text with the terms separated by commas, and an empty item is ignored.
+
+| Step | Query | Keeps | Stage | Reads |
+| --- | --- | --- | --- | --- |
+| 1 | `build_graph_nodes` | `graph_nodes` | curated | `notes`, `posology`, `clinical_entities` |
+| 2 | `build_graph_edges` | `graph_edges` | curated | `notes`, `posology`, `clinical_entities` |
+| 3 | `cohort_drug_interaction` | `cohort` (the question) | result | `graph_nodes`, `graph_edges` (the kept ones) |
+| 4 | `cohort_narrowing` | `narrowing` | result | `graph_nodes`, `graph_edges` |
+| 5 | `cohort_makeup` | `makeup` | result | `cohort`, `notes` |
+| 6 | `cohort_connections` | `connections` | result | `cohort`, `graph_nodes`, `graph_edges` |
+| 7 | `cohort_evidence` | `evidence` | result | `cohort`, `graph_edges`, `notes` |
+
+An empty cohort has no rows in `cohort`, `makeup`, `connections` and `evidence`. `narrowing` always has its three rows, with the counts as computed (the last is 0). No table rounds or hides a count.
+
+### `narrowing`
+
+How the cohort narrows, one row per condition `cohort_drug_interaction` applies, in the order it applies them: `step` (`INTEGER`, 1, 2, 3), `key` (`VARCHAR`, a stable identifier the app translates) and `patients` (`BIGINT`, distinct patients left).
+
+| `step` | `key` | Patients left |
+| --- | --- | --- |
+| 1 | `all_patients` | Every `Patient` node in the graph. |
+| 2 | `on_primary_drug` | Those with a drug whose name contains `primary_drug`. |
+| 3 | `with_interacting_drug` | Of those, the ones who also have a drug that contains one of `interacting_terms` (the primary drug itself may be that drug). |
+
+`patients` never rises from one step to the next, and the last step equals the number of distinct patients in `cohort`. The tests check both over several criteria.
+
+### `makeup`
+
+The cohort's make-up as counts of distinct patients: `dimension` (`VARCHAR`), `value` (`VARCHAR`) and `patients` (`BIGINT`), one row per dimension and value that occurs, ordered by dimension, then `patients` descending, then `value`.
+
+| `dimension` | `value` |
+| --- | --- |
+| `interacting_drug` | A drug in `interacting_drugs`. **A patient who takes several interacting drugs is counted under each**, so these counts add up to more than the cohort. |
+| `gender` | The gender as the notes spell it (`F`, `M`), or `unknown` when absent. If a patient's notes disagree, the greatest value is used. |
+| `age_band` | `under_18`, `18_39`, `40_64`, `65_79` or `80_plus`: the patient's age in whole years **at the patient's first cohort event**, the earliest `event_date` of the patient in `cohort`. Whole years are the difference of the years, less one when the birthday has not come yet in the event's year (a 29 February birthday comes on 1 March in a year without one). The date of birth is the greatest one in the patient's notes. `unknown` when the notes give no date of birth or it falls after that date. |
+| `first_event_year` | The calendar year of that first cohort event, as text. |
+
+Each dimension except `interacting_drug` adds up to the number of patients in `cohort`.
+
+### `connections`
+
+The edges a graph of the cohort needs, with no other read. Each cohort patient is joined to each drug that put them in the cohort: the primary drug and every interacting drug, found along the graph's medication path `Patient -RXNORM_CODE-> RxNorm -DRUG_GENERIC-> Drug` in one note. The path is shown as one edge with the relationship `TAKES`, one per patient and drug.
+
+Columns: `source_id`, `source_label`, `source_type`, `target_id`, `target_label`, `target_type`, `relationship` (all `VARCHAR`), `source_connections` and `target_connections` (`BIGINT`: the number of edges the node has in the whole set, before `max_nodes` is applied) and `nodes_total` (`BIGINT`: how many nodes the whole set has). Ordered by `source_id`, `target_id`, `relationship`.
+
+The parameter `max_nodes` (`integer`, default 300, `max` 300) is not a criterion. Only edges whose two ends are both among the first `max_nodes` nodes by number of connections, ties by node id, are returned, so an app can say "300 of N shown, by number of connections" from `nodes_total`. A node whose neighbours are all left out has no row. An empty cohort has no nodes and no rows; so does a `max_nodes` below 2.
+
+### `evidence`
+
+For each cohort patient, the facts that put them in the cohort and where the note says so, one row per supporting span: `subject_id`, `note_id`, `event_date` (the note's date), `fact`, `kind`, `start` and `end` (`INTEGER`: the character span in the note's text, start included and end excluded, counted from 0, as the edge's `evidence_start` and `evidence_end` give it) and `text` (the note's full text; null when the note is not in `notes`). Ordered by `subject_id`, `event_date`, `note_id`, `start` (a null last), then `end`, `kind` and `fact`.
+
+`kind` is a closed list:
+
+| `kind` | The row says |
+| --- | --- |
+| `primary_drug` | The note of a cohort row (same patient, date and drug) names the primary drug; `fact` is the drug's name. |
+| `interacting_drug` | A note, on any date, names a drug in the patient's `interacting_drugs`; `fact` is the drug's name. |
+| `primary_drug_strength` | The strength the same note gives for that primary drug; `fact` is `drug: strength text`, for example `warfarin: 3 mg`. |
+| `interacting_drug_strength` | The same for an interacting drug. |
+
+A drug use that is both the primary and an interacting drug gives a row of each kind. The span is that of the edge, which marks the words of the note, so for a brand name it is that name (the note says `coumadin`, the fact is `warfarin`).
+
+**An edge with no span** (its `evidence_start` and `evidence_end` are null, because the extracted text was not found in the note) is kept: its row has `start` and `end` null and still carries the note's `text`, and it sorts after the rows that have a span. No supporting edge is dropped for lacking a span. Edges that agree on patient, note, date, fact, kind and span are one row.
 
 ## Caps
 
@@ -172,24 +346,30 @@ Unchanged from earlier drafts: `name`, `entry`, `mode`, `inputs` and `outputs`, 
 | Story steps, story charts | 16 each |
 | Rows a chart reads | 1,000 |
 | Solution `id` | 128 characters |
+| Analyses (format 2) | 8 |
+| Steps of an analysis (format 2) | 16 |
+| App tables (format 2) | 16 |
+| App sections (format 2) | 16 |
 
-"A version" is the set of files a format-1 platform reads, listed next.
+"A version" is the set of files a platform reads, listed next. There is no cap on the rows of a kept table beyond those above.
 
-## What a format-1 platform reads, and what it ignores
+## What a platform reads, and what it ignores
 
-It reads `facthory.toml`, and each file the manifest names: the guide, each table's sample, each query's SQL file, each case's expected file, and the story's page (and German page). Those files are the version for the caps above.
+A format-1 platform reads `facthory.toml`, and each file the manifest names: the guide, each table's sample, each query's SQL file, each query case's expected file, and the story's page (and German page). A format-2 platform also reads each analysis case's expected files and the app's `entry`. Those files are the version for the caps above.
 
 It ignores everything else: `[[job]]` entries and the Python they name, anything under `src/` except the SQL files a query names, `tests/`, `tools/`, `docs/`, the `Dockerfile` and `pyproject.toml`. They stay in the repository so it still works as a plain Python project.
 
-`[app]` and `[[analysis]]` are reserved table names. A later version of the format gives them meaning; a format-1 manifest does not contain them.
+A format-1 platform does not read a format-2 manifest: `[[analysis]]` and `[app]` are reserved in format 1.
 
 ## Checking a repository
 
-`tests/test_format.py` is the self-check for this repository. It reads the manifest against this document: patterns and caps, every path, each query's parameters against the `$names` in its file, each file as one `SELECT` over only its declared tables (run with no access to files, URLs or other catalogs), `ordered` and the declared columns, `required` columns by dropping each in turn, every case run in DuckDB over the samples against its expected file, and the story's steps and charts.
+`tests/test_format.py` is the self-check for this repository. It reads the manifest against this document: patterns and caps, every path, each query's parameters against the `$names` in its file, each file that reads only sample tables as one `SELECT` over only its declared tables (run with no access to files, URLs or other catalogs), `ordered` and the declared columns, `required` columns by dropping each in turn, every query case run in DuckDB over the samples against its expected file, every analysis case run step by step (each step sees only the names it reads, each kept result feeds the next) against its expected files, the invariants of `narrowing`, the cap on `connections`, every result table against the independent Python logic for criteria no case uses, the age bands at their edges, and the story's steps and charts.
+
+`tests/formatcheck.py` holds the rules that need no engine, for both formats: lineage, analyses, criteria, reads that resolve, analysis cases and the app. `tests/test_format_rules.py` runs it on this manifest, on a format-1 fixture (`tests/fixtures/format1_facthory.toml`) and on copies with one rule broken at a time.
 
 `tools/make_cases.py` regenerates the expected files:
 
 ```
 uv run python tools/make_cases.py
-uv run pytest tests/test_format.py
+uv run pytest
 ```
