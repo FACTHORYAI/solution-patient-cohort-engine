@@ -354,6 +354,7 @@ columns = [
   { name = "dimension", type = "VARCHAR" },
   { name = "value", type = "VARCHAR" },
   { name = "patients", type = "BIGINT" },
+  { name = "series", type = "VARCHAR" },
 ]
 params = []
 
@@ -446,12 +447,15 @@ query = "cohort_evidence"
 keep = "evidence"
 stage = "result"
 
-# The app: what it shows and which kept tables it reads. Its files come later.
+# The app: what it shows, the files that draw it and which kept tables it reads. The platform
+# shows app/index.html in a sandboxed frame; see "The app" in docs/solution-format.md.
 
 [app]
 title = "Patient cohort"
 title_de = "Patientenkohorte"
 analyses = ["drug_interaction"]
+entry = "app/index.html"
+actions = ["open-investigation"]
 
 [[app.table]]
 name = "cohort"
@@ -484,13 +488,13 @@ reads = []
 [[app.section]]
 name = "narrows"
 title = "How the cohort narrows"
-title_de = "Wie sich die Kohorte eingrenzt"
+title_de = "So wird die Kohorte enger"
 reads = ["narrowing"]
 
 [[app.section]]
 name = "who"
 title = "Who is in it"
-title_de = "Wer dazugehört"
+title_de = "Wer gehört dazu"
 reads = ["cohort", "makeup"]
 
 [[app.section]]

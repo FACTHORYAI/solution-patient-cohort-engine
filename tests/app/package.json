@@ -1,0 +1,15 @@
+{
+  "name": "patient-cohort-app-tests",
+  "private": true,
+  "description": "Dev tooling only: builds the stand-ins for the platform's /lib/react.js and /lib/charts.js. Nothing here ships in the app.",
+  "scripts": {
+    "libs": "node build-libs.js",
+    "test": "node --test --test-concurrency=1 ."
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "echarts": "6.1.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}

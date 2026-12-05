@@ -172,7 +172,7 @@ Format 2 is format 1 plus what follows. Each rule can be checked from the manife
 | Key | Type | Rule |
 | --- | --- | --- |
 | `stage` | string | Required. `"raw"`, `"extracted"` or `"curated"`. |
-| `built_from` | array of strings | Required unless `stage` is `"raw"`, where it must be absent. At least one table name, none twice; each is an existing `[[table]]`, not the table itself. The tables may not form a cycle: following `built_from` from any table never returns to it. |
+| `built_from` | array of strings | Required unless `stage` is `"raw"`, where it must be absent. At least one table name, none twice; each is an existing `[[table]]`, not the table itself. **The stages are ordered, raw before extracted before curated: each table named is of the table's own stage or an earlier one.** The tables may not form a cycle: following `built_from` from any table never returns to it. |
 | `built_by` | string, optional | A query name: the query whose answer is this table. Not allowed for a raw table. The query's `columns` must equal the table's `columns`, name and type, in order, and every table the query reads must be in `built_from`. |
 
 This solution: `notes` is raw; `posology` and `clinical_entities` are extracted, built from `notes`; `graph_nodes` and `graph_edges` are curated, built from `notes`, `posology` and `clinical_entities` by `build_graph_nodes` and `build_graph_edges`. (`graph_edges` declared `evidence_start` and `evidence_end` as `INTEGER`, as the sample and the Python schema have them, while `build_graph_edges` answered `BIGINT` because DuckDB's `instr` does. The query now casts both to `INTEGER` and the table is unchanged.)
@@ -231,24 +231,75 @@ Every analysis has at least two cases with different criteria (compared with the
 
 ### `[app]`
 
-The app's own files come later. The tables and sections are declared now, so that lineage and the platform's reads are settled.
+The app's own files are described under "The app" below. The tables and sections are declared here, so that lineage and the platform's reads are settled.
 
 | Key | Type | Rule |
 | --- | --- | --- |
 | `title` | string | The app's name, not empty. |
 | `title_de` | string, optional | The German name. |
 | `analyses` | array of strings | At least one analysis name, none twice. |
-| `entry` | string, optional | The path of the app's entry file; when present it must exist. |
+| `entry` | string, optional | The path of the app's entry file: an `.html` file in `app/` that exists, and that follows the rules under "The app". |
+| `actions` | array of strings, optional | The actions the app may ask the page around it to do: at most 16 names, each `^[a-z][a-z0-9-]{0,63}$`, none twice. |
 | `table` | array of tables | `[[app.table]]`, at most 16. |
 | `section` | array of tables | `[[app.section]]`, at most 16. |
 
 An **app table** is `{ name, result, key }`:
 
 - `name` is what the app calls the table, unique among app tables.
-- `result` is a `keep` name that every analysis in `analyses` has, with the same columns, name and type, in order.
+- `result` is a `keep` name that every analysis in `analyses` has, with the same columns, name and type, in order, **and whose step has the stage `"result"`**: an app reads results, not the curated tables.
 - `key` is optional: one column of the result that the app may filter on by equality. It must exist and be `VARCHAR`, `BIGINT` or `DATE`.
 
 An **app section** is `{ name, title, title_de, reads }`: `name` is unique among sections, `title` is required and not empty, `title_de` is optional, and `reads` is an array of `[[app.table]]` names, none twice, which may be empty for a section that shows only the criteria. The sections are shown in the order they are listed.
+
+## The app
+
+An app is the files under `app/` that the platform shows in a sandboxed frame. It reads only the kept tables that `[[app.table]]` declares, and the page around the frame (not the app) shows when the run happened, the versions, Rerun, sharing and the lineage. This section is all an author needs to write one.
+
+### Files
+
+`[app].entry` is the path of one HTML document, here `app/index.html`. The document may name stylesheets and scripts, classic or `type="module"`, **by a relative path** that stays inside `app/` and names a file that exists. At publish the platform writes each of them into the document, one page. Rules, each checked by `tests/formatcheck.py` (`check_app_files`) with a failing example in `tests/test_app_files.py`:
+
+- The entry is an `.html` file in `app/`. Every stylesheet (`<link rel="stylesheet" href>`) is a `.css` file and every script (`<script src>`) a `.js` or `.mjs` file, each a relative path inside `app/` that exists.
+- No import map. Every `<script>` has no `type`, or `text/javascript`, or `module`.
+- No `import` statement and no `import()` in a script, and no `export … from`: a script's imports are not followed, so every script is named in the entry. This includes the import of a package by name.
+- No `@import` in a stylesheet. A `url()` in a stylesheet and a `src`, `srcset`, `poster`, `action`, `formaction`, `href` or `data` attribute on any other element is a `data:` URL or a `#fragment`: no file, no absolute URL. A `<link>` that is no stylesheet has a `data:` `href` or none.
+- No event attribute (`onclick` and the like). A `style` attribute follows the rules for a stylesheet. No `<meta http-equiv="refresh">`.
+- A script or stylesheet does not hold `</script` or `</style`, as it is written into the page.
+- **The inlined page is at most 512 KiB of UTF-8** (512 × 1,024 bytes; a constant of the format). The inlined page is the entry with each relative stylesheet and script written in; the two library scripts below stay references and are not counted.
+- **Forbidden in the app's scripts**, the inline ones and those in files: `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `Worker`, `localStorage`, `sessionStorage`, `indexedDB`, `document.cookie`, `eval` and `new Function`. The check is a plain scan of the script's text: a name counts when it stands as a whole identifier (`prefetch` and `evaluate` do not match) or as a member of the global object (`window.fetch`, `self.`, `globalThis.`, `top.`, `parent.`), and `new Function` with any white space between the two words. The platform refuses a page that fails it.
+
+### Libraries
+
+Only these two, by exactly these URLs, as classic scripts: `/lib/react.js` (React 19, as the globals `React` and `ReactDOM`, with `ReactDOM.createRoot`) and `/lib/charts.js` (ECharts 6 as the global `echarts`; the platform serves 6.1.0). No JSX compiler exists: write `React.createElement`. No other library, font or image comes from anywhere but a `data:` URL.
+
+### Theme and height
+
+The frame sets CSS custom properties on `<html>` and `data-theme="light"` or `"dark"`. An app uses only these, each with a fallback: `--fh-bg`, `--fh-bg-secondary`, `--fh-border`, `--fh-divider`, `--fh-text`, `--fh-text-secondary`, `--fh-primary`, `--fh-error`, `--fh-blue`, `--fh-green`, `--fh-grey`, `--fh-orange`, `--fh-red`, `--fh-yellow`, `--fh-font`, `--fh-font-mono` and `--fh-shadow`. Chart colours are read from the computed properties and set again when the theme changes.
+
+The frame measures the body and the page grows to it: never `100vh`, never an inner page scroll. A table may scroll inside its own box.
+
+### The host object `window.facthory`
+
+The app's only way out.
+
+| Member | What it is |
+| --- | --- |
+| `locale` | `"en"` or `"de"`; anything else is treated as `"en"`. |
+| `theme` | `{ scheme: "light" \| "dark" }`. `on("theme", fn)` fires when it changes. |
+| `tables` | The declared `[[app.table]]` names the app may read. |
+| `run` | `{ criteria: { <name>: <value> }, ranAt: <ISO time>, canRun: <boolean> }` for the run the page is showing, or `null` while none is ready. `on("run", fn)` fires when the page shows another run (after a rerun, or when the viewer picks a version): the app then reads its tables again. |
+| `readTable(name, { offset, limit, where })` | A promise of `{ columns: [{ name, type }], rows: [[…]], total, more, ranAt }`. `limit` is at most 500. `where` is at most one equality `{ column, value }` on the table's declared `key`. A cell longer than 16 KiB comes cut, as `{ cut: true, text }`. It rejects with `{ error, table }`, `error` one of `no_access`, `no_run`, `too_many`, `too_fast`, `unknown`. |
+| `startRun(criteria)` | A promise of `{ state: "running" }`; later `on("run", …)` fires. It rejects with `{ error }`, `error` one of `no_access`, `too_fast`, `invalid` (with `{ error, param }`) or `unknown`. It may be called only from the viewer's own click. |
+| `actions` | The declared action names the page accepts (`[app].actions`). An action that is not in `actions` is not offered in the app. |
+| `action(name, payload)` | Asks the page to do the action; returns a boolean. |
+
+A response belongs to the run whose `ranAt` it carries: an app drops a response whose `ranAt` differs from that of the newest `run`.
+
+### What an app may do with a table
+
+Everything an app shows that is a number is a row of a kept table, as computed: it never counts, sums or groups rows for a number it shows, and no count is hidden or rounded. It may sort and page what it holds, and filter a list it already holds for selection. It may format two numbers it shows (a share of one in the other).
+
+This solution's app, `app/index.html`, shows five sections (Criteria; How the cohort narrows; Who is in it; Connections; Evidence), in English and German, light and dark. `tests/app/` holds its browser tests, on a stand-in host (see its `README.md`); the tests and the stand-in are development tools and ship nothing.
 
 ### What changed from format 1
 
@@ -256,9 +307,12 @@ An **app section** is `{ name, title, title_de, reads }`: `name` is unique among
 - `[[table]]` has `stage`, `built_from` and optional `built_by`.
 - `[[query]].reads` may name a kept result that is no `[[table]]`, and such a query has no query case.
 - `[[analysis]]` and `[app]` (with `[[app.table]]` and `[[app.section]]`) have meaning; in format 1 they are reserved.
+- `[[table]]` stages are ordered: a table is built from tables of its own stage or an earlier one.
+- An `[[app.table]]` reads a keep whose stage is `"result"`.
+- `[app]` has `entry` (with the rules under "The app") and optional `actions`.
 - `[[case]]` has a second form, for an analysis.
-- The caps table has four new rows.
-- A format-2 platform also reads each analysis case's expected files and the app's `entry`.
+- The caps table has four new rows, and the file cap per version is 128 (it was 64).
+- A format-2 platform also reads each analysis case's expected files, the app's `entry` and the files it names.
 
 Everything else is as in format 1, including `[[job]]`, which a platform may still ignore.
 
@@ -292,16 +346,17 @@ How the cohort narrows, one row per condition `cohort_drug_interaction` applies,
 
 ### `makeup`
 
-The cohort's make-up as counts of distinct patients: `dimension` (`VARCHAR`), `value` (`VARCHAR`) and `patients` (`BIGINT`), one row per dimension and value that occurs, ordered by dimension, then `patients` descending, then `value`.
+The cohort's make-up as counts of distinct patients, exactly what the app draws: `dimension` (`VARCHAR`), `value` (`VARCHAR`), `patients` (`BIGINT`) and `series` (`VARCHAR`, nullable: null when a dimension has one series). One row per dimension, value and series that occurs.
 
-| `dimension` | `value` |
-| --- | --- |
-| `interacting_drug` | A drug in `interacting_drugs`. **A patient who takes several interacting drugs is counted under each**, so these counts add up to more than the cohort. |
-| `gender` | The gender as the notes spell it (`F`, `M`), or `unknown` when absent. If a patient's notes disagree, the greatest value is used. |
-| `age_band` | `under_18`, `18_39`, `40_64`, `65_79` or `80_plus`: the patient's age in whole years **at the patient's first cohort event**, the earliest `event_date` of the patient in `cohort`. Whole years are the difference of the years, less one when the birthday has not come yet in the event's year (a 29 February birthday comes on 1 March in a year without one). The date of birth is the greatest one in the patient's notes. `unknown` when the notes give no date of birth or it falls after that date. |
-| `first_event_year` | The calendar year of that first cohort event, as text. |
+| `dimension` | `value` | `series` |
+| --- | --- | --- |
+| `interacting_drug` | A drug in `interacting_drugs`. **A patient who takes several interacting drugs is counted under each**, so these counts add up to more than the cohort. | null |
+| `first_event_month` | The month, as `YYYY-MM`, of the patient's first cohort event, the earliest `event_date` of the patient in `cohort`. | null |
+| `age_band` | `under_18`, `18_39`, `40_64`, `65_79` or `80_plus`: the patient's age in whole years **at that first cohort event**. Whole years are the difference of the years, less one when the birthday has not come yet in the event's year (a 29 February birthday comes on 1 March in a year without one). The date of birth is the greatest one in the patient's notes. `unknown` when the notes give no date of birth or it falls after that date. | The patient's gender as the notes spell it (`F`, `M`), or `unknown` when absent. If a patient's notes disagree, the greatest value is used. |
 
-Each dimension except `interacting_drug` adds up to the number of patients in `cohort`.
+`first_event_month` and `age_band` each add up to the number of patients in `cohort`. No other dimension is held: the table has what the app draws and nothing else (the gender and the year of the first event are no longer dimensions of their own).
+
+Order: `dimension` ascending; then, for `first_event_month`, the month ascending, and for the other dimensions `patients` descending, then `value`, then `series` (a null last). An empty cohort gives a well-formed table with no rows.
 
 ### `connections`
 
@@ -332,7 +387,7 @@ A drug use that is both the primary and an interacting drug gives a row of each 
 
 | What | Limit |
 | --- | --- |
-| Files in a version | 64 |
+| Files in a version | 128 (`check_file_count`) |
 | Bytes in a version, all files | 8 MiB |
 | Bytes of one file | 4 MiB |
 | Queries | 32 |
@@ -350,12 +405,14 @@ A drug use that is both the primary and an interacting drug gives a row of each 
 | Steps of an analysis (format 2) | 16 |
 | App tables (format 2) | 16 |
 | App sections (format 2) | 16 |
+| App actions (format 2) | 16 |
+| Inlined app page (format 2) | 512 KiB |
 
 "A version" is the set of files a platform reads, listed next. There is no cap on the rows of a kept table beyond those above.
 
 ## What a platform reads, and what it ignores
 
-A format-1 platform reads `facthory.toml`, and each file the manifest names: the guide, each table's sample, each query's SQL file, each query case's expected file, and the story's page (and German page). A format-2 platform also reads each analysis case's expected files and the app's `entry`. Those files are the version for the caps above.
+A format-1 platform reads `facthory.toml`, and each file the manifest names: the guide, each table's sample, each query's SQL file, each query case's expected file, and the story's page (and German page). A format-2 platform also reads each analysis case's expected files, the app's `entry` and each stylesheet and script the entry names. Those files are the version for the caps above.
 
 It ignores everything else: `[[job]]` entries and the Python they name, anything under `src/` except the SQL files a query names, `tests/`, `tools/`, `docs/`, the `Dockerfile` and `pyproject.toml`. They stay in the repository so it still works as a plain Python project.
 
@@ -365,7 +422,7 @@ A format-1 platform does not read a format-2 manifest: `[[analysis]]` and `[app]
 
 `tests/test_format.py` is the self-check for this repository. It reads the manifest against this document: patterns and caps, every path, each query's parameters against the `$names` in its file, each file that reads only sample tables as one `SELECT` over only its declared tables (run with no access to files, URLs or other catalogs), `ordered` and the declared columns, `required` columns by dropping each in turn, every query case run in DuckDB over the samples against its expected file, every analysis case run step by step (each step sees only the names it reads, each kept result feeds the next) against its expected files, the invariants of `narrowing`, the cap on `connections`, every result table against the independent Python logic for criteria no case uses, the age bands at their edges, and the story's steps and charts.
 
-`tests/formatcheck.py` holds the rules that need no engine, for both formats: lineage, analyses, criteria, reads that resolve, analysis cases and the app. `tests/test_format_rules.py` runs it on this manifest, on a format-1 fixture (`tests/fixtures/format1_facthory.toml`) and on copies with one rule broken at a time.
+`tests/formatcheck.py` holds the rules that need no engine, for both formats: lineage (with its ordered stages), analyses, criteria, reads that resolve, analysis cases, the app (its tables, its actions, its entry and the files that entry names). `tests/test_app_files.py` shows each rule for the app's files to fail on a broken copy of a small valid app. `tests/test_format_rules.py` runs it on this manifest, on a format-1 fixture (`tests/fixtures/format1_facthory.toml`) and on copies with one rule broken at a time.
 
 `tools/make_cases.py` regenerates the expected files:
 

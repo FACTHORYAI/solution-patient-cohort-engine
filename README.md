@@ -34,6 +34,7 @@ Step 1 needs a text model. Steps 2 and 3 are plain SQL on DuckDB and need none.
 - Jobs read tables and write tables. They draw no screens and own no storage; querying, charting, joining with your own data, permissions and audit belong to the platform.
 - The knowledge graph is two tables, not a graph database. See "Graph tables" below. Any graph view can be drawn from them.
 - The manifest `facthory.toml` declares the offer, the tables, the verified SQL queries (run as written, with parameters filled in), a sample story and the cases that prove them. From version 0.3.0 it is solution format 2: it also declares the table lineage, an analysis (`drug_interaction`: the tables an app needs to show a patient cohort) and the app that reads them. Format 1 stays valid; see [docs/solution-format.md](docs/solution-format.md).
+- The app is the files in `app/`: the Patient cohort app, five sections over the kept tables of the `drug_interaction` analysis, in English and German. How an app runs in the platform's frame is in [docs/solution-format.md](docs/solution-format.md) ("The app"); `tests/app/` has its browser tests and `docs/app/screens/` its screenshots.
 - The agent guide in `skills/` and the starter page in `pages/` describe how to work with the tables and the queries.
 - Sample data in this repository is synthetic. No real patient data.
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -28,11 +29,21 @@ MAX_ANALYSES = 8
 MAX_ANALYSIS_STEPS = 16
 MAX_APP_TABLES = 16
 MAX_APP_SECTIONS = 16
+MAX_APP_ACTIONS = 16
+MAX_FILES = 128
+MAX_APP_PAGE_BYTES = 512 * 1024
+APP_LIBS = ("/lib/react.js", "/lib/charts.js")
+APP_FORBIDDEN = (
+    "fetch", "XMLHttpRequest", "WebSocket", "EventSource", "Worker", "localStorage",
+    "sessionStorage", "indexedDB", "document.cookie", "eval", "new Function",
+)  # fmt: skip
+ACTION = re.compile(r"^[a-z][a-z0-9-]{0,63}$")
 
 COLUMN_TYPES = {
     "VARCHAR", "BIGINT", "INTEGER", "DOUBLE", "DATE", "TIMESTAMP", "BOOLEAN", "VARCHAR[]",
 }  # fmt: skip
 PARAM_TYPES = {"text", "integer", "number", "date", "boolean"}
+# in this order: a table is built from tables of its own stage or an earlier one
 STAGES = ("raw", "extracted", "curated")
 STEP_STAGES = ("curated", "result")
 KEY_TYPES = {"VARCHAR", "BIGINT", "DATE"}
@@ -287,6 +298,11 @@ def check_lineage(manifest: dict) -> None:
         for source in sources:
             require(source in tables, f"{where}: built_from names {source!r}, which is no table")
             require(source != table["name"], f"{where}: built from itself")
+            require(
+                STAGES.index(tables[source]["stage"]) <= STAGES.index(table["stage"]),
+                f"{where}: built_from names {source!r}, a {tables[source]['stage']} table, "
+                f"which is a later stage than {table['stage']}",
+            )
         if "built_by" in table:
             query = queries.get(table["built_by"])
             require(query is not None, f"{where}: built_by names no query")
@@ -327,7 +343,9 @@ def check_app(manifest: dict, repo: Path = REPO) -> None:
     app = manifest.get("app")
     if app is None:
         return
-    only_keys(app, {"title", "analyses"}, {"title_de", "entry", "table", "section"}, "[app]")
+    only_keys(
+        app, {"title", "analyses"}, {"title_de", "entry", "actions", "table", "section"}, "[app]"
+    )
     require(isinstance(app["title"], str) and app["title"].strip(), "[app]: title")
     require(
         "title_de" not in app or (isinstance(app["title_de"], str) and app["title_de"].strip()),
@@ -340,7 +358,16 @@ def check_app(manifest: dict, repo: Path = REPO) -> None:
     for name in listed:
         require(name in analyses, f"[app]: analysis {name!r} is not declared")
     if "entry" in app:
-        inside_repo(app["entry"], "[app].entry", repo)
+        check_app_files(app["entry"], repo)
+    if "actions" in app:
+        actions = app["actions"]
+        require(isinstance(actions, list), "[app].actions must be a list")
+        require(len(actions) <= MAX_APP_ACTIONS, f"[app].actions: at most {MAX_APP_ACTIONS} names")
+        require(
+            all(isinstance(a, str) and ACTION.match(a) for a in actions),
+            f"[app].actions: each name matches {ACTION.pattern}",
+        )
+        require(len(set(actions)) == len(actions), "[app].actions names one twice")
     tables = app.get("table", [])
     require(len(tables) <= MAX_APP_TABLES, f"[app]: at most {MAX_APP_TABLES} tables")
     table_names = [t.get("name") for t in tables]
@@ -349,6 +376,13 @@ def check_app(manifest: dict, repo: Path = REPO) -> None:
         where = f"[[app.table]] {table.get('name')}"
         only_keys(table, {"name", "result"}, {"key"}, where)
         require(NAME.match(table["name"]), where)
+        for n in listed:
+            steps = [st for st in analyses[n]["step"] if st["keep"] == table["result"]]
+            require(
+                not steps or steps[0]["stage"] == "result",
+                f"{where}: result {table['result']!r} must be kept by a step whose stage is "
+                f"'result', not {steps[0]['stage'] if steps else None!r}",
+            )
         shapes = {n: keep_columns(manifest, analyses[n], table["result"]) for n in listed}
         missing = [n for n, shape in shapes.items() if shape is None]
         require(not missing, f"{where}: result {table['result']!r} is kept by no step of {missing}")
@@ -380,6 +414,220 @@ def check_app(manifest: dict, repo: Path = REPO) -> None:
         require(len(set(section["reads"])) == len(section["reads"]), f"{where}: reads one twice")
         for name in section["reads"]:
             require(name in table_names, f"{where}: reads {name!r}, which is no [[app.table]]")
+
+
+# --- the app's files -------------------------------------------------------------------------
+
+
+def app_path(entry: str, relative: str, where: str) -> str:
+    """A path the entry names (relative, inside `app/`), returned as a path from the root."""
+    require(isinstance(relative, str) and relative, where)
+    require(
+        not relative.startswith(("/", "#", "?")) and "\\" not in relative and "://" not in relative,
+        f"{where}: {relative!r} must be a relative path inside app/",
+    )
+    require(not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", relative), f"{where}: {relative!r} is a URL")
+    parts: list[str] = []
+    for part in [*entry.split("/")[:-1], *relative.split("?")[0].split("#")[0].split("/")]:
+        if part == "..":
+            require(parts, f"{where}: {relative!r} leaves app/")
+            parts.pop()
+        elif part not in ("", "."):
+            parts.append(part)
+    resolved = "/".join(parts)
+    require(resolved.startswith("app/"), f"{where}: {relative!r} must stay inside app/")
+    return resolved
+
+
+class _Page(HTMLParser):
+    """The tags of the entry document, with their attributes."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.tags: list[tuple[str, dict[str, str | None]]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.tags.append((tag, dict(attrs)))
+
+    handle_startendtag = handle_starttag
+
+
+_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.IGNORECASE | re.DOTALL)
+_LINK = re.compile(r"<link\b([^>]*?)/?>", re.IGNORECASE)
+_STYLE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.IGNORECASE | re.DOTALL)
+_ATTR = re.compile(r"""([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?""")
+_IMPORT = (
+    re.compile(r"(?<![\w$.])import\s*\("),
+    re.compile(r"""(?<![\w$.])import\s*["']"""),
+    re.compile(r"""(?<![\w$.])import\s*[\w${*][^;"'\n]*?from\s*["']"""),
+    re.compile(r"""(?<![\w$.])export\s*[{*][^;"'\n]*?from\s*["']"""),
+)
+_CSS_URL = re.compile(r"""url\(\s*(["']?)(.*?)\1\s*\)""", re.IGNORECASE)
+
+
+def _attrs(text: str) -> dict[str, str | None]:
+    found: dict[str, str | None] = {}
+    for m in _ATTR.finditer(text):
+        found[m.group(1).lower()] = next((g for g in m.groups()[1:] if g is not None), None)
+    return found
+
+
+def forbidden_in(script: str) -> list[str]:
+    """The names of APP_FORBIDDEN in a script, as a plain scan of its text: a name counts when it
+    stands as a whole identifier or as a member of the global object (`window.fetch`, `self.`,
+    `globalThis.`, `top.`, `parent.`), `new Function` with any white space between the words."""
+    found = []
+    for name in APP_FORBIDDEN:
+        words = name.replace(".", r"\.").split(" ")
+        pattern = r"\s+".join(words) + r"(?![\w$])"
+        if name == "document.cookie":
+            pattern = r"document\s*\.\s*cookie(?![\w$])"
+        alone = r"(?<![\w$.])" + pattern  # not the end of a longer name or a member of something
+        global_ = r"(?<![\w$.])(?:window|self|globalThis|top|parent)\s*\.\s*" + pattern
+        if re.search(alone, script) or re.search(global_, script):
+            found.append(name)
+    return found
+
+
+def _check_css(css: str, where: str) -> None:
+    require(not re.search(r"@import\b", css, re.IGNORECASE), f"{where}: @import is not allowed")
+    for m in _CSS_URL.finditer(css):
+        target = m.group(2).strip()
+        require(
+            target.startswith(("data:", "#")),
+            f"{where}: url({target!r}) must be a data: URL (no file, no address)",
+        )
+    require("</style" not in css.lower(), f"{where}: holds </style")
+
+
+def _check_script(code: str, where: str) -> None:
+    require("</script" not in code.lower(), f"{where}: holds </script")
+    require(
+        not any(pattern.search(code) for pattern in _IMPORT),
+        f"{where}: an import is not followed: list every script in the entry",
+    )
+    names = forbidden_in(code)
+    require(not names, f"{where}: uses {', '.join(names)}, which the platform refuses")
+
+
+def app_files(entry: str, repo: Path = REPO) -> list[str]:
+    """The entry and every file it names, as paths from the root, in the order named."""
+    path = repo / entry
+    html = path.read_text(encoding="utf-8")
+    found = [entry]
+    for m in _LINK.finditer(html):
+        attrs = _attrs(m.group(1))
+        href = attrs.get("href")
+        if (attrs.get("rel") or "").lower() == "stylesheet" and href:
+            found.append(app_path(entry, href, "link href"))
+    for m in _SCRIPT.finditer(html):
+        src = _attrs(m.group(1)).get("src")
+        if src and src not in APP_LIBS:
+            found.append(app_path(entry, src, "script src"))
+    return list(dict.fromkeys(found))
+
+
+def inline_app(entry: str, repo: Path = REPO) -> str:
+    """The page the platform serves: the entry with each relative stylesheet and script written
+    into it. The two `/lib/` scripts stay where they are, as references."""
+    html = (repo / entry).read_text(encoding="utf-8")
+
+    def script(m: re.Match[str]) -> str:
+        attrs = _attrs(m.group(1))
+        src = attrs.get("src")
+        if not src or src in APP_LIBS:
+            return m.group(0)
+        code = (repo / app_path(entry, src, "script src")).read_text(encoding="utf-8")
+        kept = " ".join(
+            f'{k}="{v}"' if v is not None else k
+            for k, v in attrs.items()
+            if k not in ("src", "integrity", "crossorigin", "nonce")
+        )
+        return f"<script{' ' + kept if kept else ''}>{code}</script>"
+
+    def link(m: re.Match[str]) -> str:
+        attrs = _attrs(m.group(1))
+        href = attrs.get("href")
+        if (attrs.get("rel") or "").lower() != "stylesheet" or not href:
+            return m.group(0)
+        css = (repo / app_path(entry, href, "link href")).read_text(encoding="utf-8")
+        return f"<style>{css}</style>"
+
+    return _LINK.sub(link, _SCRIPT.sub(script, html))
+
+
+def check_app_files(entry: str, repo: Path = REPO) -> None:
+    """The rules for `[app].entry` and what it may reference (solution-format.md, "The app")."""
+    where = "[app].entry"
+    inside_repo(entry, where, repo)
+    require(entry.startswith("app/") and entry.endswith(".html"), f"{where}: an .html file in app/")
+    html = (repo / entry).read_text(encoding="utf-8")
+    page = _Page()
+    page.feed(html)
+    for tag, attrs in page.tags:
+        for name in attrs:
+            require(not name.startswith("on"), f"{where}: <{tag}> has the event attribute {name}")
+        if "style" in attrs:
+            _check_css(attrs["style"] or "", f"{where}: a style attribute")
+        if tag == "meta":
+            require(
+                (attrs.get("http-equiv") or "").lower() != "refresh",
+                f"{where}: <meta http-equiv=refresh> is not allowed",
+            )
+        if tag == "script":
+            kind = (attrs.get("type") or "").lower()
+            require(kind != "importmap", f"{where}: an import map is not allowed")
+            require(
+                kind in ("", "text/javascript", "module"),
+                f"{where}: script type {kind!r} is not allowed",
+            )
+            src = attrs.get("src")
+            if src and src not in APP_LIBS:
+                require(
+                    src.endswith((".js", ".mjs")), f"{where}: script {src!r} must be a .js file"
+                )
+                path = app_path(entry, src, f"{where}: script src")
+                inside_repo(path, f"{where}: script src", repo)
+        elif tag == "link":
+            href = attrs.get("href")
+            if (attrs.get("rel") or "").lower() == "stylesheet":
+                require(bool(href) and href.endswith(".css"), f"{where}: stylesheet is a .css file")
+                path = app_path(entry, href, f"{where}: link href")
+                inside_repo(path, f"{where}: link href", repo)
+            else:
+                require(
+                    href is None or href.startswith("data:"),
+                    f"{where}: a <link> that is no stylesheet must use a data: URL",
+                )
+        else:
+            for name in ("src", "srcset", "poster", "action", "formaction", "href", "data"):
+                value = attrs.get(name)
+                require(
+                    value is None or value.startswith(("data:", "#")),
+                    f"{where}: <{tag} {name}> must be a data: URL or a #fragment, not {value!r}",
+                )
+    for m in _SCRIPT.finditer(html):
+        attrs = _attrs(m.group(1))
+        if attrs.get("src"):
+            continue
+        _check_script(m.group(2), f"{where}: an inline script")
+    for m in _STYLE.finditer(html):
+        _check_css(m.group(1), f"{where}: a <style>")
+    for path in app_files(entry, repo)[1:]:
+        text = (repo / path).read_text(encoding="utf-8")
+        if path.endswith(".css"):
+            _check_css(text, path)
+        else:
+            _check_script(text, path)
+    size = len(inline_app(entry, repo).encode("utf-8"))
+    require(size <= MAX_APP_PAGE_BYTES, f"{where}: the inlined page is {size} bytes, over 512 KiB")
+
+
+def check_file_count(paths: list[str]) -> None:
+    """A version has at most 128 files (the caps table)."""
+    require(
+        len(set(paths)) <= MAX_FILES, f"a version has {len(set(paths))} files, over {MAX_FILES}"
+    )
 
 
 # --- cases -----------------------------------------------------------------------------------

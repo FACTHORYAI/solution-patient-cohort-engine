@@ -95,7 +95,9 @@ def test_the_format_1_fixture_runs_its_cases_over_the_samples() -> None:
 
 
 def make_cycle(m: dict) -> None:
-    table(m, "posology")["built_from"] = ["graph_nodes"]
+    """Two tables of the same stage, each built from the other."""
+    table(m, "posology")["built_from"] = ["notes", "clinical_entities"]
+    table(m, "clinical_entities")["built_from"] = ["notes", "posology"]
 
 
 def too_many_analyses(m: dict) -> None:
@@ -266,7 +268,10 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
     ),
     (
         "a kept-read query run only by a curated step",
-        lambda m: step(m, "makeup").update(stage="curated"),
+        lambda m: (
+            step(m, "makeup").update(stage="curated"),
+            app_table(m, "makeup").update(result="cohort"),  # an app table reads results only
+        ),
         "a result step must run it",
     ),
     ("question names no keep", lambda m: analysis(m).update(question="nothing"), "question"),
@@ -494,6 +499,55 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
         ),
         "at most 16 sections",
     ),
+    (
+        "app entry is no .html file in app/",
+        lambda m: m["app"].update(entry="README.md"),
+        "an .html file in app/",
+    ),
+    (
+        "too many app actions",
+        lambda m: m["app"].update(actions=[f"action-{n}" for n in range(17)]),
+        "at most 16 names",
+    ),
+    (
+        "app action with an upper-case letter",
+        lambda m: m["app"].update(actions=["Open-investigation"]),
+        "each name matches",
+    ),
+    (
+        "app action that starts with a digit",
+        lambda m: m["app"].update(actions=["1-open"]),
+        "each name matches",
+    ),
+    (
+        "app action name of 65 characters",
+        lambda m: m["app"].update(actions=["a" + "b" * 64]),
+        "each name matches",
+    ),
+    (
+        "app action twice",
+        lambda m: m["app"].update(actions=["open-investigation", "open-investigation"]),
+        "names one twice",
+    ),
+    ("app actions not a list", lambda m: m["app"].update(actions="open"), "must be a list"),
+    (
+        "app table names a curated keep",
+        lambda m: app_table(m, "makeup").update(result="graph_nodes"),
+        "whose stage is 'result'",
+    ),
+    (
+        "table built from a later stage",
+        lambda m: (
+            table(m, "posology").update(stage="curated"),
+            table(m, "graph_nodes").update(stage="extracted"),
+        ),
+        "a later stage than",
+    ),
+    (
+        "raw table built from nothing but an extracted one",
+        lambda m: table(m, "clinical_entities").update(stage="raw", built_from=None),
+        "raw table has no built_from",
+    ),
     # [solution]
     ("contract not 1 or 2", lambda m: m["solution"].update(contract="3"), "contract must be"),
 ]
@@ -509,6 +563,15 @@ def test_a_format_2_manifest_with_a_broken_rule_is_refused(mutate: Mutation, mes
     mutate(broken)
     with pytest.raises(FormatError, match=message):
         check_manifest(broken, REPO)
+
+
+def test_app_actions_are_optional_and_the_stage_order_allows_the_same_stage() -> None:
+    plain = copy.deepcopy(FORMAT2)
+    plain["app"].pop("actions")
+    check_manifest(plain, REPO)
+    same = copy.deepcopy(FORMAT2)  # an extracted table may be built from another extracted one
+    table(same, "clinical_entities")["built_from"] = ["notes", "posology"]
+    check_manifest(same, REPO)
 
 
 def test_every_break_changes_the_manifest() -> None:
