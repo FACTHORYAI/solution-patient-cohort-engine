@@ -11,7 +11,7 @@ Build and compare patient cohorts from records and clinical notes, with inclusio
 
 ![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue) ![Runs on Facthory](https://img.shields.io/badge/runs%20on-Facthory-1f6feb) ![Status: install coming](https://img.shields.io/badge/status-install%20coming-lightgrey)
 
-> **Install coming.** This is a Facthory solution: its data, analysis code, agent skill and starting pages load into a Facthory workspace as a ready project. Installing from this page is not available yet; this repository is being prepared for it.
+> **Install coming.** This is a Facthory solution: its data, verified queries, agent guide and starting page load into a Facthory workspace as a ready project. Installing from this page is not available yet; this repository is being prepared for it.
 
 ## What it does
 
@@ -33,7 +33,8 @@ Step 1 needs a text model. Steps 2 and 3 are plain SQL on DuckDB and need none.
 
 - Jobs read tables and write tables. They draw no screens and own no storage; querying, charting, joining with your own data, permissions and audit belong to the platform.
 - The knowledge graph is two tables, not a graph database. See "Graph tables" below. Any graph view can be drawn from them.
-- The agent skill in `skills/` and the starter page in `pages/` describe how to work with the tables and the jobs.
+- The manifest `facthory.toml` declares the offer, the tables, the verified SQL queries (run as written, with parameters filled in), a sample story and the cases that prove them. This is solution format 1; see [docs/solution-format.md](docs/solution-format.md).
+- The agent guide in `skills/` and the starter page in `pages/` describe how to work with the tables and the queries.
 - Sample data in this repository is synthetic. No real patient data.
 
 ## The design in two pictures
@@ -66,6 +67,8 @@ In this repository the knowledge graph is kept as tables: one table of nodes and
 
 The two extraction jobs take a `TextModel` (see `src/patient_cohort_engine/text/interface.py`) as a third argument; Facthory provides model access. Named measures live in `metrics/`.
 
+The SQL behind the graph and cohort jobs, and three measures in `metrics/` (`drug_exposures`, `drug_patient_counts`, `drug_patients_by_month`), are also declared as `[[query]]` entries in `facthory.toml`, each proved by cases under `cases/`. `metrics/cohort_size.sql` measures a kept cohort table, not a sample table, so it is not a format-1 query.
+
 ### Graph tables
 
 The graph follows the "graph tables, draft 0" shape that all Facthory solutions share.
@@ -86,6 +89,8 @@ uv sync
 uv run python -m patient_cohort_engine cohort_drug_strength --drug-name warfarin --min-strength-mg 2
 uv run pytest
 ```
+
+`uv run pytest` also runs `tests/test_format.py`, which checks `facthory.toml` against the format and runs every case in `cases/` over the sample tables. `uv run python tools/make_cases.py` regenerates the expected tables of the cases from independent Python logic.
 
 `uv run python -m patient_cohort_engine --help` lists every job; each job has its own `--help`. The extraction jobs additionally take `--model-answers <file>` with a recorded-answers JSON (see `tests/recorded_answers.json`), since they need a model behind `text.interface`. Verified on the synthetic sample data only, not yet in a Facthory workspace.
 
