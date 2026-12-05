@@ -6,9 +6,13 @@
   var t = PCA.t;
   var u = PCA.util;
   var ALT_EDGES = 100;
-  // A graph of at most this many nodes labels all its patients, at any width; a larger one, on a
-  // narrow screen, labels only the selected patient and the drugs.
+  // The stylesheet's breakpoint between the narrow and the wide layout.
+  var NARROW_QUERY = "(max-width: 767px)";
+  // A graph of at most this many nodes labels all its patients; a larger one labels only the
+  // selected patient and the drugs. The wide layout has room for more labels than the narrow one.
+  // The rest are drawn on pointer hover and on keyboard focus.
   var LABEL_ALL_MAX = 12;
+  var LABEL_ALL_MAX_WIDE = 40;
 
   // The columns of `connections` are read by name: source_id, source_label, source_type,
   // target_id, target_label, target_type, relationship, source_connections, target_connections
@@ -104,11 +108,12 @@
     return { x: span(pos.x, box.w), y: span(pos.y, box.h) };
   }
 
-  function option(graph, rawPos, selected, narrow, box) {
+  function option(graph, rawPos, selected, narrow, box, active) {
     var c = PCA.ui.colors();
     var pos = fit(rawPos, box);
     var picked = null;
     graph.nodes.forEach(function (n) { if (n.type === "Patient" && n.subjectId === selected) picked = n; });
+    var labelMax = narrow ? LABEL_ALL_MAX : LABEL_ALL_MAX_WIDE;
     var nodes = graph.nodes.map(function (n) {
       var drug = n.type === "Drug";
       var chosen = n === picked;
@@ -132,9 +137,12 @@
           opacity: dim ? 0.4 : 1
         },
         label: {
-          show: drug || !narrow || chosen || graph.nodes.length <= LABEL_ALL_MAX,
+          show: drug || chosen || n.id === active || graph.nodes.length <= labelMax,
           position: drug ? "bottom" : "right",
           color: c.text,
+          // The chart sizes a label by its line height; the browser draws the text 14 px tall.
+          // Given the same height, the chart hides every label that would touch another.
+          lineHeight: 14,
           fontSize: chosen ? 12 : 11,
           fontWeight: chosen ? 700 : 400,
           formatter: function () { return n.label; }
@@ -196,7 +204,7 @@
   }
 
   PCA.Connections = function Connections(props) {
-    var narrow = PCA.ui.useMedia("(max-width: 767px)");
+    var narrow = PCA.ui.useMedia(NARROW_QUERY);
     var graph = React.useMemo(function () { return build(props.data); }, [props.data]);
     var pos = React.useMemo(function () { return layout(graph); }, [graph]);
     var height = narrow ? 360 : 400;
@@ -208,9 +216,28 @@
       return function () { observer.disconnect(); };
     }, []);
     var box = { w: Math.max(width[0] - MARGIN.left - MARGIN.right, 10), h: height - MARGIN.top - MARGIN.bottom };
+    var active = React.useState(null);
     var opt = React.useMemo(function () {
-      return option(graph, pos, props.selected, narrow, box);
-    }, [graph, pos, props.selected, narrow, props.themeVersion, PCA.locale, box.w, box.h]);
+      return option(graph, pos, props.selected, narrow, box, active[0]);
+    }, [graph, pos, props.selected, narrow, props.themeVersion, PCA.locale, box.w, box.h, active[0]]);
+    // A transparent button over each patient node: a tab stop with the patient's name, and the
+    // place hover and focus are read from. The chart draws the label.
+    var fitted = React.useMemo(function () { return fit(pos, box); }, [pos, box.w, box.h]);
+    var hits = graph.nodes.filter(function (n) { return n.type === "Patient"; }).map(function (n) {
+      return h("button", {
+        key: n.id,
+        type: "button",
+        className: "node-hit",
+        "aria-label": n.label,
+        "aria-pressed": n.subjectId === props.selected,
+        style: { left: MARGIN.left + fitted.x[n.i], top: MARGIN.top + fitted.y[n.i] },
+        onMouseEnter: function () { active[1](n.id); },
+        onMouseLeave: function () { active[1](function (a) { return a === n.id ? null : a; }); },
+        onFocus: function () { active[1](n.id); },
+        onBlur: function () { active[1](function (a) { return a === n.id ? null : a; }); },
+        onClick: function () { props.onSelect(n.subjectId); }
+      });
+    });
     function click(params) {
       if (params.dataType === "node" && params.data && params.data.type === "Patient") props.onSelect(params.data.subjectId);
     }
@@ -221,7 +248,9 @@
     var listed = graph.edges.slice(0, ALT_EDGES);
     return h("div", { className: "connections" },
       h("p", { className: "hint" }, t("connHint")),
-      h("div", { ref: wrap }, h(PCA.ui.Chart, { option: opt, label: t("graphLabel"), height: height, className: "chart-graph", onClick: click })),
+      h("div", { ref: wrap, className: "graph-wrap" },
+        h(PCA.ui.Chart, { option: opt, label: t("graphLabel"), height: height, className: "chart-graph", onClick: click }),
+        h("div", { className: "chart-graph-nodes" }, hits)),
       h("p", { className: "foot", "data-part": "connections-foot" }, foot),
       h("ul", { className: "vh", "aria-label": t("graphLabel") },
         listed.map(function (e, i) { return h("li", { key: i }, edgeText(e)); }),

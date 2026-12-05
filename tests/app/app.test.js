@@ -228,6 +228,84 @@ test("narrow graph at 390 px: the patients of the small sample graph carry their
   await clean(page);
 });
 
+// The boxes of the node labels the chart draws: its svg texts that carry a node's label.
+async function labelBoxes(page) {
+  return page.evaluate(() => {
+    const data = echarts.getInstanceByDom(document.querySelector(".chart-graph")).getOption().series[0].data;
+    const byLabel = new Map(data.map((d) => [d.id.slice(d.id.indexOf(":") + 1), d.type]));
+    const out = [];
+    document.querySelectorAll(".chart-graph svg text").forEach((t) => {
+      const text = t.textContent.trim();
+      if (!byLabel.has(text)) return;
+      const r = t.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && getComputedStyle(t).display !== "none") out.push({ text, left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    });
+    return out;
+  });
+}
+function overlaps(boxes, tol) {
+  const hits = [];
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > tol && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > tol) hits.push(a.text + " / " + b.text);
+    }
+  }
+  return hits;
+}
+
+test("wide graph at 1440 px: no two visible labels overlap, on every fixture, with or without a selection", async () => {
+  for (const fixture of ["large", "default", "edge", "statin"]) {
+    const page = await h.open(env, { fixture, width: 1440 });
+    assert.deepEqual(overlaps(await labelBoxes(page), 1), [], `${fixture}: labels overlap`);
+    const id = (await page.locator(".row-btn").first().textContent()).trim();
+    await selectInTable(page, id);
+    assert.deepEqual(overlaps(await labelBoxes(page), 1), [], `${fixture} with ${id} selected: labels overlap`);
+    await clean(page);
+  }
+});
+
+test("wide graph at 1440 px: a hidden patient label shows on hover and on keyboard focus, and goes with them", async () => {
+  const page = await h.open(env, { fixture: "large", width: 1440 });
+  const data = (await h.chartOption(page, ".chart-graph")).series[0].data;
+  assert.ok(data.length > 40, "the large graph is over the wide limit");
+  const hidden = data.filter((d) => d.type === "Patient" && !d.label.show);
+  assert.ok(hidden.length > 0);
+  const labels = async () => { await page.waitForTimeout(150); return (await labelBoxes(page)).map((b) => b.text); };
+  // a hidden patient whose button is the topmost at its own centre (nodes can lie close together)
+  const spot = await page.evaluate((ids) => {
+    const buttons = [...document.querySelectorAll(".chart-graph-nodes button")];
+    const hiddenNames = new Set(ids);
+    const free = buttons.find((b) => {
+      if (!hiddenNames.has(b.getAttribute("aria-label"))) return false;
+      b.scrollIntoView({ block: "center" });
+      const r = b.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b;
+    });
+    const r = free.getBoundingClientRect();
+    return { name: free.getAttribute("aria-label"), x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, hidden.map((d) => d.id.slice("Patient:".length)));
+  const target = { label: spot.name };
+  const node = page.locator(".chart-graph-nodes").getByRole("button", { name: target.label, exact: true });
+  assert.ok(!(await labels()).includes(target.label));
+  // every patient node is reachable and named, drawn or not
+  assert.equal(await page.locator(".chart-graph-nodes button").count(), data.filter((d) => d.type === "Patient").length);
+  await page.mouse.move(spot.x, spot.y);
+  assert.ok((await labels()).includes(target.label), "label on hover");
+  await page.mouse.move(0, 0);
+  assert.ok(!(await labels()).includes(target.label), "label gone with the pointer");
+  await node.focus();
+  assert.ok((await labels()).includes(target.label), "label on focus");
+  await node.blur();
+  assert.ok(!(await labels()).includes(target.label), "label gone with the focus");
+  // by keyboard: Tab arrives on a patient node
+  await page.locator(".chart-graph-nodes button").first().focus();
+  await page.keyboard.press("Tab");
+  const second = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+  assert.ok((await labels()).includes(second), "Tab moves the label with the focus");
+  await clean(page);
+});
+
 test("evidence: the note is the fixture's text with its spans marked, numbered and listed", async () => {
   const fx = F("default");
   const page = await h.open(env);
@@ -821,7 +899,7 @@ test("every control can be reached by keyboard and shows a focus ring", async ()
     assert.ok(info.ring, `no focus ring on ${info.tag} ${info.text}`);
     await page.keyboard.press("Tab");
   }
-  assert.equal(seen.length, 13, "the +N chip, Edit criteria, the table box, 9 rows, the investigation link");
+  assert.equal(seen.length, 16, "the +N chip, Edit criteria, the table box, 9 rows, the 3 patients of the graph, the investigation link");
   assert.ok(seen.some((s) => s.tag === "BUTTON" && /^1000/.test(s.text)), "the table rows are stops");
   // a row is selected with the keyboard
   await page.locator(".row-btn").nth(2).focus();
