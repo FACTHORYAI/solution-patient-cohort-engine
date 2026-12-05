@@ -32,6 +32,7 @@ SEMVER = re.compile(
     r"(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$"
 )
 PACK = re.compile(r"^[a-z][a-z0-9-]{0,31}$")
+MAX_PACKS = 16
 SCHEMA = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 PARAM_NAME = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
@@ -203,7 +204,7 @@ def test_solution_table() -> None:
     s = MANIFEST["solution"]
     only_keys(
         s,
-        {"id", "title", "version", "contract", "pack", "schema", "licence", "health_related"},
+        {"id", "title", "version", "contract", "packs", "schema", "licence", "health_related"},
         {"title_de"},
         "[solution]",
     )
@@ -212,7 +213,10 @@ def test_solution_table() -> None:
     assert "title_de" not in s or (isinstance(s["title_de"], str) and s["title_de"].strip())
     assert SEMVER.match(s["version"])
     assert s["contract"] == "1"
-    assert PACK.match(s["pack"])
+    packs = s["packs"]
+    assert isinstance(packs, list) and 1 <= len(packs) <= MAX_PACKS
+    assert all(isinstance(p, str) and PACK.match(p) for p in packs)
+    assert packs == sorted(set(packs)), "packs are in ascending order, none twice"
     assert SCHEMA.match(s["schema"])
     assert isinstance(s["licence"], str) and s["licence"].strip()
     assert isinstance(s["health_related"], bool)
@@ -220,7 +224,7 @@ def test_solution_table() -> None:
 
 def test_version_follows_the_conversion() -> None:
     assert MANIFEST["solution"]["version"] == "0.2.0"
-    assert MANIFEST["solution"]["pack"] == "healthcare"
+    assert MANIFEST["solution"]["packs"] == ["healthcare"]
     assert MANIFEST["solution"]["schema"] == "patient_cohort_engine"
 
 

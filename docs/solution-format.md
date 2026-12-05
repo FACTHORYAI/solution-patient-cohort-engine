@@ -7,7 +7,7 @@ The words "must", "must not" and "may" are meant as in a specification. A valida
 ## Principles
 
 - **Queries run by reference.** The platform runs a query's SQL file as written. No model writes or rewrites SQL. A model, when one is involved, fills in only the **parameters** and, for a customer's own tables, a **mapping of table names**.
-- **One pack.** A solution belongs to one pack (a vertical). There is no switch per solution.
+- **Packs.** A solution belongs to one or more packs (verticals): a healthcare solution may also be in a pharma or an insurance pack. An organization that has any of a solution's packs has the solution. There is no switch per solution.
 - **Samples are read-only.** Facthory delivers the sample tables into a read-only sample catalog, with one schema per solution. The manifest names that schema. Results are never written there.
 - **Cases prove it.** A case is the sample tables in and an expected table out. Cases run in Facthory's gate through the real engine. An expected table comes from independent logic and never from running the query under test.
 - **English is required, German is optional.**
@@ -29,7 +29,7 @@ Names (`name` of a table, a column, a query, a case, a kept result) match `^[a-z
 | `title_de` | string, optional | The German name. |
 | `version` | string | A semantic version (`MAJOR.MINOR.PATCH`, with optional pre-release and build parts). |
 | `contract` | string | Must be `"1"`. |
-| `pack` | string | `^[a-z][a-z0-9-]{0,31}$`. This solution: `healthcare`. |
+| `packs` | array of strings | The packs the solution belongs to: 1 to 16, each `^[a-z][a-z0-9-]{0,31}$`, in ascending order, none twice. This solution: `["healthcare"]`. |
 | `schema` | string | The solution's schema in the sample catalog, `^[a-z_][a-z0-9_]{0,62}$`. This solution: `patient_cohort_engine`. |
 | `licence` | string | The licence of the solution's code, an SPDX identifier, not empty. |
 | `health_related` | boolean | When true the platform shows the research-not-clinical sentence with the solution. |
