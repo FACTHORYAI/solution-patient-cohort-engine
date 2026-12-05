@@ -8,8 +8,11 @@ tables against its expected Parquet file, and the story's steps and charts.
 
 from __future__ import annotations
 
+import datetime as dt
+import importlib.util
 import itertools
 import re
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -290,14 +293,38 @@ def test_table_columns_match_schema_and_sample(table: dict) -> None:
 
 @pytest.mark.parametrize("table", TABLES, ids=lambda t: t["name"])
 def test_required_columns_are_the_ones_a_query_cannot_do_without(table: dict) -> None:
-    readers = [q for q in STANDALONE if table["name"] in q["reads"]]
-    assert readers, f"no query reads {table['name']}"
+    """A query that reads the table, run on its own over the samples or as a step of an analysis
+    (where the table may be an earlier step's kept table), fails without a `required` column."""
+    standalone = [q for q in STANDALONE if table["name"] in q["reads"]]
+    steps = [
+        (analysis, index)
+        for analysis in ANALYSES
+        for index, step in enumerate(analysis["step"])
+        if table["name"] in QUERY_BY_NAME[step["query"]]["reads"]
+    ]
+    assert standalone or steps, f"no query reads {table['name']}"
+    kept = {a["name"]: run_analysis(a, {}) for a in ANALYSES}
     for column in table["columns"]:
         con = connect(drop=(table["name"], column["name"]))
         broken = False
-        for query in readers:
+        for query in standalone:
             try:
                 run(query, bind(query, {}, query["name"]), con)
+            except duckdb.BinderException:
+                broken = True
+        for analysis, index in steps:
+            step = analysis["step"][index]
+            earlier = {
+                s["keep"]: kept[analysis["name"]][s["keep"]].table for s in analysis["step"][:index]
+            }
+            criteria = formatcheck.full_criteria(MANIFEST, analysis, {})
+            query = QUERY_BY_NAME[step["query"]]
+            values = bind(query, formatcheck.step_given(MANIFEST, analysis, step, criteria), "step")
+            dropped = step_connection(
+                analysis, index, earlier, drop=(table["name"], column["name"])
+            )
+            try:
+                dropped.sql(sql_of(query), params=values).fetchall()
             except duckdb.BinderException:
                 broken = True
         assert broken == column["required"], f"{table['name']}.{column['name']}"
@@ -439,6 +466,7 @@ def step_connection(
     kept: dict[str, pa.Table],
     hide: str | None = None,
     reverse: bool = False,
+    drop: tuple[str, str] | None = None,
 ) -> duckdb.DuckDBPyConnection:
     """What a step can see: only the tables its query reads. A name resolves to the keep of an
     earlier step if one has it, else to the sample table. No file, URL or catalog is reachable."""
@@ -448,6 +476,8 @@ def step_connection(
         if name == hide:
             continue
         arrow = kept[name] if name in kept else pq.read_table(REPO / TABLE_BY_NAME[name]["sample"])
+        if drop and drop[0] == name:
+            arrow = arrow.drop_columns([drop[1]])
         if reverse:
             arrow = arrow.take(list(range(arrow.num_rows - 1, -1, -1)))
         con.register("_input", arrow)
@@ -505,19 +535,32 @@ def test_analysis_case_returns_exactly_its_expected_tables(case: dict) -> None:
             compare_with_expected(query, (answer.columns, answer.types, answer.rows), path, where)
 
 
-@pytest.mark.parametrize("analysis", ANALYSES, ids=lambda a: a["name"])
-def test_analysis_has_cases_with_people_and_with_an_empty_cohort(analysis: dict) -> None:
+def cohort_sizes(analysis: dict, cases: list[dict]) -> list[int]:
+    """The size of the question's answer in each case; an empty cohort must still leave every
+    table well-formed, in its declared columns."""
     sizes = []
-    for case in (c for c in ANALYSIS_CASES if c["analysis"] == analysis["name"]):
+    for case in cases:
         answers = run_analysis(analysis, case["criteria"])
         sizes.append(len(answers[analysis["question"]].rows))
-        if sizes[-1] == 0:  # every result table is still well-formed, in the declared columns
+        if sizes[-1] == 0:
             for step in analysis["step"]:
                 answer = answers[step["keep"]]
-                assert (answer.columns, answer.types) == declared_columns(
-                    QUERY_BY_NAME[step["query"]]
-                )
+                declared = declared_columns(QUERY_BY_NAME[step["query"]])
+                assert (answer.columns, answer.types) == declared
+    return sizes
+
+
+@pytest.mark.parametrize("analysis", ANALYSES, ids=lambda a: a["name"])
+def test_analysis_has_cases_with_people_and_with_an_empty_cohort(analysis: dict) -> None:
+    sizes = cohort_sizes(analysis, [c for c in ANALYSIS_CASES if c["analysis"] == analysis["name"]])
     assert 0 in sizes and any(sizes), sizes
+
+
+def test_the_empty_cohort_check_can_fail() -> None:
+    """The same cases with the criteria of the empty one replaced by non-empty ones."""
+    analysis = ANALYSIS_BY_NAME["drug_interaction"]
+    cases = [dict(c, criteria={}) for c in ANALYSIS_CASES if c["analysis"] == analysis["name"]]
+    assert 0 not in cohort_sizes(analysis, cases)
 
 
 @pytest.mark.parametrize("analysis", ANALYSES, ids=lambda a: a["name"])
@@ -593,7 +636,7 @@ def test_connections_keep_the_busiest_nodes_and_say_how_many_there_are() -> None
         shown = kept_rows(run_analysis(analysis, {}, overrides={"max_nodes": limit}), "connections")
         top = set(sorted(degree, key=lambda node: (-degree[node], node))[:limit])
         assert shown == [r for r in everything if r["source_id"] in top and r["target_id"] in top]
-        assert {r["nodes_total"] for r in shown} <= {len(nodes)}
+        assert all(r["nodes_total"] == len(nodes) for r in shown)
     only_one = run_analysis(analysis, {}, overrides={"max_nodes": 1})
     assert kept_rows(only_one, "connections") == []
 
@@ -617,6 +660,114 @@ def test_evidence_keeps_an_edge_that_has_no_span() -> None:
     same_note = [r for r in after if r["note_id"] == hit["evidence_document_id"]]
     starts = [r["start"] for r in same_note if r["kind"] == lost[0]["kind"]]
     assert starts == sorted(starts, key=lambda v: (v is None, v or 0))  # a null span sorts last
+
+
+def independent_rules():
+    """tools/make_cases.py: the expected-table logic, written in Python from the sample tables."""
+    spec = importlib.util.spec_from_file_location("make_cases", REPO / "tools" / "make_cases.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["make_cases"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+DIFFERENTIAL = [
+    ({}, None),
+    ({"primary_drug": "%", "interacting_terms": "%"}, None),
+    ({"primary_drug": "warf_rin", "interacting_terms": "ibu%"}, None),
+    ({"primary_drug": "warf_rin"}, None),
+    ({"interacting_terms": "ibu%,napro_en"}, None),
+    ({"primary_drug": "aspirin", "interacting_terms": "aspirin"}, None),  # primary is interacting
+    ({"primary_drug": "ASPIRIN", "interacting_terms": "Aspirin,apixaban,"}, None),
+    ({"primary_drug": "statin", "interacting_terms": "warfarin,amlodipine,levothyroxine"}, None),
+    ({"primary_drug": "o", "interacting_terms": "a,e"}, 3),
+    ({"primary_drug": "o", "interacting_terms": "a,e"}, 1),
+    ({"primary_drug": "warfarin"}, 2),
+    ({"primary_drug": "no such drug"}, None),
+]
+
+
+@pytest.mark.parametrize(("criteria", "max_nodes"), DIFFERENTIAL, ids=lambda v: str(v))
+def test_every_result_table_equals_the_independent_python_logic(
+    criteria: dict, max_nodes: int | None
+) -> None:
+    """The SQL over the built graph against the Python rules, for criteria no case uses: plain
+    contains (a % or _ is an ordinary character), a drug that is primary and interacting, and a
+    max_nodes below the number of nodes."""
+    rules = independent_rules()
+    analysis = ANALYSIS_BY_NAME["drug_interaction"]
+    overrides = {} if max_nodes is None else {"max_nodes": max_nodes}
+    got = run_analysis(analysis, criteria, overrides=overrides)
+    want = rules.run_analysis(
+        MANIFEST, rules.read_tables(MANIFEST), analysis, criteria, overrides or None
+    )
+    for step in analysis["step"]:
+        query = QUERY_BY_NAME[step["query"]]
+        assert same_rows(query["ordered"], got[step["keep"]].rows, want[step["keep"]]), step["keep"]
+
+
+NOTE_COLUMNS = [c["name"] for c in TABLE_BY_NAME["notes"]["columns"]]
+
+
+def test_age_bands_at_their_edges() -> None:
+    """Birth dates the sample lacks: under 18, the 18/40/65/80 edges, a 29 February birthday
+    before and after the birthday, no date of birth, a birth date after the event, no gender."""
+    rules = independent_rules()
+    d = dt.date
+    people = {  # subject: (date_of_birth, first event, gender)
+        "a": (d(2000, 1, 1), d(1999, 6, 1), "F"),  # born after the event
+        "b": (d(2010, 6, 15), d(2020, 1, 1), "M"),
+        "c": (d(1990, 3, 1), d(2020, 2, 29), "F"),
+        "d": (None, d(2020, 1, 1), None),
+        "e": (d(2000, 2, 29), d(2018, 2, 28), "M"),  # birthday not yet reached
+        "f": (d(2000, 2, 29), d(2018, 3, 1), "M"),  # reached
+        "g": (d(1960, 1, 1), d(2025, 1, 1), "F"),  # exactly 65
+        "h": (d(1945, 1, 1), d(2025, 1, 1), "F"),  # exactly 80
+        "i": (d(1960, 1, 2), d(2025, 1, 1), "F"),  # one day short of 65
+        "j": (d(1975, 5, 5), d(2030, 5, 5), "F"),  # exactly 55, on a later event too
+    }
+    cohort = [
+        {
+            "subject_id": s,
+            "event_date": ev,
+            "primary_drug": "x",
+            "interacting_drugs": ["y", "z"][: 1 + i % 2],
+        }
+        for i, (s, (_dob, ev, _g)) in enumerate(people.items())
+    ]
+    cohort.append(
+        {
+            "subject_id": "j",
+            "event_date": d(2031, 1, 1),
+            "primary_drug": "x",
+            "interacting_drugs": ["y"],
+        }
+    )
+    notes = [
+        dict(zip(NOTE_COLUMNS, (f"n{s}", s, ev, "t", g, dob), strict=True))
+        for s, (dob, ev, g) in people.items()
+    ]
+    schema = pa.schema(
+        [
+            ("subject_id", pa.string()),
+            ("event_date", pa.date32()),
+            ("primary_drug", pa.string()),
+            ("interacting_drugs", pa.list_(pa.string())),
+        ]
+    )
+    con = duckdb.connect()
+    con.register("_c", pa.Table.from_pylist(cohort, schema=schema))
+    con.execute("CREATE TABLE cohort AS SELECT * FROM _c")
+    con.register("_n", pq.read_table(REPO / TABLE_BY_NAME["notes"]["sample"]).schema.empty_table())
+    con.execute("CREATE TABLE notes AS SELECT * FROM _n")
+    for note in notes:
+        con.execute("INSERT INTO notes VALUES (?, ?, ?, ?, ?, ?)", list(note.values()))
+    got = con.sql(sql_of(QUERY_BY_NAME["cohort_makeup"])).fetchall()
+    want = rules.cohort_makeup({"cohort": cohort, "notes": notes}, {})
+    assert got == want
+    bands = {value: n for dim, value, n in got if dim == "age_band"}
+    assert bands == {"unknown": 2, "under_18": 2, "18_39": 2, "40_64": 2, "65_79": 1, "80_plus": 1}
+    assert {value: n for dim, value, n in got if dim == "gender"} == {"F": 6, "M": 3, "unknown": 1}
 
 
 # --- [story] -------------------------------------------------------------------------------

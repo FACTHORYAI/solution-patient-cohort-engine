@@ -108,8 +108,8 @@ columns = [
   { name = "valid_from", type = "DATE", required = true },
   { name = "valid_to", type = "DATE", required = false },
   { name = "evidence_document_id", type = "VARCHAR", required = true },
-  { name = "evidence_start", type = "INTEGER", required = false },
-  { name = "evidence_end", type = "INTEGER", required = false },
+  { name = "evidence_start", type = "INTEGER", required = true },
+  { name = "evidence_end", type = "INTEGER", required = true },
   { name = "confidence", type = "DOUBLE", required = false },
   { name = "properties", type = "VARCHAR", required = false },
 ]

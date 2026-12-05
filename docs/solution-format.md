@@ -21,7 +21,7 @@ The words "must", "must not" and "may" are meant as in a specification. A valida
 
 The top-level tables are `[solution]`, `[offer]`, `[guide]`, `[[table]]`, `[[query]]`, `[story]`, `[[case]]` and `[[job]]`. **Format 2** adds `[[analysis]]` and `[app]`; they are **reserved** in format 1, where a manifest must not contain them. Any other top-level table is an error. Inside every table except `[[job]]`, a key this document does not list is an error.
 
-Names (`name` of a table, a column, a query, a case, a kept result) match `^[a-z][a-z0-9_]{0,62}$`, unless this document gives another pattern. Within one kind, names are unique.
+Names (`name` of a table, a column, a query, a case, a kept result, and in format 2 an analysis, an app table and an app section) match `^[a-z][a-z0-9_]{0,62}$`, unless this document gives another pattern. Within one kind, names are unique.
 
 ### `[solution]`
 
@@ -69,7 +69,7 @@ One entry per sample table. A table is also the **layout a customer's own table 
 
 **Format 2** adds the keys `stage`, `built_from` and `built_by` to a table, described under "Table lineage". In format 1 they are errors.
 
-A column's `type` is a DuckDB type name: `VARCHAR`, `BIGINT`, `INTEGER`, `DOUBLE`, `DATE`, `TIMESTAMP`, `BOOLEAN` or `VARCHAR[]`. The sample file must have exactly these columns, in this order, with these types. `required` is a boolean: it is true when a query that reads the table cannot run without the column. A customer's table must carry every required column with the declared type; a column that is not required may be absent.
+A column's `type` is a DuckDB type name: `VARCHAR`, `BIGINT`, `INTEGER`, `DOUBLE`, `DATE`, `TIMESTAMP`, `BOOLEAN` or `VARCHAR[]`. The sample file must have exactly these columns, in this order, with these types. `required` is a boolean: it is true when a query that reads the table cannot run without the column. In format 2 that includes a query run as a step of an analysis, where the table may be the kept table of an earlier step. A customer's table must carry every required column with the declared type; a column that is not required may be absent.
 
 ### `[[query]]`
 
@@ -200,7 +200,7 @@ A **step** is `{ query, keep, stage, params }`:
 
 - must be a step of at least one analysis;
 - cannot be a `[story]` step;
-- has no query case: it is proved by analysis cases.
+- has no query case: it is proved by analysis cases, so at least one step that runs it has the stage `"result"` (an expected table compares its answer).
 
 **Criteria.** The criteria of an analysis are the declared parameters of the question's query. A step's query receives, for each of its declared parameters:
 
@@ -264,7 +264,7 @@ Everything else is as in format 1, including `[[job]]`, which a platform may sti
 
 ## This solution's analysis: `drug_interaction`
 
-Title "Drug together with an interacting drug" (German "Medikament zusammen mit einem interagierenden Medikament"). Its steps run in this order. The criteria are `primary_drug` and `interacting_terms`, the parameters of the question's query, `cohort_drug_interaction`: a drug matches a term when its name contains the term, ignoring case; a list is one text with the terms separated by commas, and an empty item is ignored.
+Title "Drug together with an interacting drug" (German "Medikament zusammen mit einem interagierenden Medikament"). Its steps run in this order. The criteria are `primary_drug` and `interacting_terms`, the parameters of the question's query, `cohort_drug_interaction`: a drug matches a term when its name contains the term as plain text, ignoring case (`%` and `_` are ordinary characters); a list is one text with the terms separated by commas, and an empty item is ignored.
 
 | Step | Query | Keeps | Stage | Reads |
 | --- | --- | --- | --- | --- |
@@ -297,8 +297,8 @@ The cohort's make-up as counts of distinct patients: `dimension` (`VARCHAR`), `v
 | `dimension` | `value` |
 | --- | --- |
 | `interacting_drug` | A drug in `interacting_drugs`. **A patient who takes several interacting drugs is counted under each**, so these counts add up to more than the cohort. |
-| `gender` | The gender as the notes spell it (`F`, `M`), or `unknown` when absent. |
-| `age_band` | `under_18`, `18_39`, `40_64`, `65_79` or `80_plus`: the patient's age in whole years **at the patient's first cohort event**, the earliest `event_date` of the patient in `cohort`. `unknown` when the notes give no date of birth or it falls after that date. |
+| `gender` | The gender as the notes spell it (`F`, `M`), or `unknown` when absent. If a patient's notes disagree, the greatest value is used. |
+| `age_band` | `under_18`, `18_39`, `40_64`, `65_79` or `80_plus`: the patient's age in whole years **at the patient's first cohort event**, the earliest `event_date` of the patient in `cohort`. Whole years are the difference of the years, less one when the birthday has not come yet in the event's year (a 29 February birthday comes on 1 March in a year without one). The date of birth is the greatest one in the patient's notes. `unknown` when the notes give no date of birth or it falls after that date. |
 | `first_event_year` | The calendar year of that first cohort event, as text. |
 
 Each dimension except `interacting_drug` adds up to the number of patients in `cohort`.
@@ -313,7 +313,7 @@ The parameter `max_nodes` (`integer`, default 300, `max` 300) is not a criterion
 
 ### `evidence`
 
-For each cohort patient, the facts that put them in the cohort and where the note says so, one row per supporting span: `subject_id`, `note_id`, `event_date` (the note's date), `fact`, `kind`, `start` and `end` (`INTEGER`: the character span in the note's text, start included and end excluded, counted from 0, as the edge's `evidence_start` and `evidence_end` give it) and `text` (the note's full text). Ordered by `subject_id`, `event_date`, `note_id`, `start` (a null last), then `end`, `kind` and `fact`.
+For each cohort patient, the facts that put them in the cohort and where the note says so, one row per supporting span: `subject_id`, `note_id`, `event_date` (the note's date), `fact`, `kind`, `start` and `end` (`INTEGER`: the character span in the note's text, start included and end excluded, counted from 0, as the edge's `evidence_start` and `evidence_end` give it) and `text` (the note's full text; null when the note is not in `notes`). Ordered by `subject_id`, `event_date`, `note_id`, `start` (a null last), then `end`, `kind` and `fact`.
 
 `kind` is a closed list:
 
@@ -326,7 +326,7 @@ For each cohort patient, the facts that put them in the cohort and where the not
 
 A drug use that is both the primary and an interacting drug gives a row of each kind. The span is that of the edge, which marks the words of the note, so for a brand name it is that name (the note says `coumadin`, the fact is `warfarin`).
 
-**An edge with no span** (its `evidence_start` and `evidence_end` are null, because the extracted text was not found in the note) is kept: its row has `start` and `end` null and still carries the note's `text`, and it sorts after the rows that have a span. Nothing is dropped, so the evidence rows count every supporting edge.
+**An edge with no span** (its `evidence_start` and `evidence_end` are null, because the extracted text was not found in the note) is kept: its row has `start` and `end` null and still carries the note's `text`, and it sorts after the rows that have a span. No supporting edge is dropped for lacking a span. Edges that agree on patient, note, date, fact, kind and span are one row.
 
 ## Caps
 
@@ -363,7 +363,7 @@ A format-1 platform does not read a format-2 manifest: `[[analysis]]` and `[app]
 
 ## Checking a repository
 
-`tests/test_format.py` is the self-check for this repository. It reads the manifest against this document: patterns and caps, every path, each query's parameters against the `$names` in its file, each file that reads only sample tables as one `SELECT` over only its declared tables (run with no access to files, URLs or other catalogs), `ordered` and the declared columns, `required` columns by dropping each in turn, every query case run in DuckDB over the samples against its expected file, every analysis case run step by step (each step sees only the names it reads, each kept result feeds the next) against its expected files, the invariants of `narrowing`, the cap on `connections`, and the story's steps and charts.
+`tests/test_format.py` is the self-check for this repository. It reads the manifest against this document: patterns and caps, every path, each query's parameters against the `$names` in its file, each file that reads only sample tables as one `SELECT` over only its declared tables (run with no access to files, URLs or other catalogs), `ordered` and the declared columns, `required` columns by dropping each in turn, every query case run in DuckDB over the samples against its expected file, every analysis case run step by step (each step sees only the names it reads, each kept result feeds the next) against its expected files, the invariants of `narrowing`, the cap on `connections`, every result table against the independent Python logic for criteria no case uses, the age bands at their edges, and the story's steps and charts.
 
 `tests/formatcheck.py` holds the rules that need no engine, for both formats: lineage, analyses, criteria, reads that resolve, analysis cases and the app. `tests/test_format_rules.py` runs it on this manifest, on a format-1 fixture (`tests/fixtures/format1_facthory.toml`) and on copies with one rule broken at a time.
 

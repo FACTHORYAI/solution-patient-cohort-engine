@@ -75,20 +75,25 @@ def check_value(param: dict, value: Any, where: str) -> None:
     """A value of a parameter obeys its type, `max` and `nonempty`."""
     kind = param["type"]
     if kind == "text":
-        require(isinstance(value, str), where)
+        require(isinstance(value, str), f"{where}: must be a text")
         require(len(value.encode()) <= param["max"], f"{where}: longer than max")
         require(not (param.get("nonempty") and value.strip() == ""), f"{where}: blank")
     elif kind == "integer":
-        require(isinstance(value, int) and not isinstance(value, bool), where)
+        require(
+            isinstance(value, int) and not isinstance(value, bool), f"{where}: must be an integer"
+        )
         require("max" not in param or value <= param["max"], f"{where}: above max")
     elif kind == "number":
-        require(isinstance(value, int | float) and not isinstance(value, bool), where)
+        require(
+            isinstance(value, int | float) and not isinstance(value, bool),
+            f"{where}: must be a number",
+        )
         require("max" not in param or value <= param["max"], f"{where}: above max")
     elif kind == "date":
-        require(isinstance(value, str) and ISO_DATE.match(value), where)
+        require(isinstance(value, str) and ISO_DATE.match(value), f"{where}: must be a date")
         dt.date.fromisoformat(value)
     else:
-        require(isinstance(value, bool), where)
+        require(isinstance(value, bool), f"{where}: must be true or false")
 
 
 def check_param_entry(param: dict, where: str) -> None:
@@ -202,18 +207,29 @@ def check_analyses(manifest: dict) -> None:
         where = f"[[analysis]] {analysis.get('name')}"
         only_keys(analysis, {"name", "title", "question", "step"}, {"title_de"}, where)
         require(NAME.match(analysis["name"]), where)
-        require(isinstance(analysis["title"], str) and analysis["title"].strip(), where)
-        require("title_de" not in analysis or analysis["title_de"].strip(), where)
+        require(
+            isinstance(analysis["title"], str) and analysis["title"].strip(),
+            f"{where}: title must not be blank",
+        )
+        require(
+            "title_de" not in analysis
+            or (isinstance(analysis["title_de"], str) and analysis["title_de"].strip()),
+            f"{where}: title_de must not be blank",
+        )
         steps = analysis["step"]
         require(
-            isinstance(steps, list) and 1 <= len(steps) <= MAX_ANALYSIS_STEPS, f"{where}: steps"
+            isinstance(steps, list) and 1 <= len(steps) <= MAX_ANALYSIS_STEPS,
+            f"{where}: 1 to {MAX_ANALYSIS_STEPS} steps",
         )
         keeps: list[str] = []
         for number, step in enumerate(steps, start=1):
             at = f"{where} step {number}"
             only_keys(step, {"query", "keep", "stage"}, {"params"}, at)
             require(step["query"] in queries, f"{at}: query {step['query']!r} is not declared")
-            require(isinstance(step["keep"], str) and NAME.match(step["keep"]), f"{at}: keep")
+            require(
+                isinstance(step["keep"], str) and NAME.match(step["keep"]),
+                f"{at}: keep is not a valid name",
+            )
             require(step["keep"] not in keeps, f"{at}: keep {step['keep']!r} is not unique")
             require(step["stage"] in STEP_STAGES, f"{at}: stage must be curated or result")
             require(isinstance(step.get("params", {}), dict), f"{at}: params")
@@ -266,6 +282,7 @@ def check_lineage(manifest: dict) -> None:
             continue
         sources = table.get("built_from")
         require(isinstance(sources, list) and sources, f"{where}: built_from is required")
+        require(all(isinstance(n, str) for n in sources), f"{where}: built_from holds names")
         require(len(set(sources)) == len(sources), f"{where}: built_from names a table twice")
         for source in sources:
             require(source in tables, f"{where}: built_from names {source!r}, which is no table")
@@ -312,7 +329,10 @@ def check_app(manifest: dict, repo: Path = REPO) -> None:
         return
     only_keys(app, {"title", "analyses"}, {"title_de", "entry", "table", "section"}, "[app]")
     require(isinstance(app["title"], str) and app["title"].strip(), "[app]: title")
-    require("title_de" not in app or app["title_de"].strip(), "[app]: title_de")
+    require(
+        "title_de" not in app or (isinstance(app["title_de"], str) and app["title_de"].strip()),
+        "[app]: title_de must not be blank",
+    )
     analyses = {a["name"]: a for a in manifest.get("analysis", [])}
     listed = app["analyses"]
     require(isinstance(listed, list) and listed, "[app]: analyses needs at least one")
@@ -351,7 +371,11 @@ def check_app(manifest: dict, repo: Path = REPO) -> None:
         only_keys(section, {"name", "title", "reads"}, {"title_de"}, where)
         require(NAME.match(section["name"]), where)
         require(isinstance(section["title"], str) and section["title"].strip(), where)
-        require("title_de" not in section or section["title_de"].strip(), where)
+        require(
+            "title_de" not in section
+            or (isinstance(section["title_de"], str) and section["title_de"].strip()),
+            f"{where}: title_de must not be blank",
+        )
         require(isinstance(section["reads"], list), f"{where}: reads")
         require(len(set(section["reads"])) == len(section["reads"]), f"{where}: reads one twice")
         for name in section["reads"]:
@@ -390,7 +414,10 @@ def check_cases(manifest: dict, fmt: int, repo: Path = REPO) -> None:
                 f"{where}: expected must name exactly the result steps {sorted(results)}",
             )
             for keep, path in case["expected"].items():
-                require(str(path).startswith("cases/") and str(path).endswith(".parquet"), where)
+                require(
+                    str(path).startswith("cases/") and str(path).endswith(".parquet"),
+                    f"{where}.{keep}: expected must be a Parquet file under cases/",
+                )
                 inside_repo(path, f"{where}.{keep}", repo)
             effective = full_criteria(manifest, analysis, case["criteria"])
             seen[case["analysis"]].append(tuple(sorted(effective.items())))
@@ -400,7 +427,7 @@ def check_cases(manifest: dict, fmt: int, repo: Path = REPO) -> None:
             require(
                 str(case["expected"]).startswith("cases/")
                 and str(case["expected"]).endswith(".parquet"),
-                where,
+                f"{where}: expected must be a Parquet file under cases/",
             )
             inside_repo(case["expected"], where, repo)
             query = queries[case["query"]]
@@ -430,6 +457,11 @@ def check_manifest(manifest: dict, repo: Path = REPO) -> None:
         require(not reserved, f"{sorted(reserved)} are reserved: a format-1 manifest has none")
     unknown = set(manifest) - (TOP_LEVEL_2 if fmt == 2 else TOP_LEVEL_1)
     require(not unknown, f"unknown tables {sorted(unknown)}")
+    table_names = [t.get("name") for t in manifest["table"]]
+    require(len(set(table_names)) == len(table_names), "[[table]] names are unique")
+    query_names = [q.get("name") for q in manifest["query"]]
+    require(len(set(query_names)) == len(query_names), "[[query]] names are unique")
+    require(len(manifest["query"]) <= MAX_QUERIES, f"at most {MAX_QUERIES} queries")
     tables = {t["name"]: t for t in manifest["table"]}
     queries = manifest["query"]
     for table in tables.values():
@@ -439,6 +471,9 @@ def check_manifest(manifest: dict, repo: Path = REPO) -> None:
                   {"built_from", "built_by"} if fmt == 2 else set(), where)  # fmt: skip
     for query in queries:
         require(0 < len(query["reads"]) <= MAX_READS, f"{query['name']}: reads")
+        require(
+            len(set(query["reads"])) == len(query["reads"]), f"{query['name']}: reads one twice"
+        )
         for name in query["reads"]:
             require(NAME.match(name), f"{query['name']}: read {name!r}")
             if fmt == 1:
@@ -454,6 +489,14 @@ def check_manifest(manifest: dict, repo: Path = REPO) -> None:
             require(
                 analysis_uses(manifest, query["name"]),
                 f"{query['name']} reads {outside}, so an analysis must use it",
+            )
+            require(
+                any(
+                    s["query"] == query["name"] and s["stage"] == "result"
+                    for a in manifest["analysis"]
+                    for s in a["step"]
+                ),
+                f"{query['name']} reads {outside}, so a result step must run it to be compared",
             )
             story = manifest.get("story", {})
             require(

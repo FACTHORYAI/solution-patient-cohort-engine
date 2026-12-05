@@ -5,6 +5,7 @@
 --   age_band           age in whole years at the patient's first cohort event (the earliest
 --                      event_date of the patient in cohort): under_18, 18_39, 40_64, 65_79,
 --                      80_plus; 'unknown' when there is no date of birth or it is after the event
+--                      (a 29 February birthday comes on 1 March in a year without one)
 --   first_event_year   the calendar year of that first cohort event
 -- Every dimension but interacting_drug adds up to the number of patients in the cohort.
 -- Only values that occur are listed. An empty cohort gives no rows.
@@ -22,7 +23,12 @@ profile AS (
     SELECT f.subject_id,
            f.first_event,
            coalesce(p.gender, 'unknown') AS gender,
-           date_sub('year', p.date_of_birth, f.first_event) AS age
+           -- whole years: the year difference, less one when the birthday has not come yet
+           -- (a 29 February birthday comes on 1 March in a year without one)
+           year(f.first_event) - year(p.date_of_birth)
+               - CASE WHEN (month(f.first_event), day(f.first_event))
+                         < (month(p.date_of_birth), day(p.date_of_birth))
+                      THEN 1 ELSE 0 END AS age
     FROM first_event AS f
     LEFT JOIN person AS p ON p.subject_id = f.subject_id
 ),

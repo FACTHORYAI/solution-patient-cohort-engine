@@ -1,6 +1,7 @@
 -- Patients who take a primary drug together with one of a family of interacting
--- drugs. $primary_drug matches anywhere in the drug name; $interacting_terms is a
--- comma-separated list of terms matched the same way.
+-- drugs. $primary_drug matches anywhere in the drug name (a plain "contains", ignoring
+-- case, so % and _ are ordinary characters); $interacting_terms is a comma-separated list of
+-- terms matched the same way.
 WITH drug_use AS (
     SELECT patient.key AS subject_id,
            rx.valid_from AS event_date,
@@ -25,7 +26,7 @@ interacting AS (
             SELECT 1
             FROM (SELECT unnest(string_split($interacting_terms, ',')) AS term)
             WHERE term <> ''
-              AND lower(drug_name) LIKE '%' || lower(term) || '%'
+              AND contains(lower(drug_name), lower(term))
         )
     )
     GROUP BY subject_id
@@ -33,7 +34,7 @@ interacting AS (
 primary_use AS (
     SELECT DISTINCT subject_id, event_date, drug_name AS primary_drug
     FROM drug_use
-    WHERE lower(drug_name) LIKE '%' || lower($primary_drug) || '%'
+    WHERE contains(lower(drug_name), lower($primary_drug))
 )
 SELECT pu.subject_id,
        pu.event_date,

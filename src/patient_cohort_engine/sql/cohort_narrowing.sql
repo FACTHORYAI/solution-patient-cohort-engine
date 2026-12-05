@@ -29,7 +29,7 @@ all_patients AS (
 on_primary AS (
     SELECT DISTINCT subject_id
     FROM drug_use
-    WHERE lower(drug_name) LIKE '%' || lower($primary_drug) || '%'
+    WHERE contains(lower(drug_name), lower($primary_drug))
 ),
 with_interacting AS (
     SELECT DISTINCT subject_id
@@ -38,7 +38,7 @@ with_interacting AS (
         SELECT 1
         FROM (SELECT unnest(string_split($interacting_terms, ',')) AS term)
         WHERE term <> ''
-          AND lower(drug_name) LIKE '%' || lower(term) || '%'
+          AND contains(lower(drug_name), lower(term))
     )
 )
 SELECT 1 AS step, 'all_patients' AS key, count(*) AS patients

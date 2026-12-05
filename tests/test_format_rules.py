@@ -226,15 +226,49 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
     ),
     # [[analysis]]
     ("too many analyses", too_many_analyses, "at most 8 analyses"),
-    ("too many steps", too_many_steps, "steps"),
+    ("too many steps", too_many_steps, "1 to 16 steps"),
     (
         "analysis name twice",
         lambda m: m["analysis"].append(copy.deepcopy(m["analysis"][0])),
         "names are unique",
     ),
-    ("analysis without a step", lambda m: analysis(m).update(step=[]), "steps"),
+    ("analysis without a step", lambda m: analysis(m).update(step=[]), "1 to 16 steps"),
     ("unknown key in analysis", lambda m: analysis(m).update(colour="red"), "unknown"),
-    ("blank analysis title", lambda m: analysis(m).update(title=" "), "analysis"),
+    (
+        "blank analysis title",
+        lambda m: analysis(m).update(title=" "),
+        "title must not be blank",
+    ),
+    (
+        "analysis title_de not a text",
+        lambda m: analysis(m).update(title_de=5),
+        "title_de must not be blank",
+    ),
+    (
+        "built_from holds a non-name",
+        lambda m: table(m, "posology").update(built_from=[3]),
+        "built_from holds names",
+    ),
+    (
+        "table name twice",
+        lambda m: table(m, "posology").update(name="notes"),
+        "\\[\\[table\\]\\] names are unique",
+    ),
+    (
+        "query name twice",
+        lambda m: query(m, "cohort_makeup").update(name="cohort_narrowing"),
+        "\\[\\[query\\]\\] names are unique",
+    ),
+    (
+        "query reads a table twice",
+        lambda m: query(m, "cohort_makeup").update(reads=["cohort", "notes", "notes"]),
+        "reads one twice",
+    ),
+    (
+        "a kept-read query run only by a curated step",
+        lambda m: step(m, "makeup").update(stage="curated"),
+        "a result step must run it",
+    ),
     ("question names no keep", lambda m: analysis(m).update(question="nothing"), "question"),
     (
         "step query not declared",
@@ -245,7 +279,7 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
     (
         "keep with a bad name",
         lambda m: step(m, "narrowing").update(keep="Narrowing"),
-        "keep",
+        "keep is not a valid name",
     ),
     ("unknown stage", lambda m: step(m, "narrowing").update(stage="final"), "stage must be"),
     (
@@ -320,7 +354,7 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
         lambda m: case(m, "drug_interaction_warfarin_nsaid")["expected"].update(
             cohort="data/sample/notes.parquet"
         ),
-        "case",
+        "Parquet file under cases/",
     ),
     (
         "criteria names a non-criterion",
@@ -335,7 +369,7 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
     (
         "criteria value of the wrong type",
         lambda m: case(m, "drug_interaction_warfarin_nsaid")["criteria"].update(primary_drug=3),
-        "case",
+        "primary_drug: must be a text",
     ),
     (
         "only one analysis case",

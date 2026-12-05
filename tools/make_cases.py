@@ -502,45 +502,52 @@ def cohort_connections(tables: Tables, p: Row) -> list[tuple]:
 
 
 def cohort_evidence(tables: Tables, p: Row) -> list[tuple]:
-    """One row per span of a note that supports a cohort patient, from the graph's edges."""
+    """One row per span of a note that supports a cohort patient. Derived from the posology rows
+    and the note text, not from the graph's edges: a drug mention is a posology row with a code
+    and a drug, its span the first place the row's drug text is found in the note, and a
+    strength its detail text, found from the drug mention onwards."""
     notes = by_note(tables)
-    edges = tables["graph_edges"]
     primary = {(r["subject_id"], r["event_date"], r["primary_drug"]) for r in tables["cohort"]}
     interacting: dict[str, set[str]] = {}
     for r in tables["cohort"]:
         interacting.setdefault(r["subject_id"], set()).update(r["interacting_drugs"])
-    drug_of: dict[tuple[str, str], list[str]] = {}
-    for e in edges:
-        if e["relationship"] == "DRUG_GENERIC":
-            drug_of.setdefault((e["source_id"], e["evidence_document_id"]), []).append(
-                e["target_id"].removeprefix("Drug:")
-            )
-    strengths: dict[tuple[str, str], list[Row]] = {}
-    for e in edges:
-        if e["relationship"] == "STRENGTH":
-            key = (e["source_id"].removeprefix("Drug:"), e["evidence_document_id"])
-            strengths.setdefault(key, []).append(e)
+    patients = {n["subject_id"] for n in tables["notes"]}
+    drugs_by_code: dict[tuple[str, str], set[str]] = {}
+    for r in tables["posology"]:
+        if not blank(r["rxnorm_code"]) and drug_key(r) != "":
+            drugs_by_code.setdefault((r["note_id"], r["rxnorm_code"]), set()).add(drug_key(r))
+
+    def span(start: int | None, text: str) -> tuple[int | None, int | None]:
+        found = start is not None and start >= 0
+        return (start, start + len(text)) if found else (None, None)
+
     found: set[tuple] = set()
-    for rx in edges:
-        if rx["relationship"] != "RXNORM_CODE":
+    for r in tables["posology"]:
+        if blank(r["rxnorm_code"]) or r["subject_id"] not in patients:
             continue
-        subject = rx["source_id"].removeprefix("Patient:")
-        note, date = rx["evidence_document_id"], rx["valid_from"]
-        for drug in drug_of.get((rx["target_id"], note), []):
+        subject, note, date = r["subject_id"], r["note_id"], r["event_date"]
+        text = notes.get(note)
+        start, end = span(span_in(text, r["chunk1"]), r["chunk1"] or "")
+        for drug in drugs_by_code.get((note, r["rxnorm_code"]), ()):
             kinds = []
             if (subject, date, drug) in primary:
                 kinds.append("primary_drug")
             if drug in interacting.get(subject, set()):
                 kinds.append("interacting_drug")
             for kind in kinds:
-                found.add(
-                    (subject, note, date, drug, kind, rx["evidence_start"], rx["evidence_end"])
+                found.add((subject, note, date, drug, kind, start, end))
+    # a strength belongs to the drug of its own posology row, in that note
+    mentions = {(row[0], row[1], row[2], row[3], row[4]) for row in found}
+    for r in tables["posology"]:
+        if drug_key(r) == "" or (r["entity2"] or "").upper() != "STRENGTH" or blank(r["chunk2"]):
+            continue
+        for subject, note, date, drug, kind in mentions:
+            if (note, drug) == (r["note_id"], drug_key(r)):
+                start, end = span(
+                    span_of_detail(notes.get(note), r["chunk1"], r["chunk2"]), r["chunk2"]
                 )
-                for e in strengths.get((drug, note), []):
-                    found.add(
-                        (subject, note, date, f"{drug}: {e['value']}", f"{kind}_strength",
-                         e["evidence_start"], e["evidence_end"])
-                    )  # fmt: skip
+                fact, label = f"{drug}: {r['chunk2']}", f"{kind}_strength"
+                found.add((subject, note, date, fact, label, start, end))
 
     def nulls_last(value):
         return (value is None, value if value is not None else 0)
