@@ -64,7 +64,7 @@ window.PCA = window.PCA || {};
     var state = props.state || {};
     var code = state.code;
     var text;
-    if (code === "no_access") text = t("errNoAccess", { table: state.table || props.table });
+    if (code === "no_access") text = t("errNoAccess");
     else if (code === "no_run") text = t("errNoRun");
     else if (code === "too_many" || code === "too_fast") text = t("errTooMany");
     else text = t("errUnknown");

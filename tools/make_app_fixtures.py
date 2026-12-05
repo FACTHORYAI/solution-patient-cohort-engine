@@ -80,7 +80,7 @@ def edge_case(default: dict[str, Any]) -> dict[str, Any]:
     """The default tables, with the evidence of two patients replaced by awkward notes."""
     fixture = json.loads(json.dumps(default))
     cohort = fixture["tables"]["cohort"]["rows"]
-    first, second = cohort[0][0], next(r[0] for r in cohort if r[0] != cohort[0][0])
+    first, second = sorted({r[0] for r in cohort})[:2]  # by subject, whatever the rows' order
     text = "Takes coumadin 3 mg daily. Also ibuprofen 600 mg."
     astral = "\U0001f48a coumadin 3 mg"
     rows = [
@@ -169,6 +169,7 @@ def large_case(m: dict[str, Any], default: dict[str, Any]) -> dict[str, Any]:
         day = dt.date(2023, 1, 1) + dt.timedelta(days=(i * 37) % 1000)
         mine = [drugs[(i + k) % 9] for k in range(1 + i % 3)]
         cohort.append([subject, day.isoformat(), "warfarin", sorted(mine)])
+    cohort.sort(key=lambda row: (row[1], row[0], row[2]))  # the query's order: oldest first
     narrowing = [
         [1, "all_patients", 1250000],
         [2, "on_primary_drug", 480213],

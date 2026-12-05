@@ -159,10 +159,14 @@ def cohort_drug_interaction(tables: Tables, p: Row) -> list[tuple]:
         for subject, date, drug, _code, _note in uses
         if p["primary_drug"].lower() in drug
     }
+    # oldest first: event date, then subject, then primary drug
     return sorted(
-        (subject, date, drug, sorted(interacting[subject]))
-        for subject, date, drug in primary
-        if subject in interacting
+        (
+            (subject, date, drug, sorted(interacting[subject]))
+            for subject, date, drug in primary
+            if subject in interacting
+        ),
+        key=lambda row: (row[1], row[0], row[2]),
     )
 
 

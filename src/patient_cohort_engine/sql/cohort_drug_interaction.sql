@@ -1,7 +1,8 @@
 -- Patients who take a primary drug together with one of a family of interacting
 -- drugs. $primary_drug matches anywhere in the drug name (a plain "contains", ignoring
 -- case, so % and _ are ordinary characters); $interacting_terms is a comma-separated list of
--- terms matched the same way.
+-- terms matched the same way. Rows come oldest first: by event date, then subject, then primary
+-- drug (a row is one subject, date and drug, so the order is total).
 WITH drug_use AS (
     SELECT patient.key AS subject_id,
            rx.valid_from AS event_date,
@@ -42,4 +43,4 @@ SELECT pu.subject_id,
        inn.interacting_drugs
 FROM primary_use AS pu
 JOIN interacting AS inn ON inn.subject_id = pu.subject_id
-ORDER BY pu.subject_id, pu.event_date, pu.primary_drug
+ORDER BY pu.event_date, pu.subject_id, pu.primary_drug

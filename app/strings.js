@@ -9,7 +9,7 @@ window.PCA = window.PCA || {};
     // states
     loading: { en: "Loading", de: "Wird geladen" },
     tryAgain: { en: "Try again", de: "Erneut versuchen" },
-    errNoAccess: { en: "You may not read the table {table}.", de: "Sie dürfen die Tabelle {table} nicht lesen." },
+    errNoAccess: { en: "You do not have access to this part.", de: "Sie haben keinen Zugriff auf diesen Teil." },
     errNoRun: { en: "This app has no result yet.", de: "Diese App hat noch kein Ergebnis." },
     errTooMany: {
       en: "Too many requests. This part loads again shortly.",
@@ -54,8 +54,8 @@ window.PCA = window.PCA || {};
       de: "Diese App wurde in der letzten Stunde zu oft ausgeführt. Versuchen Sie es später erneut."
     },
     runNoAccess: {
-      en: "You may not read one of the tables this needs.",
-      de: "Sie dürfen eine der dafür nötigen Tabellen nicht lesen."
+      en: "You do not have access to everything this needs.",
+      de: "Sie haben keinen Zugriff auf alles, was dafür nötig ist."
     },
     runInvalid: { en: "The value of “{field}” is not accepted.", de: "Der Wert von „{field}“ wird nicht akzeptiert." },
     runUnknown: { en: "The run could not be started.", de: "Die Ausführung konnte nicht gestartet werden." },

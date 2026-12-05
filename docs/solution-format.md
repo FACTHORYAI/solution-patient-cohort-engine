@@ -2,7 +2,7 @@
 
 This document specifies **solution format 1** and **solution format 2**, the shapes of a Facthory solution repository. A solution declares in one manifest, `facthory.toml`, everything Facthory needs to offer it: what it answers, which tables it needs, which verified SQL it runs, the sample story to show, and the cases that prove it. Format 2 adds **analyses**: the tables an app needs to show a result, each made by a SQL file and proved by a case, and the **app** that reads them.
 
-The manifest says which format it follows in `[solution].contract`: `"1"` or `"2"`. Format 2 is format 1 with additions, and format 1 stays valid: a format-1 platform reads a format-1 manifest as before, and every rule below applies to both formats unless it is marked **Format 2**. The rules marked Format 2 are collected under "Format 2" after the format-1 rules and listed under "What changed from format 1". This repository is a format-2 solution, version 0.3.0; `tests/test_format.py` checks its manifest and `tests/test_format_rules.py` checks the rules, for both formats, against broken manifests and a format-1 fixture.
+The manifest says which format it follows in `[solution].contract`: `"1"` or `"2"`. Format 2 is format 1 with additions, and format 1 stays valid: a format-1 platform reads a format-1 manifest as before, and every rule below applies to both formats unless it is marked **Format 2**. The rules marked Format 2 are collected under "Format 2" after the format-1 rules and listed under "What changed from format 1". This repository is a format-2 solution, version 0.4.0; `tests/test_format.py` checks its manifest and `tests/test_format_rules.py` checks the rules, for both formats, against broken manifests and a format-1 fixture.
 
 The words "must", "must not" and "may" are meant as in a specification. A validator can be written from this document alone.
 
@@ -329,6 +329,8 @@ Title "Drug together with an interacting drug" (German "Medikament zusammen mit 
 | 5 | `cohort_makeup` | `makeup` | result | `cohort`, `notes` |
 | 6 | `cohort_connections` | `connections` | result | `cohort`, `graph_nodes`, `graph_edges` |
 | 7 | `cohort_evidence` | `evidence` | result | `cohort`, `graph_edges`, `notes` |
+
+`cohort` comes oldest first: by `event_date`, then `subject_id`, then `primary_drug`, which is total because a row is one subject, one date and one drug. The app shows the first 500 rows of a large cohort and says so; the tests check the order.
 
 An empty cohort has no rows in `cohort`, `makeup`, `connections` and `evidence`. `narrowing` always has its three rows, with the counts as computed (the last is 0). No table rounds or hides a count.
 

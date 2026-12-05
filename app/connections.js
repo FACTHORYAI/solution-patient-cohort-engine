@@ -6,6 +6,9 @@
   var t = PCA.t;
   var u = PCA.util;
   var ALT_EDGES = 100;
+  // A graph of at most this many nodes labels all its patients, at any width; a larger one, on a
+  // narrow screen, labels only the selected patient and the drugs.
+  var LABEL_ALL_MAX = 12;
 
   // The columns of `connections` are read by name: source_id, source_label, source_type,
   // target_id, target_label, target_type, relationship, source_connections, target_connections
@@ -129,7 +132,7 @@
           opacity: dim ? 0.4 : 1
         },
         label: {
-          show: drug || !narrow || chosen,
+          show: drug || !narrow || chosen || graph.nodes.length <= LABEL_ALL_MAX,
           position: drug ? "bottom" : "right",
           color: c.text,
           fontSize: chosen ? 12 : 11,
@@ -200,7 +203,7 @@
     var wrap = React.useRef(null);
     var width = React.useState(0);
     React.useEffect(function () {
-      var observer = new ResizeObserver(function () { width[1](Math.round(wrap.current.getBoundingClientRect().width)); });
+      var observer = new ResizeObserver(function () { if (wrap.current) width[1](Math.round(wrap.current.getBoundingClientRect().width)); });
       observer.observe(wrap.current);
       return function () { observer.disconnect(); };
     }, []);

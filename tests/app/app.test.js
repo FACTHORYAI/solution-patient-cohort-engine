@@ -156,7 +156,7 @@ test("connections: the graph draws the rows, the foot and the text alternative s
   const narrow = await h.open(env, { width: 700 });
   assert.equal((await narrow.locator(".chart-graph").boundingBox()).height, 360);
   const labels = (await h.chartOption(narrow, ".chart-graph")).series[0].data;
-  assert.ok(labels.filter((d) => d.type === "Patient").every((d) => d.label.show === false), "no patient label before one is selected");
+  assert.ok(labels.filter((d) => d.type === "Patient").every((d) => d.label.show === true), "a small graph labels its patients at any width");
   assert.ok(labels.filter((d) => d.type === "Drug").every((d) => d.label.show === true));
   await clean(narrow);
 });
@@ -205,12 +205,26 @@ test("selecting in the table, and in the graph, agrees with Evidence and the gra
   await clean(page);
 });
 
-test("narrow graph: only the selected patient keeps a label", async () => {
-  const page = await h.open(env, { width: 700 });
-  await selectInTable(page, "10001");
+test("narrow graph: a large graph labels only the selected patient and the drugs", async () => {
+  const page = await h.open(env, { fixture: "large", width: 700 });
+  const id = (await page.locator(".row-btn").first().textContent()).trim();
+  await selectInTable(page, id);
   const data = (await h.chartOption(page, ".chart-graph")).series[0].data;
+  assert.ok(data.length > 12);
   const shown = data.filter((d) => d.type === "Patient" && d.label.show).map((d) => d.id);
-  assert.deepEqual(shown, ["Patient:10001"]);
+  assert.deepEqual(shown, ["Patient:" + id]);
+  assert.ok(data.filter((d) => d.type === "Drug").every((d) => d.label.show));
+  await clean(page);
+});
+
+test("narrow graph at 390 px: the patients of the small sample graph carry their labels", async () => {
+  const page = await h.open(env, { width: 390 });
+  const data = (await h.chartOption(page, ".chart-graph")).series[0].data;
+  const patients = data.filter((d) => d.type === "Patient");
+  assert.ok(patients.length > 0 && data.length <= 12);
+  assert.ok(patients.every((d) => d.label.show === true), "every patient is labelled");
+  const text = await page.locator(".chart-graph svg").textContent();
+  for (const d of patients) assert.ok(text.includes(d.subjectId), `${d.subjectId} is drawn with its label`);
   await clean(page);
 });
 
@@ -415,7 +429,7 @@ test("criteria edit: a term is removed with a 24 px button, cancel leaves the ru
 test("criteria edit: a rejected startRun shows its words under the buttons", async () => {
   const expected = {
     too_fast: "This app was run too often in the last hour. Try again later.",
-    no_access: "You may not read one of the tables this needs.",
+    no_access: "You do not have access to everything this needs.",
     invalid: "The value of “Primary drug” is not accepted.",
     unknown: "The run could not be started.",
   };
@@ -466,9 +480,18 @@ test("loading: no animation under prefers-reduced-motion, and it lasts one secon
   await clean(page);
 });
 
+test("error: the no-access sentences name no table and take no parameter", () => {
+  const S = h.strings();
+  for (const key of ["errNoAccess", "runNoAccess"]) {
+    for (const lang of ["en", "de"]) assert.ok(!/\{|table|Tabelle/i.test(S[key][lang]), `${key}.${lang}`);
+  }
+  assert.equal(S.errNoAccess.en, "You do not have access to this part.");
+  assert.equal(S.errNoAccess.de, "Sie haben keinen Zugriff auf diesen Teil.");
+});
+
 test("error: words by code, for the table's declared name", async () => {
   const cases = {
-    no_access: ["narrowing", "You may not read the table narrowing."],
+    no_access: ["narrowing", "You do not have access to this part."],
     no_run: ["narrowing", "This app has no result yet."],
     unknown: ["narrowing", "This part could not be loaded."],
   };
@@ -476,6 +499,7 @@ test("error: words by code, for the table's declared name", async () => {
     const page = await h.open(env, { cfg: { errors: { [table]: [code] } } });
     const box = page.locator("#s-narrows .quiet-error");
     assert.equal((await box.locator(".quiet-text").textContent()), words);
+    if (code === "no_access") assert.ok(!words.includes(table), "a member is not shown a table's name");
     assert.equal(await box.getByRole("button", { name: "Try again" }).count(), code === "unknown" ? 1 : 0);
     if (code === "unknown") {
       await box.getByRole("button", { name: "Try again" }).click();
@@ -486,7 +510,7 @@ test("error: words by code, for the table's declared name", async () => {
     await clean(page);
   }
   const page = await h.open(env, { cfg: { errors: { connections: ["no_access"] } } });
-  assert.equal(await page.locator("#s-connections .quiet-text").textContent(), "You may not read the table connections.");
+  assert.equal(await page.locator("#s-connections .quiet-text").textContent(), "You do not have access to this part.");
   await clean(page);
 });
 

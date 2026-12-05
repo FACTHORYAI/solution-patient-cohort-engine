@@ -199,7 +199,7 @@ def test_solution_table() -> None:
 
 
 def test_version_follows_the_conversion() -> None:
-    assert MANIFEST["solution"]["version"] == "0.3.0"
+    assert MANIFEST["solution"]["version"] == "0.4.0"
     assert MANIFEST["solution"]["packs"] == ["healthcare"]
     assert MANIFEST["solution"]["schema"] == "patient_cohort_engine"
 
@@ -837,6 +837,16 @@ def test_makeup_holds_exactly_what_the_app_draws(criteria: dict) -> None:
     assert sum(r["patients"] for r in makeup if r["dimension"] == "interacting_drug") == len(drugs)
     if not cohort:
         assert makeup == []
+
+
+@pytest.mark.parametrize("criteria", CRITERIA_FOR_INVARIANTS, ids=lambda c: str(sorted(c.values())))
+def test_cohort_is_ordered_oldest_first(criteria: dict) -> None:
+    """The app says the cohort is sorted by date, oldest first, and shows the first 500 of a
+    large one: the kept table must come in that order, and the order must be total."""
+    cohort = kept_rows(run_analysis(ANALYSIS_BY_NAME["drug_interaction"], criteria), "cohort")
+    keys = [(r["event_date"], r["subject_id"], r["primary_drug"]) for r in cohort]
+    assert keys == sorted(keys), "oldest first, then subject, then primary drug"
+    assert len(keys) == len(set(keys)), "a row is one subject, date and drug"
 
 
 # --- [story] -------------------------------------------------------------------------------
