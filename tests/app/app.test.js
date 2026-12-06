@@ -265,6 +265,22 @@ test("wide graph at 1440 px: no two visible labels overlap, on every fixture, wi
   }
 });
 
+test("a selected patient's label is drawn whole inside the graph, wide and narrow, on every fixture", async () => {
+  for (const width of [1440, 390]) {
+    for (const fixture of ["large", "default", "edge", "statin"]) {
+      const page = await h.open(env, { fixture, width });
+      const id = (await page.locator(".row-btn").first().textContent()).trim();
+      await selectInTable(page, id);
+      const frame = await page.locator(".chart-graph").evaluate((n) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+      const box = (await labelBoxes(page)).find((b) => b.text === id);
+      assert.ok(box, `${fixture} at ${width}: the selected patient ${id} is labelled`);
+      assert.ok(box.left >= frame.left && box.right <= frame.right && box.top >= frame.top && box.bottom <= frame.bottom,
+        `${fixture} at ${width}: the label of ${id} is cut by the graph's edge: ${JSON.stringify(box)} in ${JSON.stringify(frame)}`);
+      await clean(page);
+    }
+  }
+});
+
 test("wide graph at 1440 px: a hidden patient label shows on hover and on keyboard focus, and goes with them", async () => {
   const page = await h.open(env, { fixture: "large", width: 1440 });
   const data = (await h.chartOption(page, ".chart-graph")).series[0].data;

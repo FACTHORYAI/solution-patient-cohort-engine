@@ -138,7 +138,9 @@
         },
         label: {
           show: drug || chosen || n.id === active || graph.nodes.length <= labelMax,
-          position: drug ? "bottom" : "right",
+          // A patient in the right half is labelled on its left, so the label never runs past
+          // the graph's edge.
+          position: drug ? "bottom" : pos.x[n.i] > box.w / 2 ? "left" : "right",
           color: c.text,
           // The chart sizes a label by its line height; the browser draws the text 14 px tall.
           // Given the same height, the chart hides every label that would touch another.
