@@ -452,9 +452,11 @@ class _Page(HTMLParser):
     handle_startendtag = handle_starttag
 
 
-_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\s*>", re.IGNORECASE | re.DOTALL)
+# An end tag as a browser reads it: the name, then white space or "/" and anything up to ">".
+# A narrower pattern would leave a script the browser runs unchecked.
+_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script(?:[\s/][^>]*)?>", re.IGNORECASE | re.DOTALL)
 _LINK = re.compile(r"<link\b([^>]*?)/?>", re.IGNORECASE)
-_STYLE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.IGNORECASE | re.DOTALL)
+_STYLE = re.compile(r"<style\b[^>]*>(.*?)</style(?:[\s/][^>]*)?>", re.IGNORECASE | re.DOTALL)
 _ATTR = re.compile(r"""([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?""")
 _IMPORT = (
     re.compile(r"(?<![\w$.])import\s*\("),

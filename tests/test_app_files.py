@@ -260,6 +260,28 @@ def test_a_forbidden_name_is_found_however_it_is_spaced_and_not_inside_another_w
     check_app_files("app/index.html", tmp_path)
 
 
+@pytest.mark.parametrize("end", ["</script\t\n bar>", "</SCRIPT >", "</script/>"])
+def test_an_inline_script_is_checked_however_its_end_tag_is_written(
+    tmp_path: Path, end: str
+) -> None:
+    page = INDEX.replace("</body>", f"<script>fetch('x');{end}</body>")
+    make_app(tmp_path, **{"app/index.html": page})
+    with pytest.raises(FormatError, match="an inline script: uses fetch"):
+        check_app_files("app/index.html", tmp_path)
+
+
+@pytest.mark.parametrize("end", ["</style\t\n bar>", "</STYLE >"])
+def test_an_inline_style_is_checked_however_its_end_tag_is_written(
+    tmp_path: Path, end: str
+) -> None:
+    page = INDEX.replace(
+        "</head>", f"<style>body {{ background: url(https://x.example/a.png); }}{end}</head>"
+    )
+    make_app(tmp_path, **{"app/index.html": page})
+    with pytest.raises(FormatError, match="a <style>"):
+        check_app_files("app/index.html", tmp_path)
+
+
 def test_a_data_url_and_a_fragment_are_allowed(tmp_path: Path) -> None:
     page = INDEX.replace(
         '<div id="root">', '<a href="#top">x</a><img src="data:image/gif;base64,R0">'
