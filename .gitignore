@@ -9,3 +9,7 @@ dist/
 .ruff_cache/
 .pytest_cache/
 .DS_Store
+tests/app/node_modules/
+tests/app/vendor/
+tests/app/fixtures/
+tests/app/out/

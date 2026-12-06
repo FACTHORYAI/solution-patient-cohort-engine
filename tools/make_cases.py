@@ -159,10 +159,14 @@ def cohort_drug_interaction(tables: Tables, p: Row) -> list[tuple]:
         for subject, date, drug, _code, _note in uses
         if p["primary_drug"].lower() in drug
     }
+    # oldest first: event date, then subject, then primary drug
     return sorted(
-        (subject, date, drug, sorted(interacting[subject]))
-        for subject, date, drug in primary
-        if subject in interacting
+        (
+            (subject, date, drug, sorted(interacting[subject]))
+            for subject, date, drug in primary
+            if subject in interacting
+        ),
+        key=lambda row: (row[1], row[0], row[2]),
     )
 
 
@@ -451,6 +455,7 @@ def age_band(date_of_birth: dt.date | None, on: dt.date) -> str:
 
 
 def cohort_makeup(tables: Tables, p: Row) -> list[tuple]:
+    """Counts of distinct patients per dimension, value and series: what the app draws."""
     first: dict[str, dt.date] = {}
     drugs: dict[str, set[str]] = {}
     for r in tables["cohort"]:
@@ -463,16 +468,23 @@ def cohort_makeup(tables: Tables, p: Row) -> list[tuple]:
             genders.setdefault(n["subject_id"], []).append(n["gender"])
         if n["date_of_birth"] is not None:
             births.setdefault(n["subject_id"], []).append(n["date_of_birth"])
-    counts: Counter[tuple[str, str]] = Counter()
+    counts: Counter[tuple[str, str, str | None]] = Counter()
     for subject, date in first.items():
-        counts["gender", max(genders[subject]) if subject in genders else "unknown"] += 1
-        counts["age_band", age_band(max(births[subject]) if subject in births else None, date)] += 1
-        counts["first_event_year", str(date.year)] += 1
+        gender = max(genders[subject]) if subject in genders else "unknown"
+        band = age_band(max(births[subject]) if subject in births else None, date)
+        counts["age_band", band, gender] += 1
+        counts["first_event_month", f"{date.year:04d}-{date.month:02d}", None] += 1
         for drug in drugs[subject]:
-            counts["interacting_drug", drug] += 1
+            counts["interacting_drug", drug, None] += 1
+
+    def order(row: tuple[str, str, int, str | None]) -> tuple:
+        dimension, value, patients, series = row
+        by_month = dimension == "first_event_month"
+        return (dimension, 0 if by_month else -patients, value, series is None, series or "")
+
     return sorted(
-        ((dimension, value, n) for (dimension, value), n in counts.items()),
-        key=lambda row: (row[0], -row[2], row[1]),
+        ((dimension, value, n, series) for (dimension, value, series), n in counts.items()),
+        key=order,
     )
 
 

@@ -52,7 +52,7 @@ MAX_ID = 128
 MAX_OFFER_LINE = 300
 MAX_GUIDE_CHARS = 20_000
 MAX_SQL_BYTES = 64 * 1024
-MAX_FILES = 64
+MAX_FILES = formatcheck.MAX_FILES
 MAX_TOTAL_BYTES = 8 * 1024 * 1024
 MAX_FILE_BYTES = 4 * 1024 * 1024
 MAX_QUERIES = 32
@@ -115,7 +115,7 @@ def referenced_paths() -> list[str]:
     story = MANIFEST.get("story", {})
     paths += [story[k] for k in ("page", "page_de") if k in story]
     if "entry" in MANIFEST.get("app", {}):
-        paths.append(MANIFEST["app"]["entry"])
+        paths += formatcheck.app_files(MANIFEST["app"]["entry"], REPO)  # the entry and its files
     return list(dict.fromkeys(paths))
 
 
@@ -199,7 +199,7 @@ def test_solution_table() -> None:
 
 
 def test_version_follows_the_conversion() -> None:
-    assert MANIFEST["solution"]["version"] == "0.3.0"
+    assert MANIFEST["solution"]["version"] == "0.4.0"
     assert MANIFEST["solution"]["packs"] == ["healthcare"]
     assert MANIFEST["solution"]["schema"] == "patient_cohort_engine"
 
@@ -230,10 +230,18 @@ def test_guide_speaks_the_platform_tools() -> None:
 # --- files and caps ------------------------------------------------------------------------
 
 
+def test_the_file_cap_is_128_and_a_129th_file_is_refused() -> None:
+    assert MAX_FILES == 128
+    formatcheck.check_file_count([f"app/f{n}.js" for n in range(128)])
+    with pytest.raises(formatcheck.FormatError, match="over 128"):
+        formatcheck.check_file_count([f"app/f{n}.js" for n in range(129)])
+    formatcheck.check_file_count(["a", "a"] * 100)  # the same file twice is one file
+
+
 def test_every_path_exists_and_is_inside_the_caps() -> None:
     paths = referenced_paths()
     sizes = [inside_repo(p, p).stat().st_size for p in paths]
-    assert len(paths) <= MAX_FILES
+    formatcheck.check_file_count(paths)
     assert sum(sizes) <= MAX_TOTAL_BYTES
     assert max(sizes) <= MAX_FILE_BYTES
 
@@ -616,7 +624,7 @@ def test_narrowing_never_rises_and_ends_at_the_cohort(criteria: dict) -> None:
     # the other tables are about the people of the cohort, and add up to it
     assert {r["subject_id"] for r in kept_rows(answers, "evidence")} <= cohort_patients
     makeup = kept_rows(answers, "makeup")
-    for dimension in ("gender", "age_band", "first_event_year"):
+    for dimension in ("age_band", "first_event_month"):
         total = sum(r["patients"] for r in makeup if r["dimension"] == dimension)
         assert total == len(cohort_patients), dimension
     if not cohort_patients:
@@ -765,9 +773,80 @@ def test_age_bands_at_their_edges() -> None:
     got = con.sql(sql_of(QUERY_BY_NAME["cohort_makeup"])).fetchall()
     want = rules.cohort_makeup({"cohort": cohort, "notes": notes}, {})
     assert got == want
-    bands = {value: n for dim, value, n in got if dim == "age_band"}
+    bands: dict[str, int] = {}
+    genders: dict[str, int] = {}
+    for dimension, value, patients, series in got:
+        if dimension == "age_band":
+            bands[value] = bands.get(value, 0) + patients
+            genders[series] = genders.get(series, 0) + patients
     assert bands == {"unknown": 2, "under_18": 2, "18_39": 2, "40_64": 2, "65_79": 1, "80_plus": 1}
-    assert {value: n for dim, value, n in got if dim == "gender"} == {"F": 6, "M": 3, "unknown": 1}
+    assert genders == {"F": 6, "M": 3, "unknown": 1}
+    months = [(value, patients) for dimension, value, patients, _s in got
+              if dimension == "first_event_month"]  # fmt: skip
+    first_months = sorted(f"{ev:%Y-%m}" for _dob, ev, _g in people.values())
+    assert months == [(m, first_months.count(m)) for m in sorted(set(first_months))]
+    assert [m for m, _n in months] == sorted(m for m, _n in months)  # month ascending
+    assert ("2030-05", 1) in months and not any(m.startswith("2031") for m, _n in months)
+
+
+MAKEUP_DIMENSIONS = ["age_band", "first_event_month", "interacting_drug"]
+MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
+
+def makeup_order(row: dict) -> tuple:
+    """The documented order: dimension; a month ascending; the others by patients descending,
+    then value, then series (a null last)."""
+    by_month = row["dimension"] == "first_event_month"
+    series = row["series"]
+    return (
+        row["dimension"],
+        0 if by_month else -row["patients"],
+        row["value"],
+        series is None,
+        series or "",
+    )
+
+
+@pytest.mark.parametrize("criteria", CRITERIA_FOR_INVARIANTS, ids=lambda c: str(sorted(c.values())))
+def test_makeup_holds_exactly_what_the_app_draws(criteria: dict) -> None:
+    """Three dimensions; a series only on the age bands (the gender); a month as YYYY-MM; the
+    documented order; an empty cohort gives a well-formed table with no rows."""
+    answers = run_analysis(ANALYSIS_BY_NAME["drug_interaction"], criteria)
+    assert answers["makeup"].columns == ["dimension", "value", "patients", "series"]
+    assert answers["makeup"].table.schema.field("series").type == pa.string()
+    makeup = kept_rows(answers, "makeup")
+    cohort = kept_rows(answers, "cohort")
+    assert {r["dimension"] for r in makeup} <= set(MAKEUP_DIMENSIONS)
+    assert makeup == sorted(makeup, key=makeup_order)
+    for r in makeup:
+        assert (r["series"] is not None) == (r["dimension"] == "age_band"), r
+        if r["dimension"] == "first_event_month":
+            assert MONTH.match(r["value"]), r
+        if r["dimension"] == "age_band":
+            assert r["series"] in {"F", "M", "unknown"}, r
+    first: dict[str, dt.date] = {}
+    for r in cohort:
+        first[r["subject_id"]] = min(first.get(r["subject_id"], r["event_date"]), r["event_date"])
+    months: dict[str, int] = {}
+    for date in first.values():
+        months[f"{date:%Y-%m}"] = months.get(f"{date:%Y-%m}", 0) + 1
+    assert {r["value"]: r["patients"] for r in makeup if r["dimension"] == "first_event_month"} == (
+        months
+    )
+    drugs = {(r["subject_id"], d) for r in cohort for d in r["interacting_drugs"]}
+    assert sum(r["patients"] for r in makeup if r["dimension"] == "interacting_drug") == len(drugs)
+    if not cohort:
+        assert makeup == []
+
+
+@pytest.mark.parametrize("criteria", CRITERIA_FOR_INVARIANTS, ids=lambda c: str(sorted(c.values())))
+def test_cohort_is_ordered_oldest_first(criteria: dict) -> None:
+    """The app says the cohort is sorted by date, oldest first, and shows the first 500 of a
+    large one: the kept table must come in that order, and the order must be total."""
+    cohort = kept_rows(run_analysis(ANALYSIS_BY_NAME["drug_interaction"], criteria), "cohort")
+    keys = [(r["event_date"], r["subject_id"], r["primary_drug"]) for r in cohort]
+    assert keys == sorted(keys), "oldest first, then subject, then primary drug"
+    assert len(keys) == len(set(keys)), "a row is one subject, date and drug"
 
 
 # --- [story] -------------------------------------------------------------------------------
