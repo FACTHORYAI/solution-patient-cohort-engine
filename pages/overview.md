@@ -17,6 +17,10 @@ Build and compare patient cohorts from clinical notes.
 | Who had chest pain and shortness of breath on the same day? | `cohort_by_symptoms` |
 | Who has hypertension or diabetes and chest pain? | `cohort_by_condition` |
 
+## The app
+
+Open the Patient cohort app to see one question end to end, who takes a drug together with an interacting drug (warfarin with an NSAID by default): the criteria of the run, how the cohort narrows, who is in it, the connections between the patients and their drugs, and the notes that support each patient. Pick a patient in the table and the evidence follows. The app is a spec of blocks (`app/spec.json`), not code, and every number in it is a row of a table the run keeps.
+
 ## Notes
 
 - The sample data is synthetic; real patient data never enters this project.

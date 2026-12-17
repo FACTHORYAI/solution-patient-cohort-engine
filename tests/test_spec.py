@@ -1,0 +1,763 @@
+"""The app's spec (`app/spec.json`, solution format 3) and the Python port that checks it.
+
+`tests/formatcheck.py` ports the data plane's reader: the binding grammar (`parse_binding`,
+`resolve_binding`, from `fh_analytics::binding`) and the spec's rules (`check_spec`, from
+`fh_solutions::format::three`). Three things hold the port to the reader:
+
+- the grammar's own conformance vectors, `tests/fixtures/binding.json`, copied unmodified and
+  pinned by hash, every `accepted` and `refused` entry run with the same refusal path and code;
+- the cases of the reader's own tests for the spec (`crates/fh-solutions/tests/format3.rs`), each
+  shown here to be refused at the same key on this solution's spec;
+- a cross-check against the Rust reader itself, run by hand when the port or the spec changes: the
+  reader's `format::parse` and `Manifest::check_files` over this repository's files, and the same
+  refusal path for a changed column name.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import formatcheck
+import pytest
+from formatcheck import (
+    BindingRefusal,
+    FormatError,
+    SpecError,
+    check_manifest,
+    check_spec,
+    compact_size,
+    load_json,
+    parse_binding,
+    parse_binding_text,
+    read_spec,
+    resolve_binding,
+)
+
+REPO = Path(__file__).resolve().parent.parent
+VECTORS = REPO / "tests" / "fixtures" / "binding.json"
+SPEC_PATH = REPO / "app" / "spec.json"
+
+# The vectors are the data plane's `crates/fh-analytics/vectors/binding.json` at main `20a9c33f`
+# (release 14-0, planning#525), unmodified. A change to the grammar there is a new file here, with
+# its hash, and a port that passes it.
+VECTORS_SHA256 = "bb8de43a265652357d2a7e4e776f7221ae07e12fc0c770fab31bed5069689b36"
+
+with (REPO / "facthory.toml").open("rb") as handle:
+    MANIFEST: dict[str, Any] = tomllib.load(handle)
+
+SPEC_TEXT = SPEC_PATH.read_text(encoding="utf-8")
+
+
+def spec() -> dict[str, Any]:
+    return load_json(SPEC_TEXT, unique_keys=True)
+
+
+def refused(value: Any, key: str, fragment: str) -> None:
+    with pytest.raises(SpecError) as info:
+        check_spec(MANIFEST, value)
+    assert info.value.key == key, info.value
+    assert fragment in info.value.reason, info.value
+
+
+def refused_file(data: bytes, key: str, fragment: str) -> None:
+    with pytest.raises(SpecError) as info:
+        read_spec(MANIFEST, {"app/spec.json": data})
+    assert info.value.key == key, info.value
+    assert fragment in info.value.reason, info.value
+
+
+def block_index(node: str, section: str, nth: int = 0) -> int:
+    found = [
+        i
+        for i, entry in enumerate(spec()["blocks"])
+        if entry["section"] == section and entry["block"]["node"] == node
+    ]
+    return found[nth]
+
+
+# Where this solution's blocks are, by what they are.
+CRITERIA = block_index("criteria", "criteria")
+NARROWING = block_index("datachart", "narrows")
+DRUGS = block_index("datachart", "who", 0)
+COHORT = block_index("table", "who")
+NETWORK = block_index("network", "connections")
+EVIDENCE = block_index("table", "evidence")
+TEXT = block_index("text", "who")
+
+
+# --- the vectors -----------------------------------------------------------------------------
+
+
+def vectors() -> dict[str, Any]:
+    return load_json(VECTORS.read_text(encoding="utf-8"))
+
+
+def test_the_vectors_are_the_data_planes_file_unmodified() -> None:
+    assert hashlib.sha256(VECTORS.read_bytes()).hexdigest() == VECTORS_SHA256
+
+
+def test_the_limits_the_vectors_state_are_the_ports() -> None:
+    limits = vectors()["limits"]
+    assert limits["bytes"] == formatcheck.BINDING_MAX_BYTES
+    assert limits["raw_bytes"] == formatcheck.BINDING_MAX_RAW_BYTES
+    assert limits["columns"] == formatcheck.BINDING_MAX_COLUMNS
+    assert limits["conditions"] == formatcheck.BINDING_MAX_CONDITIONS
+    assert limits["in"] == formatcheck.BINDING_MAX_IN
+    assert limits["text"] == formatcheck.BINDING_MAX_TEXT
+    assert limits["measures"] == formatcheck.BINDING_MAX_MEASURES
+    assert limits["groups"] == formatcheck.BINDING_MAX_GROUPS
+    assert limits["rows"] == formatcheck.BINDING_MAX_ROWS
+    assert limits["cells"] == formatcheck.BINDING_MAX_CELLS
+    assert limits["database_rows"] == formatcheck.BINDING_MAX_DATABASE_ROWS
+    assert limits["sort"] == formatcheck.BINDING_MAX_SORT
+    assert limits["wildcards"] == formatcheck.BINDING_MAX_WILDCARDS
+    assert limits["exact"] == formatcheck.BINDING_MAX_EXACT
+    assert limits["number_chars"] == formatcheck.BINDING_MAX_NUMBER_CHARS
+
+
+def source_columns(name: str) -> list[tuple[str, str]]:
+    return [(c["name"], c["kind"]) for c in vectors()["sources"][name]]
+
+
+def run(entry: dict[str, Any]) -> dict[str, Any]:
+    """An entry through the shape check and the resolution, as the Rust tests run it."""
+    if "text" in entry:
+        binding = parse_binding_text(entry["text"])
+    else:
+        binding = parse_binding(entry["binding"])
+    return resolve_binding(binding, source_columns(entry["source"]))
+
+
+ACCEPTED = vectors()["accepted"]
+REFUSED = vectors()["refused"]
+
+
+@pytest.mark.parametrize("entry", ACCEPTED, ids=[e["name"] for e in ACCEPTED])
+def test_an_accepted_vector_resolves_to_its_columns_param_and_limit(entry: dict[str, Any]) -> None:
+    resolved = run(entry)
+    assert resolved["outputs"] == [(c["name"], c["kind"]) for c in entry["columns"]]
+    assert resolved["limit"] == entry["limit"]
+    assert resolved["param"] == entry["param"]
+
+
+@pytest.mark.parametrize("entry", REFUSED, ids=[e["name"] for e in REFUSED])
+def test_a_refused_vector_is_refused_at_its_path_with_its_code(entry: dict[str, Any]) -> None:
+    with pytest.raises(BindingRefusal) as info:
+        run(entry)
+    assert (info.value.path, info.value.code) == (entry["path"], entry["code"])
+
+
+def test_the_vectors_the_port_covers_are_all_of_accepted_and_refused() -> None:
+    # What the port leaves out is the statement's text (`compile`: each accepted entry's `sql` and
+    # `relation`) and the reader's value typing (`bind_param`: the `params` list and each accepted
+    # entry's `param_value`). The spec check needs neither.
+    assert len(ACCEPTED) == 102 and len(REFUSED) == 156
+    assert len(vectors()["params"]) == 22
+    assert sum("param_value" in e for e in ACCEPTED) == 8
+
+
+# --- the real spec ---------------------------------------------------------------------------
+
+
+def test_the_spec_passes_the_reader_s_rules_against_the_manifest() -> None:
+    check_manifest(MANIFEST, REPO)
+    blocks = read_spec(MANIFEST, {"app/spec.json": SPEC_PATH.read_bytes()})
+    assert blocks is not None and len(blocks) == 12
+
+
+def test_the_spec_is_within_the_caps_and_written_as_plain_utf_8() -> None:
+    data = SPEC_PATH.read_bytes()
+    assert len(data) <= formatcheck.MAX_APP_SPEC_BYTES
+    value = spec()
+    assert value["v"] == 1 and len(value["blocks"]) <= formatcheck.MAX_APP_SPEC_BLOCKS
+    for entry in value["blocks"]:
+        assert compact_size(entry["block"]) <= formatcheck.MAX_APP_BLOCK_BYTES
+    assert "\\u" not in SPEC_TEXT, "umlauts are written as they are"
+
+
+def test_every_section_has_a_block_and_the_blocks_follow_the_section_order() -> None:
+    sections = [s["name"] for s in MANIFEST["app"]["section"]]
+    order = [entry["section"] for entry in spec()["blocks"]]
+    assert set(order) == set(sections)
+    assert order == sorted(order, key=sections.index), "the blocks are written in section order"
+    assert {s: order.count(s) for s in sections} == {
+        "criteria": 1,
+        "narrows": 2,
+        "who": 5,
+        "connections": 2,
+        "evidence": 2,
+    }
+
+
+def test_the_criteria_block_shows_the_run_s_arguments_with_the_terms_widget() -> None:
+    block = spec()["blocks"][CRITERIA]["block"]
+    assert block["node"] == "criteria"
+    assert block["widget"] == {"interacting_terms": "terms"}
+    assert "binding" not in block
+    question = next(
+        s
+        for s in MANIFEST["analysis"][0]["step"]
+        if s["keep"] == MANIFEST["analysis"][0]["question"]
+    )
+    declared = {
+        p["name"] for q in MANIFEST["query"] if q["name"] == question["query"] for p in q["params"]
+    }
+    assert set(block["labels"]) == declared == {"primary_drug", "interacting_terms"}
+
+
+def test_the_network_is_bound_to_the_edge_table_connections() -> None:
+    block = spec()["blocks"][NETWORK]["block"]
+    assert block["node"] == "network"
+    assert block["binding"]["source"] == {"kind": "table", "id": "connections"}
+
+
+def test_who_sets_the_page_s_subject_and_evidence_filters_on_it() -> None:
+    blocks = spec()["blocks"]
+    assert blocks[COHORT]["block"]["select"] == {"param": "subject", "column": "subject_id"}
+    where = blocks[EVIDENCE]["block"]["binding"]["where"]
+    assert where == [{"column": "subject_id", "op": "=", "value": {"param": "subject"}}]
+
+
+def pairs(value: Any) -> list[dict[str, Any]]:
+    """Every `{"en": …}` object in a block, which is a text in two languages."""
+    found: list[dict[str, Any]] = []
+    if isinstance(value, dict):
+        if "en" in value:
+            found.append(value)
+        for item in value.values():
+            found += pairs(item)
+    elif isinstance(value, list):
+        for item in value:
+            found += pairs(item)
+    return found
+
+
+def test_every_text_is_given_in_english_and_german_and_names_only_declared_criteria() -> None:
+    declared = {
+        p["name"]
+        for q in MANIFEST["query"]
+        if q["name"] == "cohort_drug_interaction"
+        for p in q["params"]
+    }
+    seen = 0
+    for entry in spec()["blocks"]:
+        for pair in pairs(entry["block"]):
+            seen += 1
+            assert set(pair) == {"en", "de"}, pair
+            assert all(isinstance(t, str) and t.strip() for t in pair.values()), pair
+            for text in pair.values():
+                for part in text.split("{")[1:]:
+                    name = part.split("}")[0]
+                    assert name.startswith("criteria.") and name[9:] in declared, (name, text)
+    assert seen > 30
+
+
+# --- the reader's cases for the spec, on this spec -------------------------------------------
+
+
+def test_the_file_rules_the_size_and_the_json() -> None:
+    data = SPEC_PATH.read_bytes()
+    padded = data + b" " * (formatcheck.MAX_APP_SPEC_BYTES - len(data))
+    read_spec(MANIFEST, {"app/spec.json": padded})  # exactly 512 KiB passes
+    refused_file(padded + b" ", "app.spec", "512 KiB")
+    refused_file(b"{ not json", "app.spec", "not valid JSON")
+    refused_file(b"\xff\xfe", "app.spec", "not valid JSON")
+    refused_file(b"[]", "app.spec", "a spec is a JSON object")
+    with pytest.raises(SpecError, match="not among the files"):
+        read_spec(MANIFEST, {})
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"v": 1, "v": 2, "blocks": []}',
+        '{"v": 1, "blocks": [], "blocks": []}',
+        '{"v": 1, "blocks": [{"section": "who", "section": "evidence", "block": {"node": "a"}}]}',
+        '{"v": 1, "blocks": [{"section": "who", "block": {"node": "a", "node": "b"}}]}',
+        '{"v": 1, "blocks": [{"section": "who", "block": {"node": "a", "x": {"y": 1, "y": 2}}}]}',
+    ],
+)
+def test_a_key_given_twice_is_refused_at_any_depth(text: str) -> None:
+    refused_file(text.encode(), "app.spec", "given twice")
+
+
+def test_the_same_key_in_different_objects_is_no_repeat() -> None:
+    text = (
+        '{"v": 1, "blocks": [{"section": "who", '
+        '"block": {"node": "a", "x": {"y": 1}, "z": {"y": 2}}}]}'
+    )
+    assert read_spec(MANIFEST, {"app/spec.json": text.encode()}) is not None
+
+
+def test_a_large_integer_of_a_spec_is_a_number() -> None:
+    text = (
+        '{"v": 1, "blocks": [{"section": "who", "block": '
+        '{"node": "text", "big": 123456789012345678901234567890, "n": 7, "f": 1.5}}]}'
+    )
+    blocks = read_spec(MANIFEST, {"app/spec.json": text.encode()})
+    assert blocks is not None
+    assert all(isinstance(blocks[0]["block"][key], int | float) for key in ("big", "n", "f"))
+
+
+def changed(change: Any) -> dict[str, Any]:
+    value = spec()
+    change(value)
+    return value
+
+
+def test_the_top_of_the_spec() -> None:
+    refused(changed(lambda s: s.update(v=2)), "app.spec.v", "version 1")
+    refused(changed(lambda s: s.update(v=1.0)), "app.spec.v", "version 1")
+    refused(changed(lambda s: s.pop("v")), "app.spec.v", "missing")
+    refused(changed(lambda s: s.update(extra=1)), "app.spec.extra", "takes v, blocks")
+    refused(changed(lambda s: s.pop("blocks")), "app.spec.blocks", "missing")
+    refused(changed(lambda s: s.update(blocks={"0": 1})), "app.spec.blocks", "is not an array")
+
+
+def test_a_spec_with_no_block_is_accepted() -> None:
+    assert check_spec(MANIFEST, {"v": 1, "blocks": []}) == []
+
+
+def test_33_blocks_are_refused_and_32_pass() -> None:
+    block = {"section": "who", "block": {"node": "text"}}
+    assert len(check_spec(MANIFEST, {"v": 1, "blocks": [block] * 32})) == 32
+    refused({"v": 1, "blocks": [block] * 33}, "app.spec.blocks", "33 blocks")
+
+
+def test_a_block_of_exactly_64_kib_of_compact_json_passes_and_one_byte_more_is_refused() -> None:
+    def with_text(chars: int) -> dict[str, Any]:
+        return {
+            "v": 1,
+            "blocks": [{"section": "who", "block": {"node": "text", "text": "x" * chars}}],
+        }
+
+    overhead = compact_size(with_text(0)["blocks"][0]["block"])
+    exact = with_text(65_536 - overhead)
+    assert compact_size(exact["blocks"][0]["block"]) == 65_536
+    check_spec(MANIFEST, exact)
+    refused(with_text(65_536 - overhead + 1), "app.spec.blocks[0]", "64 KiB")
+
+
+def test_the_blocks_and_their_sections() -> None:
+    refused(
+        changed(lambda s: s["blocks"][2].update(section="elsewhere")),
+        "app.spec.blocks[2].section",
+        "no [[app.section]]",
+    )
+    refused(
+        changed(lambda s: s["blocks"][2].update(title="x")),
+        "app.spec.blocks[2].title",
+        "takes section, block",
+    )
+    refused(
+        changed(lambda s: s["blocks"][TEXT]["block"].pop("node")),
+        f"app.spec.blocks[{TEXT}].node",
+        "missing",
+    )
+    refused(
+        changed(lambda s: s["blocks"][TEXT]["block"].update(node="")),
+        f"app.spec.blocks[{TEXT}].node",
+        "empty",
+    )
+    refused(
+        changed(lambda s: s["blocks"][TEXT]["block"].update(node=3)),
+        f"app.spec.blocks[{TEXT}].node",
+        "not a string",
+    )
+    refused(
+        changed(lambda s: s["blocks"][TEXT].update(block="text")),
+        f"app.spec.blocks[{TEXT}].block",
+        "JSON object",
+    )
+    refused(
+        changed(lambda s: s["blocks"][TEXT].pop("block")),
+        f"app.spec.blocks[{TEXT}].block",
+        "missing",
+    )
+    refused(changed(lambda s: s["blocks"].__setitem__(2, 3)), "app.spec.blocks[2]", "block entry")
+
+
+def test_a_block_s_other_keys_pass_unchecked() -> None:
+    value = changed(lambda s: s["blocks"][NARROWING]["block"].update(anything={"at": ["all", 1]}))
+    check_spec(MANIFEST, value)
+
+
+# The binding.
+
+
+def test_a_column_the_step_does_not_declare_is_refused_at_the_column() -> None:
+    refused(
+        changed(
+            lambda s: s["blocks"][NARROWING]["block"]["binding"]["columns"].__setitem__(1, "nope")
+        ),
+        f"app.spec.blocks[{NARROWING}].binding.columns[1]",
+        "not a column of the source",
+    )
+
+
+def test_a_condition_on_an_unknown_column_is_refused_at_its_column() -> None:
+    refused(
+        changed(
+            lambda s: s["blocks"][EVIDENCE]["block"]["binding"]["where"][0].update(column="nope")
+        ),
+        f"app.spec.blocks[{EVIDENCE}].binding.where[0].column",
+        "not a column of the source",
+    )
+
+
+def test_a_table_the_section_does_not_read_is_refused_at_the_source() -> None:
+    refused(
+        changed(lambda s: s["blocks"][NARROWING]["block"]["binding"]["source"].update(id="cohort")),
+        f"app.spec.blocks[{NARROWING}].binding.source.id",
+        "not among the reads",
+    )
+
+
+def test_a_section_that_reads_nothing_holds_no_bound_block() -> None:
+    def bind(s: dict[str, Any]) -> None:
+        s["blocks"][CRITERIA]["block"]["binding"] = {
+            "v": 1,
+            "source": {"kind": "table", "id": "narrowing"},
+            "columns": ["step"],
+        }
+
+    refused(changed(bind), f"app.spec.blocks[{CRITERIA}].binding.source.id", "reads []")
+
+
+def test_a_source_that_is_no_app_table_a_view_or_a_database_is_refused() -> None:
+    refused(
+        changed(
+            lambda s: s["blocks"][NARROWING]["block"]["binding"]["source"].update(id="graph_nodes")
+        ),
+        f"app.spec.blocks[{NARROWING}].binding.source.id",
+        "no [[app.table]]",
+    )
+    refused(
+        changed(lambda s: s["blocks"][NARROWING]["block"]["binding"]["source"].update(kind="view")),
+        f"app.spec.blocks[{NARROWING}].binding.source.kind",
+        "[[app.table]]",
+    )
+
+    def database(s: dict[str, Any]) -> None:
+        s["blocks"][NARROWING]["block"]["binding"]["source"] = {
+            "kind": "database",
+            "workspace": "w",
+            "page": "p",
+            "block": "b",
+        }
+
+    refused(changed(database), f"app.spec.blocks[{NARROWING}].binding.source.kind", "[[app.table]]")
+
+
+def test_a_binding_the_grammar_refuses_is_refused_at_its_key() -> None:
+    at = f"app.spec.blocks[{NARROWING}].binding"
+    refused(
+        changed(lambda s: s["blocks"][NARROWING]["block"]["binding"].update(v=2)),
+        f"{at}.v",
+        "version",
+    )
+    refused(
+        changed(lambda s: s["blocks"][NARROWING]["block"]["binding"].update(surprise=1)),
+        f"{at}.surprise",
+        "is not a field here",
+    )
+    refused(
+        changed(lambda s: s["blocks"][NARROWING]["block"].update(binding=3)),
+        at,
+        "a binding is an object",
+    )
+    refused(
+        changed(lambda s: s["blocks"][NARROWING]["block"]["binding"].update(sort=[{"by": "nope"}])),
+        f"{at}.sort[0].by",
+        "not a column of the answer",
+    )
+    refused(
+        changed(lambda s: s["blocks"][NARROWING]["block"]["binding"].update(limit=0)),
+        f"{at}.limit",
+        "whole number from 1",
+    )
+
+
+def test_a_list_column_takes_no_comparison_and_a_date_column_takes_a_date() -> None:
+    def compare(s: dict[str, Any]) -> None:
+        s["blocks"][COHORT]["block"]["binding"]["where"] = [
+            {"column": "interacting_drugs", "op": "=", "value": "x"}
+        ]
+
+    refused(changed(compare), f"app.spec.blocks[{COHORT}].binding.where[0].op", "does not fit")
+
+    def dated(value: Any) -> Any:
+        def change(s: dict[str, Any]) -> None:
+            s["blocks"][COHORT]["block"]["binding"]["where"] = [
+                {"column": "event_date", "op": ">=", "value": value}
+            ]
+
+        return changed(change)
+
+    check_spec(MANIFEST, dated("2024-01-01"))
+    refused(dated(3), f"app.spec.blocks[{COHORT}].binding.where[0].value", "does not fit")
+    refused(
+        dated("2024-13-01"), f"app.spec.blocks[{COHORT}].binding.where[0].value", "does not fit"
+    )
+
+
+# `select` and the page's parameters.
+
+
+def test_a_param_no_block_selects_is_refused_at_its_use() -> None:
+    refused(
+        changed(lambda s: s["blocks"][COHORT]["block"]["select"].update(param="other")),
+        f"app.spec.blocks[{EVIDENCE}].binding.where[0].value",
+        "no block's select sets",
+    )
+    refused(
+        changed(lambda s: s["blocks"][COHORT]["block"].pop("select")),
+        f"app.spec.blocks[{EVIDENCE}].binding.where[0].value",
+        "no block's select sets",
+    )
+
+
+def test_two_blocks_may_not_set_the_same_param() -> None:
+    def twice(s: dict[str, Any]) -> None:
+        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "subject", "column": "note_id"}
+
+    refused(
+        changed(twice),
+        f"app.spec.blocks[{EVIDENCE}].select.param",
+        f"already set by blocks[{COHORT}]",
+    )
+
+
+def test_a_select_is_refused_where_it_cannot_be_taken() -> None:
+    at = f"app.spec.blocks[{COHORT}].select"
+    refused(
+        changed(lambda s: s["blocks"][COHORT]["block"]["select"].update(column="primary_drug2")),
+        f"{at}.column",
+        "not a column of the block's binding",
+    )
+    refused(
+        changed(
+            lambda s: s["blocks"][COHORT]["block"]["select"].update(column="interacting_drugs")
+        ),
+        f"{at}.column",
+        "kind other",
+    )
+    refused(
+        changed(lambda s: s["blocks"][COHORT]["block"]["select"].update(param="Subject")),
+        f"{at}.param",
+        "parameter name",
+    )
+    refused(
+        changed(lambda s: s["blocks"][COHORT]["block"]["select"].update(more=1)),
+        f"{at}.more",
+        "takes param, column",
+    )
+    refused(
+        changed(lambda s: s["blocks"][COHORT]["block"]["select"].pop("column")),
+        f"{at}.column",
+        "missing",
+    )
+    refused(
+        changed(
+            lambda s: s["blocks"][TEXT]["block"].update(
+                select={"param": "x", "column": "subject_id"}
+            )
+        ),
+        f"app.spec.blocks[{TEXT}].select",
+        "goes with a binding",
+    )
+
+
+def test_a_select_taken_from_a_measures_answer_is_a_column_of_the_answer() -> None:
+    def measured(column: str) -> dict[str, Any]:
+        def change(s: dict[str, Any]) -> None:
+            s["blocks"][NARROWING]["block"]["binding"] = {
+                "v": 1,
+                "source": {"kind": "table", "id": "narrowing"},
+                "measures": [{"fn": "sum", "column": "patients", "as": "total"}],
+                "group": ["key"],
+            }
+            s["blocks"][NARROWING]["block"]["select"] = {"param": "picked", "column": column}
+
+        return changed(change)
+
+    check_spec(MANIFEST, measured("key"))
+    check_spec(MANIFEST, measured("total"))
+    refused(measured("patients"), f"app.spec.blocks[{NARROWING}].select.column", "not a column")
+
+
+def test_a_selected_param_that_no_binding_uses_passes() -> None:
+    value = changed(lambda s: s["blocks"].pop(EVIDENCE))
+    check_spec(MANIFEST, value)
+
+
+def use_subject_in(column: str, op: str) -> dict[str, Any]:
+    def change(s: dict[str, Any]) -> None:
+        s["blocks"][EVIDENCE]["block"]["binding"]["where"] = [
+            {"column": column, "op": op, "value": {"param": "subject"}}
+        ]
+
+    return changed(change)
+
+
+def test_a_parameter_is_taken_from_a_column_of_a_kind_its_slot_takes() -> None:
+    use = f"app.spec.blocks[{EVIDENCE}].binding.where[0].value"
+    # subject comes from a text column (subject_id); evidence's text columns take it
+    check_spec(MANIFEST, use_subject_in("note_id", "="))
+    refused(use_subject_in("start", ">="), use, "a text value is not one the number slot takes")
+    refused(use_subject_in("event_date", ">="), use, "a text value is not one the date slot takes")
+
+    def set_from(column: str) -> dict[str, Any]:
+        def change(s: dict[str, Any]) -> None:
+            s["blocks"][COHORT]["block"]["select"]["column"] = column
+
+        return changed(change)
+
+    check_spec(MANIFEST, set_from("event_date"))  # a date feeds a text slot
+    assert set_from("event_date") != spec()
+
+
+def test_a_number_does_not_feed_a_text_slot_and_a_date_feeds_a_time_slot() -> None:
+    def number_to_text(s: dict[str, Any]) -> None:
+        # block NARROWING lists `patients` (a number); evidence's subject_id is a text slot
+        s["blocks"][NARROWING]["block"]["select"] = {"param": "n", "column": "patients"}
+        s["blocks"][EVIDENCE]["block"]["binding"]["where"] = [
+            {"column": "subject_id", "op": "=", "value": {"param": "n"}}
+        ]
+
+    refused(
+        changed(number_to_text),
+        f"app.spec.blocks[{EVIDENCE}].binding.where[0].value",
+        "a number value is not one the text slot takes",
+    )
+    assert ("date", "timestamp") in formatcheck.FEEDS
+    assert ("text", "date") not in formatcheck.FEEDS and (
+        "timestamp",
+        "date",
+    ) not in formatcheck.FEEDS
+
+
+def test_a_block_that_uses_a_parameter_it_sets_itself_is_refused_at_the_use() -> None:
+    def itself(s: dict[str, Any]) -> None:
+        s["blocks"][EVIDENCE]["block"]["binding"]["where"][0]["value"] = {"param": "me"}
+        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "me", "column": "note_id"}
+
+    refused(
+        changed(itself),
+        f"app.spec.blocks[{EVIDENCE}].binding.where[0].value",
+        "depends on itself: the block uses the page's parameter it sets itself",
+    )
+
+
+def test_two_blocks_that_set_each_others_parameters_are_refused_at_the_first_use() -> None:
+    def around(s: dict[str, Any]) -> None:
+        s["blocks"][COHORT]["block"]["binding"]["where"] = [
+            {"column": "subject_id", "op": "=", "value": {"param": "q"}}
+        ]
+        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "q", "column": "note_id"}
+
+    refused(
+        changed(around),
+        f"app.spec.blocks[{COHORT}].binding.where[0].value",
+        f"depends on itself: blocks[{EVIDENCE}] sets it",
+    )
+
+
+def test_a_chain_of_parameters_that_ends_is_no_cycle() -> None:
+    def chain(s: dict[str, Any]) -> None:
+        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "q", "column": "note_id"}
+        s["blocks"].append(
+            {
+                "section": "evidence",
+                "block": {
+                    "node": "table",
+                    "binding": {
+                        "v": 1,
+                        "source": {"kind": "table", "id": "evidence"},
+                        "columns": ["note_id"],
+                        "where": [{"column": "note_id", "op": "=", "value": {"param": "q"}}],
+                    },
+                },
+            }
+        )
+
+    check_spec(MANIFEST, changed(chain))
+
+
+# The manifest's side of the spec.
+
+
+def manifest_with(change: Any) -> dict[str, Any]:
+    value = copy.deepcopy(MANIFEST)
+    change(value)
+    return value
+
+
+def test_a_manifest_that_says_format_3_passes_and_names_its_spec() -> None:
+    assert MANIFEST["solution"]["contract"] == "3"
+    assert MANIFEST["app"]["spec"] == "app/spec.json" and "entry" not in MANIFEST["app"]
+    check_manifest(MANIFEST, REPO)
+
+
+def test_a_spec_beside_an_entry_is_refused_at_the_spec() -> None:
+    both = manifest_with(lambda m: m["app"].update(entry="app/index.html"))
+    with pytest.raises(SpecError, match="exclusive") as info:
+        check_manifest(both, REPO)
+    assert info.value.key == "app.spec"
+
+
+def test_a_spec_in_a_format_2_manifest_is_refused_naming_the_key() -> None:
+    two = manifest_with(lambda m: m["solution"].update(contract="2"))
+    with pytest.raises(SpecError, match="format 3") as info:
+        check_manifest(two, REPO)
+    assert info.value.key == "app.spec"
+
+
+def test_an_unknown_contract_is_refused_and_names_the_three_formats() -> None:
+    four = manifest_with(lambda m: m["solution"].update(contract="4"))
+    with pytest.raises(FormatError, match="'1', '2' or '3'"):
+        check_manifest(four, REPO)
+
+
+def spec_repo(root: Path, path: str, data: str | bytes) -> None:
+    """A repository holding one file, `path`, which is all `check_app_spec` reads."""
+    target = root / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data.encode("utf-8") if isinstance(data, str) else data)
+
+
+@pytest.mark.parametrize(
+    ("path", "fragment"),
+    [("web/spec.json", "a .json file in app/"), ("app/spec.txt", "a .json file in app/")],
+)
+def test_the_spec_is_a_json_file_in_app(tmp_path: Path, path: str, fragment: str) -> None:
+    spec_repo(tmp_path, path, SPEC_TEXT)
+    moved = manifest_with(lambda m: m["app"].update(spec=path))
+    with pytest.raises(SpecError, match=fragment) as info:
+        formatcheck.check_app_spec(moved, tmp_path)
+    assert info.value.key == "app.spec"
+
+
+@pytest.mark.parametrize(
+    "path", ["../spec.json", "/spec.json", "app\\spec.json", "app/missing.json"]
+)
+def test_the_spec_names_a_file_inside_the_repository_that_exists(tmp_path: Path, path: str) -> None:
+    moved = manifest_with(lambda m: m["app"].update(spec=path))
+    with pytest.raises(FormatError):
+        formatcheck.check_app_spec(moved, tmp_path)
+
+
+def test_a_broken_spec_file_is_refused_at_the_key_of_its_fault(tmp_path: Path) -> None:
+    broken = spec()
+    broken["blocks"][NARROWING]["block"]["binding"]["columns"][1] = "nope"
+    spec_repo(tmp_path, "app/spec.json", json.dumps(broken, ensure_ascii=False))
+    with pytest.raises(SpecError) as info:
+        formatcheck.check_app_spec(MANIFEST, tmp_path)
+    assert info.value.key == f"app.spec.blocks[{NARROWING}].binding.columns[1]"
+    spec_repo(tmp_path, "app/spec.json", SPEC_TEXT)
+    formatcheck.check_app_spec(MANIFEST, tmp_path)

@@ -1,8 +1,10 @@
 """Rules of formats 1 and 2 that need no engine, each shown to fail on a broken manifest.
 
-`formatcheck.check_manifest` is run on this repository's manifest (format 2), on a format-1
-fixture (a format-1 platform must still read it), and on copies with one thing broken. Every
-broken copy must be refused for the reason the rule gives.
+`formatcheck.check_manifest` is run on this repository's manifest (format 3) and on the same
+manifest as format 2, on a format-1 fixture (a format-1 platform must still read it), and on
+copies with one thing broken. Every broken copy must be refused for the reason the rule gives.
+The rules for format 3's spec are in `test_spec.py`; the manifest of this repository is format 3
+and these tests derive its format-2 form (the spec taken out), so the format-2 rules stay proved.
 """
 
 from __future__ import annotations
@@ -23,7 +25,11 @@ REPO = Path(__file__).resolve().parent.parent
 FIXTURE = REPO / "tests" / "fixtures" / "format1_facthory.toml"
 
 with (REPO / "facthory.toml").open("rb") as handle:
-    FORMAT2: dict[str, Any] = tomllib.load(handle)
+    FORMAT3: dict[str, Any] = tomllib.load(handle)
+# The same solution read as format 2: its app has no spec, which format 2 does not have.
+FORMAT2: dict[str, Any] = copy.deepcopy(FORMAT3)
+FORMAT2["solution"]["contract"] = "2"
+del FORMAT2["app"]["spec"]
 with FIXTURE.open("rb") as handle:
     FORMAT1: dict[str, Any] = tomllib.load(handle)
 
@@ -57,8 +63,10 @@ def app_table(m: dict, name: str) -> dict:
 # --- the two manifests that must pass ----------------------------------------------------------
 
 
-def test_this_repository_is_a_format_2_manifest() -> None:
-    assert FORMAT2["solution"]["contract"] == "2"
+def test_this_repository_is_a_format_3_manifest_and_its_format_2_form_is_valid() -> None:
+    assert FORMAT3["solution"]["contract"] == "3"
+    check_manifest(FORMAT3, REPO)
+    assert FORMAT2["solution"]["contract"] == "2" and "spec" not in FORMAT2["app"]
     check_manifest(FORMAT2, REPO)
 
 
@@ -549,7 +557,7 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
         "raw table has no built_from",
     ),
     # [solution]
-    ("contract not 1 or 2", lambda m: m["solution"].update(contract="3"), "contract must be"),
+    ("contract not 1, 2 or 3", lambda m: m["solution"].update(contract="4"), "contract must be"),
 ]
 
 
@@ -646,3 +654,10 @@ def test_a_manifest_that_says_format_2_needs_format_2_tables() -> None:
     claims_two["solution"]["contract"] = "2"
     with pytest.raises(FormatError, match="missing \\['stage'\\]"):
         check_manifest(claims_two, REPO)
+
+
+def test_a_manifest_that_says_format_3_needs_format_2_tables_too() -> None:
+    claims_three = copy.deepcopy(FORMAT1)
+    claims_three["solution"]["contract"] = "3"
+    with pytest.raises(FormatError, match="missing \\['stage'\\]"):
+        check_manifest(claims_three, REPO)

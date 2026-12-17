@@ -1,23 +1,19 @@
 """The rules for `[app].entry` and the files it names ("The app" in docs/solution-format.md),
-each shown to fail on a broken copy of a small valid app, and the static checks on the real app.
+each shown to fail on a broken copy of a small valid app.
+
+This solution's app is a spec since contract "3" (`tests/test_spec.py`) and has no entry of its
+own, but a manifest of contract "2" or "3" may still name one, and `formatcheck` still holds the
+rules for it, which this file keeps proved.
 """
 
 from __future__ import annotations
 
-import json
 import re
-import tomllib
 from pathlib import Path
 
 import formatcheck
 import pytest
 from formatcheck import MAX_APP_PAGE_BYTES, FormatError, check_app_files
-
-REPO = Path(__file__).resolve().parent.parent
-APP = REPO / "app"
-
-with (REPO / "facthory.toml").open("rb") as handle:
-    MANIFEST = tomllib.load(handle)
 
 INDEX = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>T</title>
@@ -305,72 +301,3 @@ def test_the_inlined_page_is_at_most_512_kib_and_the_libraries_do_not_count(
     make_app(tmp_path, **{"app/main.js": FILES["app/main.js"] + pad + "a"})
     with pytest.raises(FormatError, match="over 512 KiB"):
         check_app_files(entry, tmp_path)  # one byte more is refused
-
-
-# --- the real app --------------------------------------------------------------------------
-
-
-def sources() -> dict[str, str]:
-    return {p.name: p.read_text(encoding="utf-8") for p in sorted(APP.iterdir()) if p.is_file()}
-
-
-def test_the_real_app_follows_the_rules_and_is_small() -> None:
-    entry = MANIFEST["app"]["entry"]
-    check_app_files(entry, REPO)
-    size = len(formatcheck.inline_app(entry, REPO).encode())
-    assert size < 150 * 1024, size  # the target for the page without the libraries
-
-
-def test_the_app_builds_no_html_from_data_and_uses_no_viewport_height() -> None:
-    for name, text in sources().items():
-        assert "innerHTML" not in text and "outerHTML" not in text, name
-        assert "dangerouslySetInnerHTML" not in text and "insertAdjacentHTML" not in text, name
-        assert "document.write" not in text, name
-        assert not re.search(r"\b\d*\.?\d+(vh|dvh|svh|lvh)\b", text), name
-
-
-def test_the_app_uses_only_the_theme_properties_the_frame_sets_each_with_a_fallback() -> None:
-    allowed = {
-        "--fh-bg", "--fh-bg-secondary", "--fh-border", "--fh-divider", "--fh-text",
-        "--fh-text-secondary", "--fh-primary", "--fh-error", "--fh-blue", "--fh-green",
-        "--fh-grey", "--fh-orange", "--fh-red", "--fh-yellow", "--fh-font", "--fh-font-mono",
-        "--fh-shadow",
-    }  # fmt: skip
-    seen = 0
-    for name, text in sources().items():
-        if name.endswith(".js"):  # a script reads each as v("--fh-x", "fallback")
-            for m in re.finditer(r"""["'](--fh-[a-z-]+)["']""", text):
-                seen += 1
-                assert m.group(1) in allowed, (name, m.group(1))
-                after = text[m.end() : m.end() + 80]
-                assert re.match(r"""\s*,\s*["'][^"']+["']\s*\)""", after), (name, m.group(1))
-        else:
-            for m in re.finditer(r"var\((--fh-[a-z-]+)\s*([,)])", text):
-                seen += 1
-                assert m.group(1) in allowed, (name, m.group(1))
-                assert m.group(2) == ",", f"{name}: var({m.group(1)}) has no fallback"
-    assert seen > 20
-    css = sources()["app.css"]
-    own = set(re.findall(r"(?<![\w-])var\((--(?!fh-)[a-z0-9-]+)", css))
-    defined = set(re.findall(r"^\s*(--(?!fh-)[a-z0-9-]+):", css, re.MULTILINE))
-    assert own <= defined, own - defined
-
-
-def test_the_limits_the_app_keeps_equal_the_declarations_of_the_manifest() -> None:
-    queries = {q["name"]: q for q in MANIFEST["query"]}
-    analysis = MANIFEST["analysis"][0]
-    question = next(s for s in analysis["step"] if s["keep"] == analysis["question"])
-    declared = {p["name"]: p for p in queries[question["query"]]["params"]}
-    text = sources()["limits.js"]
-    table = json.loads(re.search(r"PCA\.LIMITS = (\{.*?\n\});", text, re.DOTALL).group(1))
-    assert set(table) == set(declared)
-    for name, limit in table.items():
-        assert declared[name]["type"] == "text"
-        assert limit == {"max": declared[name]["max"], "nonempty": declared[name]["nonempty"]}
-
-
-def test_the_actions_the_app_offers_are_declared() -> None:
-    offered = set(re.findall(r'action\("([a-z0-9-]+)"', sources()["app.js"]))
-    offered |= set(re.findall(r'indexOf\("([a-z0-9-]+)"\)', sources()["app.js"]))
-    assert offered == {"open-investigation"}
-    assert offered <= set(MANIFEST["app"]["actions"])

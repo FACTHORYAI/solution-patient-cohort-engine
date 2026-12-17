@@ -114,8 +114,11 @@ def referenced_paths() -> list[str]:
         paths += list(expected.values()) if isinstance(expected, dict) else [expected]
     story = MANIFEST.get("story", {})
     paths += [story[k] for k in ("page", "page_de") if k in story]
-    if "entry" in MANIFEST.get("app", {}):
-        paths += formatcheck.app_files(MANIFEST["app"]["entry"], REPO)  # the entry and its files
+    app = MANIFEST.get("app", {})
+    if "entry" in app:
+        paths += formatcheck.app_files(app["entry"], REPO)  # the entry and its files
+    if "spec" in app:
+        paths.append(app["spec"])  # format 3: the spec is one file, and names no other
     return list(dict.fromkeys(paths))
 
 
@@ -172,7 +175,7 @@ def test_top_level_tables() -> None:
 
 
 def test_manifest_obeys_the_rules_that_need_no_engine() -> None:
-    """Format 2: lineage, analyses, criteria, reads, analysis cases and the app."""
+    """Formats 2 and 3: lineage, analyses, criteria, reads, analysis cases, the app and its spec."""
     check_manifest(MANIFEST, REPO)
 
 
@@ -188,7 +191,7 @@ def test_solution_table() -> None:
     assert isinstance(s["title"], str) and s["title"].strip()
     assert "title_de" not in s or (isinstance(s["title_de"], str) and s["title_de"].strip())
     assert SEMVER.match(s["version"])
-    assert s["contract"] == "2"
+    assert s["contract"] == "3"
     packs = s["packs"]
     assert isinstance(packs, list) and 1 <= len(packs) <= MAX_PACKS
     assert all(isinstance(p, str) and PACK.match(p) for p in packs)
@@ -199,7 +202,7 @@ def test_solution_table() -> None:
 
 
 def test_version_follows_the_conversion() -> None:
-    assert MANIFEST["solution"]["version"] == "0.4.0"
+    assert MANIFEST["solution"]["version"] == "0.5.0"
     assert MANIFEST["solution"]["packs"] == ["healthcare"]
     assert MANIFEST["solution"]["schema"] == "patient_cohort_engine"
 
@@ -841,7 +844,7 @@ def test_makeup_holds_exactly_what_the_app_draws(criteria: dict) -> None:
 
 @pytest.mark.parametrize("criteria", CRITERIA_FOR_INVARIANTS, ids=lambda c: str(sorted(c.values())))
 def test_cohort_is_ordered_oldest_first(criteria: dict) -> None:
-    """The app says the cohort is sorted by date, oldest first, and shows the first 500 of a
+    """The app's cohort table is sorted by date, oldest first, and shows the first 500 of a
     large one: the kept table must come in that order, and the order must be total."""
     cohort = kept_rows(run_analysis(ANALYSIS_BY_NAME["drug_interaction"], criteria), "cohort")
     keys = [(r["event_date"], r["subject_id"], r["primary_drug"]) for r in cohort]
