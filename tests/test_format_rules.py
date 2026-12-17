@@ -434,8 +434,13 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
     ),
     (
         "app entry does not exist",
+        lambda m: m["app"].update(entry="app/main.html"),
+        r"app\.entry: names app/main\.html, which is not among the files",
+    ),
+    (
+        "app entry is not an .html file",
         lambda m: m["app"].update(entry="app/main.js"),
-        "does not exist",
+        r"app\.entry: \"app/main\.js\" does not end with \.html",
     ),
     (
         "app table names no result",
@@ -510,7 +515,7 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
     (
         "app entry is no .html file in app/",
         lambda m: m["app"].update(entry="README.md"),
-        "an .html file in app/",
+        r"app\.entry: \"README\.md\" does not end with \.html",
     ),
     (
         "too many app actions",
@@ -557,7 +562,11 @@ FORMAT2_BREAKS: list[tuple[str, Mutation, str]] = [
         "raw table has no built_from",
     ),
     # [solution]
-    ("contract not 1, 2 or 3", lambda m: m["solution"].update(contract="4"), "contract must be"),
+    (
+        "contract not 1, 2 or 3",
+        lambda m: m["solution"].update(contract="4"),
+        r'solution\.contract: is "4": this reader reads formats "1", "2" and "3"',
+    ),
 ]
 
 

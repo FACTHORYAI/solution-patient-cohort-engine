@@ -4,9 +4,10 @@
 at the first rule it breaks. It checks what separates format 2 from format 1 and everything format
 2 adds: the format-1 reserved names, table lineage, reads that resolve inside an analysis,
 criteria, analysis cases, and the app. Format 3 is format 2 plus the app's spec (`[app].spec`):
-the second half of this module ports the data plane's reader of it, the binding grammar
-(`parse_binding`, `resolve_binding`) and the spec's rules (`check_spec`), and
-`tests/test_spec.py` holds both to the grammar's shared vectors. Rules that need DuckDB (a file's
+the second half of this module ports the platform's reader of it, the binding grammar
+(`parse_binding`, `resolve_binding`) and the spec's rules (`check_spec`), and `tests/test_spec.py`
+holds both to the grammar's shared vectors and to the reader's verdicts in
+`tests/fixtures/spec_verdicts.json`. Rules that need DuckDB (a file's
 SQL, the cases run over the samples) are checked in `test_format.py`. The helpers for parameters
 are shared with it.
 """
@@ -62,7 +63,13 @@ RESERVED_IN_1 = {"app", "analysis"}
 
 
 class FormatError(AssertionError):
-    """A rule of the format is broken."""
+    """A rule of the format is broken. `key` names the key the reader refuses at, as the reader
+    names it (`app.spec.blocks[3]`), where the port knows it; `reason` is the message alone."""
+
+    def __init__(self, message: str, key: str | None = None) -> None:
+        super().__init__(message if key is None else f"{key}: {message}")
+        self.key = key
+        self.reason = message
 
 
 def require(condition: object, message: str) -> None:
@@ -347,6 +354,52 @@ def keep_columns(manifest: dict, analysis: dict, keep: str) -> list[tuple[str, s
     return None
 
 
+MAX_DECLARED_PATH = 256  # bytes: `declared::MAX_PATH`
+
+
+def check_declared_path(text: Any, key: str, suffix: str, folder_kind: str) -> None:
+    """A path a manifest names, as the reader checks it (`declared::check_path`, then the suffix
+    and the folder `app/`): relative, written with `/`, no empty, `.` or `..` segment, at most 256
+    bytes, no control character. The first rule it breaks is the refusal."""
+    if not isinstance(text, str):
+        raise _spec_error(key, "is not a string")
+    if text == "":
+        raise _spec_error(key, "is empty")
+    if len(text.encode("utf-8")) > MAX_DECLARED_PATH:
+        raise _spec_error(key, f"is longer than {MAX_DECLARED_PATH} bytes")
+    if text.startswith("/"):
+        raise _spec_error(key, f"{_debug(text)} starts with '/'")
+    if "\\" in text:
+        raise _spec_error(key, f"{_debug(text)} has a backslash: paths use '/'")
+    if any(unicodedata.category(ch) == "Cc" for ch in text):
+        raise _spec_error(key, f"{_debug(text)} has a control character")
+    for segment in text.split("/"):
+        if segment in ("", ".", ".."):
+            raise _spec_error(
+                key,
+                f"{_debug(text)} has the segment {_debug(segment)}: no empty, '.' or '..' segments",
+            )
+    if not text.endswith(suffix):
+        raise _spec_error(key, f"{_debug(text)} does not end with {suffix}")
+    if not text.startswith("app/"):
+        raise _spec_error(key, f"{_debug(text)} is not {folder_kind} file in app/")
+
+
+def check_app_paths(app: dict) -> None:
+    """`[app].entry` and `[app].spec` as the reader reads them (its `app()`): the entry first,
+    then the spec's type, then the exclusivity, then the spec's path."""
+    if "entry" in app:
+        check_declared_path(app["entry"], "app.entry", ".html", "an .html")
+    if "spec" in app:
+        if not isinstance(app["spec"], str):
+            raise _spec_error("app.spec", "is not a string")
+        if "entry" in app:
+            raise _spec_error(
+                "app.spec", "a spec and an entry are exclusive: an app is one or the other"
+            )
+        check_declared_path(app["spec"], "app.spec", ".json", "a .json")
+
+
 def check_app(manifest: dict, repo: Path = REPO) -> None:
     app = manifest.get("app")
     if app is None:
@@ -372,6 +425,7 @@ def check_app(manifest: dict, repo: Path = REPO) -> None:
     require(len(set(listed)) == len(listed), "[app]: analyses names one twice")
     for name in listed:
         require(name in analyses, f"[app]: analysis {name!r} is not declared")
+    check_app_paths(app)
     if "entry" in app and "spec" not in app:
         check_app_files(app["entry"], repo)
     if "actions" in app:
@@ -578,6 +632,8 @@ def inline_app(entry: str, repo: Path = REPO) -> str:
 def check_app_files(entry: str, repo: Path = REPO) -> None:
     """The rules for `[app].entry` and what it may reference (solution-format.md, "The app")."""
     where = "[app].entry"
+    if entry and not (repo / entry).is_file() and not entry.startswith("/"):
+        raise _spec_error("app.entry", f"names {entry}, which is not among the files")
     inside_repo(entry, where, repo)
     require(entry.startswith("app/") and entry.endswith(".html"), f"{where}: an .html file in app/")
     html = (repo / entry).read_text(encoding="utf-8")
@@ -649,11 +705,10 @@ def check_file_count(paths: list[str]) -> None:
     )
 
 
-# --- JSON as the data plane's reader reads it ---------------------------------------------------
+# --- JSON as the platform's reader reads it ------------------------------------------------------
 #
-# The binding grammar and the app's spec below are ports of the data plane's Rust reader (main
-# `20a9c33f`): `crates/fh-analytics/src/binding.rs` (`parse`, `parse_str`, `resolve`),
-# `crates/fh-solutions/src/format/three.rs` (the spec's rules) and `format/two.rs` (`app()`), which
+# The binding grammar and the app's spec below are ports of the platform's Rust reader: its
+# binding parser (`parse`, `parse_str`, `resolve`), its spec rules and its app's checks, which
 # read JSON through `serde_json`. Python's `json` differs from it in four places, closed here: a
 # key given twice (the spec refuses it, a binding keeps the last), a whole number past 64 bits or
 # `-0` (a float in `serde_json`), a lone surrogate escape (refused), and nesting (refused from the
@@ -743,6 +798,20 @@ def load_json(text: str, *, unique_keys: bool = False) -> Any:
     return value
 
 
+def _float_spelling(number: float) -> str:
+    """A float as `serde_json` writes it (the shortest digits that read back): plain decimal with
+    a `.0` when the decimal exponent is -5 to 15, else a mantissa, `e`, and the exponent with its
+    sign (`1e+21`, `1e-6`). Measured against the reader's own output in
+    `tests/fixtures/float_spellings.json`."""
+    if number == 0:
+        return "-0.0" if math.copysign(1.0, number) < 0 else "0.0"
+    shortest = decimal.Decimal(repr(number))
+    if -5 <= shortest.adjusted() <= 15:
+        plain = format(shortest, "f")
+        return plain if "." in plain else plain + ".0"
+    return format(shortest, "e")
+
+
 def _compact(value: Any) -> str:
     """`serde_json::to_vec` as text (a float's spelling differs from ryu's at the far edges)."""
     if value is None:
@@ -752,11 +821,7 @@ def _compact(value: Any) -> str:
     if isinstance(value, int):
         return str(value)
     if isinstance(value, float):
-        text = repr(value)
-        if "e" in text:
-            mantissa, exponent = text.split("e")
-            return f"{mantissa}e{int(exponent)}"
-        return text
+        return _float_spelling(value)
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, list):
@@ -785,7 +850,7 @@ def _debug(text: str) -> str:
     return '"' + "".join(out) + '"'
 
 
-# --- the binding grammar, version 1 (a port of fh_analytics::binding) ----------------------------
+# --- the binding grammar, version 1 (a port of the platform's reader) ---------------------------
 
 BINDING_VERSION = 1
 BINDING_MAX_BYTES = 4096
@@ -885,6 +950,14 @@ def _names(value: Any, path: str, most: int, what: str, seen: set[str]) -> list[
         seen.add(name)
         out.append(name)
     return out
+
+
+def _rust_number(number: float) -> str:
+    """A number as the reader writes it in a refusal (`semantic::number`): an integer below 10^15
+    with no `.0`, else the shortest digits without an exponent."""
+    if number.is_integer() and abs(number) < 1e15:
+        return str(int(number))
+    return format(decimal.Decimal(repr(number)).normalize(), "f")
 
 
 def _rust_display(number: float) -> str:
@@ -1084,7 +1157,7 @@ def _measures_select(mapping: dict[str, Any], measures: Any) -> dict[str, Any]:
 
 
 def parse_binding(value: Any) -> dict[str, Any]:
-    """The binding's JSON checked for its shape alone (`fh_analytics::binding::parse`)."""
+    """The binding's JSON checked for its shape alone (the reader's `parse`)."""
     if compact_size(value) > BINDING_MAX_BYTES:
         raise _refuse("", "too_large", f"a binding is at most {BINDING_MAX_BYTES} bytes")
     mapping = _object(value, "", "a binding")
@@ -1174,7 +1247,7 @@ def parse_binding(value: Any) -> dict[str, Any]:
 
 
 def parse_binding_text(text: str) -> dict[str, Any]:
-    """`fh_analytics::binding::parse_str`: the raw text's size first, then JSON, then the shape."""
+    """The reader's `parse_str`: the raw text's size first, then JSON, then the shape."""
     if len(text.encode("utf-8")) > BINDING_MAX_RAW_BYTES:
         raise _refuse("", "too_large", f"a binding's text is at most {BINDING_MAX_RAW_BYTES} bytes")
     try:
@@ -1278,7 +1351,12 @@ def _lit(value: tuple[str, Any], kind: str, column: str, path: str) -> None:
         "date": " (a value is a date as YYYY-MM-DD)",
         "timestamp": " (a value is a date or a time as YYYY-MM-DDTHH:MM:SS)",
     }.get(kind, "")
-    shown = _shown(content) if shape == "text" else str(content).lower()
+    if shape == "text":
+        shown = _shown(content)
+    elif shape == "number":
+        shown = _rust_number(content)
+    else:
+        shown = str(content).lower()
     raise _refuse(
         path,
         "value_not_for_kind",
@@ -1299,7 +1377,7 @@ def _unknown_column(name: str, columns: list[tuple[str, str]], path: str) -> Bin
 
 
 def resolve_binding(binding: dict[str, Any], columns: list[tuple[str, str]]) -> dict[str, Any]:
-    """`fh_analytics::binding::resolve`: the columns, operators, measures, grains and values fit.
+    """The reader's `resolve`: the columns, operators, measures, grains and values fit.
 
     Gives the answer's `outputs` (`(name, kind)` in order), the reader's one `param` (a dict with
     `name`, `column`, `kind` and `op`, or None) and the `limit`.
@@ -1395,7 +1473,7 @@ def check_binding(value: Any, columns: list[tuple[str, str]]) -> dict[str, Any]:
     return resolve_binding(parse_binding(value), columns)
 
 
-# --- the app's spec, contract "3" (a port of fh_solutions::format::three) -------------------------
+# --- the app's spec, contract "3" (a port of the platform's spec rules) ----------------------
 
 MAX_APP_SPEC_BYTES = 512 * 1024
 MAX_APP_SPEC_BLOCKS = 32
@@ -1435,7 +1513,7 @@ FEEDS = {
 
 
 class SpecError(FormatError):
-    """A refusal of the app's spec, with the key as the Rust reader names it."""
+    """A refusal of the app (its entry or its spec), with the key as the Rust reader names it."""
 
     def __init__(self, key: str, message: str) -> None:
         super().__init__(f"{key}: {message}")
@@ -1697,14 +1775,10 @@ def read_spec(manifest: dict, files: dict[str, bytes]) -> list[dict[str, Any]] |
 def check_app_spec(manifest: dict, repo: Path = REPO) -> None:
     """The `[app].spec` rules of format 3: the path, the file and the spec in it."""
     app = manifest["app"]
-    if "entry" in app:
-        raise _spec_error(
-            "app.spec", "a spec and an entry are exclusive: an app is one or the other"
-        )
+    check_app_paths(app)
     path = app["spec"]
-    inside_repo(path, "[app].spec", repo)
-    if not (path.startswith("app/") and path.endswith(".json")):
-        raise _spec_error("app.spec", f"{path!r} is not a .json file in app/")
+    if not (repo / path).is_file():  # the reader's check of the declared files names it so
+        raise FormatError(f"declares {path}, which is not among the files", "facthory.toml")
     read_spec(manifest, {path: (repo / path).read_bytes()})
 
 
@@ -1776,11 +1850,18 @@ def check_cases(manifest: dict, fmt: int, repo: Path = REPO) -> None:
 
 def check_manifest(manifest: dict, repo: Path = REPO) -> None:
     contract = manifest["solution"]["contract"]
-    require(contract in ("1", "2", "3"), f"contract must be '1', '2' or '3', not {contract!r}")
+    if contract not in ("1", "2", "3"):
+        raise FormatError(
+            f'is {_debug(contract)}: this reader reads formats "1", "2" and "3"',
+            "solution.contract",
+        )
     fmt = int(contract)
     if fmt == 1:
-        reserved = RESERVED_IN_1 & set(manifest)
-        require(not reserved, f"{sorted(reserved)} are reserved: a format-1 manifest has none")
+        reserved = [name for name in manifest if name in RESERVED_IN_1]  # document order
+        if reserved:
+            raise FormatError(
+                "is reserved for format 2: a format-1 manifest does not contain it", reserved[0]
+            )
     unknown = set(manifest) - (TOP_LEVEL_2 if fmt >= 2 else TOP_LEVEL_1)
     require(not unknown, f"unknown tables {sorted(unknown)}")
     table_names = [t.get("name") for t in manifest["table"]]

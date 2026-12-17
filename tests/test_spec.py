@@ -1,16 +1,17 @@
 """The app's spec (`app/spec.json`, solution format 3) and the Python port that checks it.
 
-`tests/formatcheck.py` ports the data plane's reader: the binding grammar (`parse_binding`,
-`resolve_binding`, from `fh_analytics::binding`) and the spec's rules (`check_spec`, from
-`fh_solutions::format::three`). Three things hold the port to the reader:
+`tests/formatcheck.py` ports the platform's reader: the binding grammar (`parse_binding`,
+`resolve_binding`) and the spec's rules (`check_spec`), with the manifest's `[app]` checks. Four
+things hold the port to the reader:
 
 - the grammar's own conformance vectors, `tests/fixtures/binding.json`, copied unmodified and
   pinned by hash, every `accepted` and `refused` entry run with the same refusal path and code;
-- the cases of the reader's own tests for the spec (`crates/fh-solutions/tests/format3.rs`), each
-  shown here to be refused at the same key on this solution's spec;
-- a cross-check against the Rust reader itself, run by hand when the port or the spec changes: the
-  reader's `format::parse` and `Manifest::check_files` over this repository's files, and the same
-  refusal path for a changed column name.
+- the reader's verdicts on about four hundred mutated copies of this solution, in
+  `tests/fixtures/spec_verdicts.json` (built by `tests/spec_corpus.py`): each must get the same
+  verdict from the port, accepted or refused at the same key;
+- the reader's float spellings and the size of a block, `tests/fixtures/float_spellings.json` and
+  `tests/fixtures/repro_1e21.json`;
+- the cases of this file, each shown to be refused at its key on this solution's spec.
 """
 
 from __future__ import annotations
@@ -18,12 +19,15 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
+import shutil
 import tomllib
 from pathlib import Path
 from typing import Any
 
 import formatcheck
 import pytest
+import spec_corpus
 from formatcheck import (
     BindingRefusal,
     FormatError,
@@ -42,9 +46,8 @@ REPO = Path(__file__).resolve().parent.parent
 VECTORS = REPO / "tests" / "fixtures" / "binding.json"
 SPEC_PATH = REPO / "app" / "spec.json"
 
-# The vectors are the data plane's `crates/fh-analytics/vectors/binding.json` at main `20a9c33f`
-# (release 14-0, planning#525), unmodified. A change to the grammar there is a new file here, with
-# its hash, and a port that passes it.
+# The platform's binding grammar conformance vectors, version 1, unmodified. A change to the grammar
+# is a new file here, with its hash, and a port that passes it.
 VECTORS_SHA256 = "bb8de43a265652357d2a7e4e776f7221ae07e12fc0c770fab31bed5069689b36"
 
 with (REPO / "facthory.toml").open("rb") as handle:
@@ -97,7 +100,7 @@ def vectors() -> dict[str, Any]:
     return load_json(VECTORS.read_text(encoding="utf-8"))
 
 
-def test_the_vectors_are_the_data_planes_file_unmodified() -> None:
+def test_the_vectors_are_the_platforms_file_unmodified() -> None:
     assert hashlib.sha256(VECTORS.read_bytes()).hexdigest() == VECTORS_SHA256
 
 
@@ -341,6 +344,39 @@ def test_a_block_of_exactly_64_kib_of_compact_json_passes_and_one_byte_more_is_r
     assert compact_size(exact["blocks"][0]["block"]) == 65_536
     check_spec(MANIFEST, exact)
     refused(with_text(65_536 - overhead + 1), "app.spec.blocks[0]", "64 KiB")
+
+
+FLOATS = json.loads((REPO / "tests" / "fixtures" / "float_spellings.json").read_text("utf-8"))
+
+
+@pytest.mark.parametrize("pair", FLOATS["pairs"], ids=[p["value"] for p in FLOATS["pairs"]])
+def test_a_float_is_spelled_as_the_reader_spells_it(pair: dict[str, str]) -> None:
+    assert formatcheck._compact(float(pair["value"])) == pair["spelling"]
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"), [(5.0, "5"), (0.5, "0.5"), (-2.5, "-2.5"), (1e-5, "0.00001")]
+)
+def test_a_number_in_a_refusal_is_written_as_the_reader_writes_it(value: float, shown: str) -> None:
+    # The reader writes an integral number without its point and any other in the shortest
+    # digits, so a `5.0` in the spec reads `5` in the refusal.
+    changed = spec()
+    changed["blocks"][EVIDENCE]["block"]["binding"]["where"] = [
+        {"column": "subject_id", "op": "=", "value": value}
+    ]
+    refused(
+        changed,
+        f"app.spec.blocks[{EVIDENCE}].binding.where[0].value",
+        f"; {shown} does not fit it",
+    )
+
+
+def test_a_block_whose_floats_are_spelled_long_is_refused_at_its_index() -> None:
+    # The reader counts 1e21 as `1e+21` (five bytes), so this block is 64 KiB and one byte over
+    # with its 100 numbers: the port counted four bytes each and let it pass.
+    repro = load_json((REPO / "tests" / "fixtures" / "repro_1e21.json").read_text("utf-8"))
+    assert compact_size(repro["blocks"][3]["block"]) == 65_636
+    refused(repro, "app.spec.blocks[3]", "64 KiB")
 
 
 def test_the_blocks_and_their_sections() -> None:
@@ -711,6 +747,14 @@ def test_a_spec_beside_an_entry_is_refused_at_the_spec() -> None:
     assert info.value.key == "app.spec"
 
 
+def test_a_spec_beside_an_entry_that_is_not_a_path_is_refused_at_the_entry() -> None:
+    # The reader reads the entry before the exclusivity: an entry that is no path is its refusal.
+    bad = manifest_with(lambda m: m["app"].update(entry="../index.html"))
+    with pytest.raises(SpecError) as info:
+        check_manifest(bad, REPO)
+    assert info.value.key == "app.entry"
+
+
 def test_a_spec_in_a_format_2_manifest_is_refused_naming_the_key() -> None:
     two = manifest_with(lambda m: m["solution"].update(contract="2"))
     with pytest.raises(SpecError, match="format 3") as info:
@@ -718,10 +762,11 @@ def test_a_spec_in_a_format_2_manifest_is_refused_naming_the_key() -> None:
     assert info.value.key == "app.spec"
 
 
-def test_an_unknown_contract_is_refused_and_names_the_three_formats() -> None:
+def test_an_unknown_contract_is_refused_at_the_contract_and_names_the_three_formats() -> None:
     four = manifest_with(lambda m: m["solution"].update(contract="4"))
-    with pytest.raises(FormatError, match="'1', '2' or '3'"):
+    with pytest.raises(FormatError, match="reads formats") as info:
         check_manifest(four, REPO)
+    assert info.value.key == "solution.contract"
 
 
 def spec_repo(root: Path, path: str, data: str | bytes) -> None:
@@ -733,7 +778,10 @@ def spec_repo(root: Path, path: str, data: str | bytes) -> None:
 
 @pytest.mark.parametrize(
     ("path", "fragment"),
-    [("web/spec.json", "a .json file in app/"), ("app/spec.txt", "a .json file in app/")],
+    [
+        ("web/spec.json", "is not a .json file in app/"),
+        ("app/spec.txt", "does not end with .json"),
+    ],
 )
 def test_the_spec_is_a_json_file_in_app(tmp_path: Path, path: str, fragment: str) -> None:
     spec_repo(tmp_path, path, SPEC_TEXT)
@@ -744,12 +792,21 @@ def test_the_spec_is_a_json_file_in_app(tmp_path: Path, path: str, fragment: str
 
 
 @pytest.mark.parametrize(
-    "path", ["../spec.json", "/spec.json", "app\\spec.json", "app/missing.json"]
+    ("path", "key", "fragment"),
+    [
+        ("../spec.json", "app.spec", 'has the segment ".."'),
+        ("/spec.json", "app.spec", "starts with '/'"),
+        ("app\\spec.json", "app.spec", "has a backslash"),
+        ("app/missing.json", "facthory.toml", "app/missing.json, which is not among the files"),
+    ],
 )
-def test_the_spec_names_a_file_inside_the_repository_that_exists(tmp_path: Path, path: str) -> None:
+def test_the_spec_names_a_file_inside_the_repository_that_exists(
+    tmp_path: Path, path: str, key: str, fragment: str
+) -> None:
     moved = manifest_with(lambda m: m["app"].update(spec=path))
-    with pytest.raises(FormatError):
+    with pytest.raises(FormatError, match=re.escape(fragment)) as info:
         formatcheck.check_app_spec(moved, tmp_path)
+    assert info.value.key == key
 
 
 def test_a_broken_spec_file_is_refused_at_the_key_of_its_fault(tmp_path: Path) -> None:
@@ -761,3 +818,75 @@ def test_a_broken_spec_file_is_refused_at_the_key_of_its_fault(tmp_path: Path) -
     assert info.value.key == f"app.spec.blocks[{NARROWING}].binding.columns[1]"
     spec_repo(tmp_path, "app/spec.json", SPEC_TEXT)
     formatcheck.check_app_spec(MANIFEST, tmp_path)
+
+
+# --- the reader's verdicts over mutated solutions ------------------------------------------------
+
+CORPUS_FILE = REPO / "tests" / "fixtures" / "spec_verdicts.json"
+CORPUS: list[dict[str, Any]] = json.loads(CORPUS_FILE.read_text(encoding="utf-8"))["cases"]
+
+
+def _writable(path: str) -> bool:
+    """A path the reader's check would take as a file of the solution (never one it refuses)."""
+    segments = path.split("/")
+    return (
+        not path.startswith("/")
+        and "\\" not in path
+        and not path.endswith("/")
+        and all(seg not in ("", ".", "..") for seg in segments)
+    )
+
+
+@pytest.fixture(scope="module")
+def scratch_repo(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A copy of this repository that the corpus's cases are written into and restored from."""
+    root = tmp_path_factory.mktemp("solution") / "repo"
+    shutil.copytree(REPO, root, ignore=shutil.ignore_patterns(".*", "__pycache__"))
+    return root
+
+
+def port_verdict(case: dict[str, Any], root: Path) -> tuple[bool, str | None]:
+    """The port's verdict on a case: accepted, or the key it refuses at."""
+    manifest_text, path, raw = spec_corpus.realize(case)
+    manifest = tomllib.loads(manifest_text)
+    target = root / path if path and not case.get("no_file") and _writable(path) else None
+    original = target.read_bytes() if target is not None and target.exists() else None
+    (root / "facthory.toml").write_text(manifest_text, encoding="utf-8")
+    if target is not None:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+    try:
+        formatcheck.check_manifest(manifest, root)
+        return True, None
+    except FormatError as why:
+        return False, why.key
+    finally:
+        (root / "facthory.toml").write_text(spec_corpus.BASE_TOML, encoding="utf-8")
+        if target is not None:
+            if original is None:
+                target.unlink()
+            else:
+                target.write_bytes(original)
+
+
+def test_the_corpus_is_large_and_covers_the_kinds_and_the_caps() -> None:
+    names = [case["name"] for case in CORPUS]
+    assert 350 <= len(CORPUS) <= 450
+    assert len(names) == len(set(names))
+    assert sum(case["ok"] for case in CORPUS) >= 90
+    assert sum(not case["ok"] for case in CORPUS) >= 250
+    assert len([n for n in names if n.startswith("kind ")]) == 296
+    assert CORPUS_FILE.stat().st_size < 1024 * 1024
+    for needle in ("spec path", "non-ASCII block", "1900-02-29", "binding of 4097", "contract 4"):
+        assert any(needle in name for name in names), needle
+
+
+@pytest.mark.parametrize("case", CORPUS, ids=[case["name"] for case in CORPUS])
+def test_the_port_gives_the_readers_verdict_for_each_case(
+    case: dict[str, Any], scratch_repo: Path
+) -> None:
+    ok, key = port_verdict(case, scratch_repo)
+    assert ok == case["ok"], (ok, key)
+    if not case["ok"]:
+        assert key == case["key"], (key, case.get("message"))
+    assert (REPO / "facthory.toml").read_text(encoding="utf-8") == spec_corpus.BASE_TOML
