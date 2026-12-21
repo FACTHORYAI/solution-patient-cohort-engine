@@ -19,7 +19,7 @@ Build and compare patient cohorts from clinical notes.
 
 ## The app
 
-Open the Patient cohort app to see one question end to end, who takes a drug together with an interacting drug (warfarin with an NSAID by default): the criteria of the run, how the cohort narrows, who is in it, the connections between the patients and their drugs, and the notes that support each patient. Pick a patient in the table and the evidence follows. The app is a spec of blocks (`app/spec.json`), not code, and every number in it is a row of a table the run keeps.
+Where your workspace has app pages, the agent can open the Patient cohort app, which shows one question end to end: who takes a drug together with an interacting drug (warfarin with an NSAID by default), the criteria of the run, how the cohort narrows, who is in it, the connections between the patients and their drugs, and the notes that support each patient. Pick a patient in the table and the evidence follows. The app is a spec of blocks (`app/spec.json`), not code, and every number in it is a row of a table the run keeps.
 
 ## Notes
 

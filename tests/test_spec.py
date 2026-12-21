@@ -6,7 +6,7 @@ things hold the port to the reader:
 
 - the grammar's own conformance vectors, `tests/fixtures/binding.json`, copied unmodified and
   pinned by hash, every `accepted` and `refused` entry run with the same refusal path and code;
-- the reader's verdicts on about four hundred mutated copies of this solution, in
+- the reader's verdicts on every mutated copy of this solution in
   `tests/fixtures/spec_verdicts.json` (built by `tests/spec_corpus.py`): each must get the same
   verdict from the port, accepted or refused at the same key;
 - the reader's float spellings and the size of a block, `tests/fixtures/float_spellings.json` and

@@ -13,8 +13,11 @@ both.
 
 Regenerating: `python3 tests/spec_corpus.py cases` prints the cases with their files for the
 platform's reader, which judges each one through its own `format::parse` and `Manifest::check_files`
-over this repository's tree in a scratch test of its own (not kept); `python3 tests/spec_corpus.py
-fixture <verdicts.json>` writes the fixture from the cases and those verdicts. The fixture is
+over this repository's tree. That reader is the platform's test `crates/fh-solutions/tests/spec_verdicts.rs`
+(FACTHORYAI/data-plane): `FH_SPEC_VERDICTS=<this repository>/tests/fixtures/spec_verdicts.json cargo
+nextest run -p fh-solutions --test spec_verdicts --run-ignored all` checks every case against the
+fixture, and with `UPDATE_SPEC_VERDICTS=1` it runs `cases`, judges each one and writes the fixture
+(through `fixture <verdicts.json>`, which writes the fixture from the cases and those verdicts). The fixture is
 read by `tests/test_spec.py`.
 """
 
