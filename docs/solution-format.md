@@ -1,8 +1,8 @@
-# Solution formats 1 and 2
+# Solution formats 1, 2 and 3
 
-This document specifies **solution format 1** and **solution format 2**, the shapes of a Facthory solution repository. A solution declares in one manifest, `facthory.toml`, everything Facthory needs to offer it: what it answers, which tables it needs, which verified SQL it runs, the sample story to show, and the cases that prove it. Format 2 adds **analyses**: the tables an app needs to show a result, each made by a SQL file and proved by a case, and the **app** that reads them.
+This document specifies **solution format 1**, **solution format 2** and **solution format 3**, the shapes of a Facthory solution repository. A solution declares in one manifest, `facthory.toml`, everything Facthory needs to offer it: what it answers, which tables it needs, which verified SQL it runs, the sample story to show, and the cases that prove it. Format 2 adds **analyses**: the tables an app needs to show a result, each made by a SQL file and proved by a case, and the **app** that reads them. Format 3 makes the app a **spec**: a JSON file of blocks, bound to those tables, which the platform writes into an app page.
 
-The manifest says which format it follows in `[solution].contract`: `"1"` or `"2"`. Format 2 is format 1 with additions, and format 1 stays valid: a format-1 platform reads a format-1 manifest as before, and every rule below applies to both formats unless it is marked **Format 2**. The rules marked Format 2 are collected under "Format 2" after the format-1 rules and listed under "What changed from format 1". This repository is a format-2 solution, version 0.4.0; `tests/test_format.py` checks its manifest and `tests/test_format_rules.py` checks the rules, for both formats, against broken manifests and a format-1 fixture.
+The manifest says which format it follows in `[solution].contract`: `"1"`, `"2"` or `"3"`. Format 2 is format 1 with additions, format 3 is format 2 with one more key, and every earlier format stays valid: a platform that reads format 1 reads a format-1 manifest as before, and every rule below applies to all formats unless it is marked **Format 2** or **Format 3**. The rules marked Format 2 are collected under "Format 2" after the format-1 rules and listed under "What changed from format 1"; format 3's are under "Format 3: the app as a spec". This repository is a format-3 solution, version 0.5.0; `tests/test_format.py` checks its manifest, `tests/test_format_rules.py` checks the rules of formats 1 and 2 against broken manifests and a format-1 fixture, and `tests/test_spec.py` checks the rules of format 3 and its spec.
 
 The words "must", "must not" and "may" are meant as in a specification. A validator can be written from this document alone.
 
@@ -19,7 +19,7 @@ The words "must", "must not" and "may" are meant as in a specification. A valida
 
 `facthory.toml` is a TOML 1.0 file at the root of the repository. Paths in it are relative to the root, use `/`, have no leading `/` and no `..`, and must name an existing file.
 
-The top-level tables are `[solution]`, `[offer]`, `[guide]`, `[[table]]`, `[[query]]`, `[story]`, `[[case]]` and `[[job]]`. **Format 2** adds `[[analysis]]` and `[app]`; they are **reserved** in format 1, where a manifest must not contain them. Any other top-level table is an error. Inside every table except `[[job]]`, a key this document does not list is an error.
+The top-level tables are `[solution]`, `[offer]`, `[guide]`, `[[table]]`, `[[query]]`, `[story]`, `[[case]]` and `[[job]]`. **Format 2** adds `[[analysis]]` and `[app]`; they are **reserved** in format 1, where a manifest must not contain them. Format 3 adds no top-level table. Any other top-level table is an error. Inside every table except `[[job]]`, a key this document does not list is an error.
 
 Names (`name` of a table, a column, a query, a case, a kept result, and in format 2 an analysis, an app table and an app section) match `^[a-z][a-z0-9_]{0,62}$`, unless this document gives another pattern. Within one kind, names are unique.
 
@@ -31,7 +31,7 @@ Names (`name` of a table, a column, a query, a case, a kept result, and in forma
 | `title` | string | The solution's name, not empty. |
 | `title_de` | string, optional | The German name. |
 | `version` | string | A semantic version (`MAJOR.MINOR.PATCH`, with optional pre-release and build parts). |
-| `contract` | string | `"1"` or `"2"`: the format the manifest follows. This solution: `"2"`. |
+| `contract` | string | `"1"`, `"2"` or `"3"`: the format the manifest follows. This solution: `"3"`. |
 | `packs` | array of strings | The packs the solution belongs to: 1 to 16, each `^[a-z][a-z0-9-]{0,31}$`, in ascending order, none twice. This solution: `["healthcare"]`. |
 | `schema` | string | The solution's schema in the sample catalog, `^[a-z_][a-z0-9_]{0,62}$`. This solution: `patient_cohort_engine`. |
 | `licence` | string | The licence of the solution's code, an SPDX identifier, not empty. |
@@ -231,14 +231,15 @@ Every analysis has at least two cases with different criteria (compared with the
 
 ### `[app]`
 
-The app's own files are described under "The app" below. The tables and sections are declared here, so that lineage and the platform's reads are settled.
+The app's own files are described under "The app (code)" below, and the spec under "Format 3: the app as a spec". The tables and sections are declared here, so that lineage and the platform's reads are settled.
 
 | Key | Type | Rule |
 | --- | --- | --- |
 | `title` | string | The app's name, not empty. |
 | `title_de` | string, optional | The German name. |
 | `analyses` | array of strings | At least one analysis name, none twice. |
-| `entry` | string, optional | The path of the app's entry file: an `.html` file in `app/` that exists, and that follows the rules under "The app". |
+| `entry` | string, optional | The path of the app's entry file: an `.html` file in `app/` that exists, and that follows the rules under "The app (code)". Formats 2 and 3 read it; this solution has none. Exclusive with `spec`. |
+| `spec` | string, optional | **Format 3.** The path of the app's spec: a `.json` file in `app/` that exists, and that follows the rules under "Format 3: the app as a spec". Exclusive with `entry`. A format-2 manifest with this key is refused, naming it. |
 | `actions` | array of strings, optional | The actions the app may ask the page around it to do: at most 16 names, each `^[a-z][a-z0-9-]{0,63}$`, none twice. |
 | `table` | array of tables | `[[app.table]]`, at most 16. |
 | `section` | array of tables | `[[app.section]]`, at most 16. |
@@ -251,9 +252,9 @@ An **app table** is `{ name, result, key }`:
 
 An **app section** is `{ name, title, title_de, reads }`: `name` is unique among sections, `title` is required and not empty, `title_de` is optional, and `reads` is an array of `[[app.table]]` names, none twice, which may be empty for a section that shows only the criteria. The sections are shown in the order they are listed.
 
-## The app
+## The app (code)
 
-An app is the files under `app/` that the platform shows in a sandboxed frame. It reads only the kept tables that `[[app.table]]` declares, and the page around the frame (not the app) shows when the run happened, the versions, Rerun, sharing and the lineage. This section is all an author needs to write one.
+In formats 2 and 3 an app may be code: the files under `app/` that the platform shows in a sandboxed frame. It reads only the kept tables that `[[app.table]]` declares, and the page around the frame (not the app) shows when the run happened, the versions, Rerun, sharing and the lineage. This section is all an author needs to write one.
 
 ### Files
 
@@ -299,7 +300,7 @@ A response belongs to the run whose `ranAt` it carries: an app drops a response 
 
 Everything an app shows that is a number is a row of a kept table, as computed: it never counts, sums or groups rows for a number it shows, and no count is hidden or rounded. It may sort and page what it holds, and filter a list it already holds for selection. It may format two numbers it shows (a share of one in the other).
 
-This solution's app, `app/index.html`, shows five sections (Criteria; How the cohort narrows; Who is in it; Connections; Evidence), in English and German, light and dark. `tests/app/` holds its browser tests, on a stand-in host (see its `README.md`); the tests and the stand-in are development tools and ship nothing.
+This solution has no code app. Version 0.4.0 had one (`app/index.html` and its scripts, with browser tests on a stand-in host); version 0.5.0 replaces it by a spec, below. The rules above are still proved by `tests/test_app_files.py`, on a small valid app of the tests' own, for a manifest that names an `entry`.
 
 ### What changed from format 1
 
@@ -309,12 +310,49 @@ This solution's app, `app/index.html`, shows five sections (Criteria; How the co
 - `[[analysis]]` and `[app]` (with `[[app.table]]` and `[[app.section]]`) have meaning; in format 1 they are reserved.
 - `[[table]]` stages are ordered: a table is built from tables of its own stage or an earlier one.
 - An `[[app.table]]` reads a keep whose stage is `"result"`.
-- `[app]` has `entry` (with the rules under "The app") and optional `actions`.
+- `[app]` has `entry` (with the rules under "The app (code)") and optional `actions`.
 - `[[case]]` has a second form, for an analysis.
 - The caps table has four new rows, and the file cap per version is 128 (it was 64).
 - A format-2 platform also reads each analysis case's expected files, the app's `entry` and the files it names.
 
 Everything else is as in format 1, including `[[job]]`, which a platform may still ignore.
+
+Format 3 changes only this: `[solution].contract` may be `"3"`, and `[app]` has the key `spec` (exclusive with `entry`), whose file follows "Format 3: the app as a spec". `entry` stays readable in format 3. The caps table has three rows for it.
+
+## Format 3: the app as a spec
+
+A format-3 app has no code. It is `app/spec.json`, named by `[app].spec`: the blocks of an app page, each in one of the app's sections, and each bound to the kept tables the section reads. When a member opens the app, the platform writes each block into the page and fills it from the table the run keeps; the page, not the app, is the layout. The platform checks the spec when it loads the solution, with the binding grammar of its live blocks, over the declared columns of the steps that keep the tables, so a spec that fails is offered to nobody, as a file that differs from its lock is.
+
+The spec is `{"v": 1, "blocks": [{"section": <name>, "block": {…}}, …]}`.
+
+- `v` is exactly 1. There are at most **32** blocks, the whole file is at most **512 KiB**, and each block's JSON is at most **64 KiB** compact (no spaces after `,` or `:`). A spec with no block is allowed.
+- `section` is the `name` of an `[[app.section]]`. The blocks are written in the order they are listed, and a section is shown in the order of `[[app.section]]`.
+- **A block's own JSON is one spec of the platform's live block** (version 1), checked in two steps: its shape, then every column it names against its binding's answer. Its conformance vectors are `tests/fixtures/live_spec.json`.
+  - `v` is the number 1. `node` is `datachart`, `table`, `figure`, `network`, `text` or `criteria`, and each node takes the keys listed here and no other (a key that is not listed is refused, whatever it holds). A `title`, a label, a unit and the like is a text of 1 to 200 characters, or `{"en": …, "de": …}` of such texts (at least one language, no other); a text that is only white space (Unicode White_Space, or U+FEFF) or holds a NUL is refused. In a title, `{criteria.<name>}` names a criterion of the run: it must be written whole (`{criteria.` and a parameter's name and `}`), there are at most 8 in one text, and any other brace is plain text.
+  - `datachart`: `title`, `binding`, `select`, `description` (at most 500 characters), `mark` (`bar`, `line`, `area`, `pie`, `scatter` or `heatmap`), `orientation`, `stack`, `height` (120 to 1200), `encode` (`x` and `y` required, `series`, `bucket`; `y` is 1 to 8 measures `{field, aggregate, label, format}`), `sort`, `top`, `x_order` (1 to 200 distinct values in the order the x categories are shown; not with `sort` or `top`) and `value_labels` (at most 3 columns, each the column `encode.x` or `encode.series` names, of at most 200 raw values each to a title).
+  - `table`: `title`, `binding`, `select`, `labels` (a title for each of at most 50 columns of the answer). `figure`: `title`, `binding`, `select`, `unit`, `label`. `network`: `title`, `description`, `binding`, `height` and `encode`, whose `source` and `target` are required and whose `source_label`, `source_type`, `target_label`, `target_type`, `relationship` and `total` are optional, each a column of the answer.
+  - `text`: `text` alone, a title whose texts are at most 2,000 characters. `criteria`: `title`, `labels` and `widget`, each of at most 16 parameter names, to a title and to `"terms"`. Neither has a binding or a select, and neither reads anything.
+  - Every column a block names (`select.column`, the keys of `labels`, `encode`'s columns) is a column of its binding's answer, and every criterion a block names (a placeholder, a key of a criteria node's `labels` or `widget`) is one the app's analyses declare (`unknown_criterion`).
+  - `binding`, if there is one (every node but `text` and `criteria` has one), is a binding of the grammar below. `select`, if there is one, is `{"param": <name>, "column": <name>}` and goes with a binding.
+- **A binding** is `{"v": 1, "source": {"kind": "table", "id": <an [[app.table]] name that the block's section reads>}, "columns" or "measures" …, "where", "sort", "limit"}`. It is resolved against the declared columns of the step whose `keep` is that app table's `result`: every column must exist there, and every operator, measure, grain and value must fit its column's kind. The grammar is the platform's binding grammar (version 1) and is not repeated here: a binding has `columns` or `measures` (with `group` and `grain`), at most 20 columns, 8 conditions (joined by AND; at most one takes `{"param": name}` in place of a value), a `sort` over the answer's columns, and a `limit` of at most 5,000 rows and 50,000 cells. Its conformance vectors are `tests/fixtures/binding.json`.
+  - A declared type is a column's kind: `BIGINT`, `INTEGER` and `DOUBLE` are numbers, `DATE` a date, `TIMESTAMP` a time, `BOOLEAN` a boolean, `VARCHAR` a text, and anything else (the lists) a kind *other*, which can be selected and shown but compared with nothing but `is_null`.
+- **Page parameters.** A parameter name is page-scoped, a lowercase letter then lowercase letters, digits and `_`. A block with a `select` sets one: when a reader picks a row of its table, the parameter holds the value of the named column (the column must be one of the binding's *answer* columns, and not of kind other). A condition `{"param": name}` in another block's binding uses it. Each parameter has one setter, every parameter a binding uses is set by some block, a block may not depend on a parameter it sets itself, directly or through other blocks, and the kind of the column that sets it must be one the slot that uses it takes: a number feeds a number, a text a text, a boolean a boolean; a date feeds a date, a time or a text; a time feeds a time or a text; a text feeds neither a date nor a time, and nothing else crosses over.
+- A key given twice in one object, at any depth, is refused.
+- A refusal names the key as the manifest's rules do, `app.spec.blocks[3].binding.where[0].column`: the block's own keys are named as if they stood on the entry of `blocks` (the `block` wrapper is left out), and the grammar's own path is appended to the binding's.
+
+This solution's spec, `app/spec.json`, has twelve blocks in its five sections (Criteria; How the cohort narrows; Who is in it; Connections; Evidence), with every title and label in English and German as `{"en": …, "de": …}`, which may use `{criteria.<name>}` for a criterion of the run:
+
+| Section | Blocks |
+| --- | --- |
+| `criteria` | a `criteria` node showing the run's arguments, with the hint `"widget": {"interacting_terms": "terms"}` (the terms are a list in one text). |
+| `narrows` | a `text` line; a horizontal `datachart` bar over `narrowing`, one bar per step, its steps named in words that use `{criteria.primary_drug}`. |
+| `who` | a `text` line; three `datachart`s over `makeup`, each with a constant `where` on `dimension` (the interacting drugs as bars, the first-event months as a line, the age bands by gender as grouped bars in a fixed band order); a `table` over `cohort`, oldest first, up to 500 rows, whose `select` sets the page parameter `subject` from `subject_id`. |
+| `connections` | a `text` line; a `network` node bound to the edge table `connections`. |
+| `evidence` | a `text` line; a `table` over `evidence` whose `where` is `subject_id = {"param": "subject"}`, so it shows the notes of the patient picked in `who`. |
+
+What the code app of version 0.4.0 showed and this spec does not: the highlighting of the supporting words inside a note, the "share of the previous step" figure on each bar, the chip input for the terms (the `widget` hint asks the platform for it), the selected patient marked in the graph, and the button for the declared action `open-investigation`. The age-band chart is now grouped by gender, not stacked: one bar per gender in each band, side by side. The screen-reader list of up to 100 edges under the graph is gone, as are the "Showing a of b" and "first 500" notes, and so is the message for an empty cohort. The spec's blocks still show the numbers as computed, every one a row of a kept table.
+
+The spec sets the row limits of its charts and tables: the drug chart shows at most 50 rows, the month line at most 240 months in ascending order, and each table at most 500 rows.
 
 ## This solution's analysis: `drug_interaction`
 
@@ -330,7 +368,7 @@ Title "Drug together with an interacting drug" (German "Medikament zusammen mit 
 | 6 | `cohort_connections` | `connections` | result | `cohort`, `graph_nodes`, `graph_edges` |
 | 7 | `cohort_evidence` | `evidence` | result | `cohort`, `graph_edges`, `notes` |
 
-`cohort` comes oldest first: by `event_date`, then `subject_id`, then `primary_drug`, which is total because a row is one subject, one date and one drug. The app shows the first 500 rows of a large cohort and says so; the tests check the order.
+`cohort` comes oldest first: by `event_date`, then `subject_id`, then `primary_drug`, which is total because a row is one subject, one date and one drug. The app's cohort table shows the first 500 rows of a large cohort (`limit` 500, sorted as above); the tests check the order.
 
 An empty cohort has no rows in `cohort`, `makeup`, `connections` and `evidence`. `narrowing` always has its three rows, with the counts as computed (the last is 0). No table rounds or hides a count.
 
@@ -408,23 +446,26 @@ A drug use that is both the primary and an interacting drug gives a row of each 
 | App tables (format 2) | 16 |
 | App sections (format 2) | 16 |
 | App actions (format 2) | 16 |
-| Inlined app page (format 2) | 512 KiB |
+| Inlined app page (format 2, code app) | 512 KiB |
+| App spec file (format 3) | 512 KiB |
+| Blocks of an app spec (format 3) | 32 |
+| One block of a spec, compact JSON (format 3) | 64 KiB |
 
 "A version" is the set of files a platform reads, listed next. There is no cap on the rows of a kept table beyond those above.
 
 ## What a platform reads, and what it ignores
 
-A format-1 platform reads `facthory.toml`, and each file the manifest names: the guide, each table's sample, each query's SQL file, each query case's expected file, and the story's page (and German page). A format-2 platform also reads each analysis case's expected files, the app's `entry` and each stylesheet and script the entry names. Those files are the version for the caps above.
+A format-1 platform reads `facthory.toml`, and each file the manifest names: the guide, each table's sample, each query's SQL file, each query case's expected file, and the story's page (and German page). A format-2 platform also reads each analysis case's expected files, the app's `entry` and each stylesheet and script the entry names. A format-3 platform also reads the app's `spec`. Those files are the version for the caps above.
 
 It ignores everything else: `[[job]]` entries and the Python they name, anything under `src/` except the SQL files a query names, `tests/`, `tools/`, `docs/`, the `Dockerfile` and `pyproject.toml`. They stay in the repository so it still works as a plain Python project.
 
-A format-1 platform does not read a format-2 manifest: `[[analysis]]` and `[app]` are reserved in format 1.
+A format-1 platform does not read a format-2 manifest: `[[analysis]]` and `[app]` are reserved in format 1. A format-2 platform does not read a format-3 manifest: it refuses `[app].spec` and an unknown contract.
 
 ## Checking a repository
 
 `tests/test_format.py` is the self-check for this repository. It reads the manifest against this document: patterns and caps, every path, each query's parameters against the `$names` in its file, each file that reads only sample tables as one `SELECT` over only its declared tables (run with no access to files, URLs or other catalogs), `ordered` and the declared columns, `required` columns by dropping each in turn, every query case run in DuckDB over the samples against its expected file, every analysis case run step by step (each step sees only the names it reads, each kept result feeds the next) against its expected files, the invariants of `narrowing`, the cap on `connections`, every result table against the independent Python logic for criteria no case uses, the age bands at their edges, and the story's steps and charts.
 
-`tests/formatcheck.py` holds the rules that need no engine, for both formats: lineage (with its ordered stages), analyses, criteria, reads that resolve, analysis cases, the app (its tables, its actions, its entry and the files that entry names). `tests/test_app_files.py` shows each rule for the app's files to fail on a broken copy of a small valid app. `tests/test_format_rules.py` runs it on this manifest, on a format-1 fixture (`tests/fixtures/format1_facthory.toml`) and on copies with one rule broken at a time.
+`tests/formatcheck.py` holds the rules that need no engine, for the three formats: lineage (with its ordered stages), analyses, criteria, reads that resolve, analysis cases, the app (its tables, its actions, its entry and the files that entry names) and, for format 3, the spec. Its second half is a Python port of the platform's reader of the spec, a third implementation of the binding grammar beside the platform's Rust and TypeScript: `parse_binding`, `parse_binding_text` and `resolve_binding` (the grammar's shape check and resolution), `live_parse`, `live_check` and `live_check_text` (a block's own spec) and `check_spec` (the spec's rules above), with the same refusal paths. `tests/test_spec.py` holds the port to two sets of the platform's conformance vectors, each copied unmodified and pinned by SHA-256 (a test fails on any difference): the binding grammar's, `tests/fixtures/binding.json` (version 1), and a live block's whole spec's, `tests/fixtures/live_spec.json` (version 1). The port passes every `accepted` and `refused` entry with the same path and code, and leaves out only what the check does not need, the statement's text (`compile`), the typing of a reader's value (`bind_param`) and the datachart vocabulary's deep rules (which mark takes which kinds of column), which the platform's TypeScript alone holds. It also shows each rule of the spec to fail at its key on a changed copy of this solution's spec, and `tests/fixtures/spec_verdicts.json` holds the platform's reader's verdict on every mutated copy of this solution in `tests/fixtures/spec_verdicts.json` (the kinds of every declared column against each slot that uses a parameter, the caps' edges, the paths of `[app].spec`, and each rule of a block's own spec), each of which the port must give the same verdict on, with the same key and the same words. `tests/test_app_files.py` shows each rule for a code app's files to fail on a broken copy of a small valid app. `tests/test_format_rules.py` runs the manifest rules on this manifest (and on its format-2 form), on a format-1 fixture (`tests/fixtures/format1_facthory.toml`) and on copies with one rule broken at a time.
 
 `tools/make_cases.py` regenerates the expected files:
 

@@ -1,0 +1,517 @@
+{
+  "v": 1,
+  "blocks": [
+    {
+      "section": "criteria",
+      "block": {
+        "v": 1,
+        "node": "criteria",
+        "title": {
+          "en": "Criteria of this run",
+          "de": "Kriterien dieser Ausführung"
+        },
+        "labels": {
+          "primary_drug": {
+            "en": "Primary drug",
+            "de": "Hauptarzneimittel"
+          },
+          "interacting_terms": {
+            "en": "Interacting drugs",
+            "de": "Wechselwirkende Arzneimittel"
+          }
+        },
+        "widget": {
+          "interacting_terms": "terms"
+        }
+      }
+    },
+    {
+      "section": "narrows",
+      "block": {
+        "v": 1,
+        "node": "text",
+        "text": {
+          "en": "From all patients with notes down to the cohort. Every step shows its count.",
+          "de": "Von allen Patienten mit Notizen bis zur Kohorte. Jeder Schritt zeigt seine Anzahl."
+        }
+      }
+    },
+    {
+      "section": "narrows",
+      "block": {
+        "v": 1,
+        "node": "datachart",
+        "mark": "bar",
+        "orientation": "horizontal",
+        "title": {
+          "en": "Patients left after each step, on {criteria.primary_drug}",
+          "de": "Verbleibende Patienten nach jedem Schritt, bei {criteria.primary_drug}"
+        },
+        "binding": {
+          "v": 1,
+          "source": {
+            "kind": "table",
+            "id": "narrowing"
+          },
+          "columns": [
+            "step",
+            "key",
+            "patients"
+          ],
+          "sort": [
+            {
+              "by": "step"
+            }
+          ],
+          "limit": 20
+        },
+        "encode": {
+          "x": "key",
+          "y": [
+            {
+              "field": "patients",
+              "aggregate": "sum",
+              "label": {
+                "en": "Patients",
+                "de": "Patienten"
+              }
+            }
+          ]
+        },
+        "value_labels": {
+          "key": {
+            "all_patients": {
+              "en": "All patients with notes",
+              "de": "Alle Patienten mit Notizen"
+            },
+            "on_primary_drug": {
+              "en": "Patients on {criteria.primary_drug}",
+              "de": "Patienten mit {criteria.primary_drug}"
+            },
+            "with_interacting_drug": {
+              "en": "With an interacting drug",
+              "de": "Mit wechselwirkendem Arzneimittel"
+            }
+          }
+        }
+      }
+    },
+    {
+      "section": "who",
+      "block": {
+        "v": 1,
+        "node": "text",
+        "text": {
+          "en": "A patient taking more than one interacting drug counts under each of them.",
+          "de": "Ein Patient mit mehr als einem wechselwirkenden Arzneimittel wird bei jedem davon gezählt."
+        }
+      }
+    },
+    {
+      "section": "who",
+      "block": {
+        "v": 1,
+        "node": "datachart",
+        "mark": "bar",
+        "orientation": "horizontal",
+        "title": {
+          "en": "Patients by interacting drug",
+          "de": "Patienten nach wechselwirkendem Arzneimittel"
+        },
+        "binding": {
+          "v": 1,
+          "source": {
+            "kind": "table",
+            "id": "makeup"
+          },
+          "columns": [
+            "value",
+            "patients"
+          ],
+          "where": [
+            {
+              "column": "dimension",
+              "op": "=",
+              "value": "interacting_drug"
+            }
+          ],
+          "sort": [
+            {
+              "by": "patients",
+              "desc": true
+            },
+            {
+              "by": "value"
+            }
+          ],
+          "limit": 50
+        },
+        "encode": {
+          "x": "value",
+          "y": [
+            {
+              "field": "patients",
+              "aggregate": "sum",
+              "label": {
+                "en": "Patients",
+                "de": "Patienten"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "section": "who",
+      "block": {
+        "v": 1,
+        "node": "datachart",
+        "mark": "line",
+        "title": {
+          "en": "Patients by month of first event",
+          "de": "Patienten nach Monat des ersten Ereignisses"
+        },
+        "binding": {
+          "v": 1,
+          "source": {
+            "kind": "table",
+            "id": "makeup"
+          },
+          "columns": [
+            "value",
+            "patients"
+          ],
+          "where": [
+            {
+              "column": "dimension",
+              "op": "=",
+              "value": "first_event_month"
+            }
+          ],
+          "sort": [
+            {
+              "by": "value"
+            }
+          ],
+          "limit": 240
+        },
+        "encode": {
+          "x": "value",
+          "y": [
+            {
+              "field": "patients",
+              "aggregate": "sum",
+              "label": {
+                "en": "Patients",
+                "de": "Patienten"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "section": "who",
+      "block": {
+        "v": 1,
+        "node": "datachart",
+        "mark": "bar",
+        "stack": false,
+        "title": {
+          "en": "Patients by age band and gender",
+          "de": "Patienten nach Altersgruppe und Geschlecht"
+        },
+        "binding": {
+          "v": 1,
+          "source": {
+            "kind": "table",
+            "id": "makeup"
+          },
+          "columns": [
+            "value",
+            "series",
+            "patients"
+          ],
+          "where": [
+            {
+              "column": "dimension",
+              "op": "=",
+              "value": "age_band"
+            }
+          ],
+          "sort": [
+            {
+              "by": "value"
+            },
+            {
+              "by": "series"
+            }
+          ],
+          "limit": 60
+        },
+        "encode": {
+          "x": "value",
+          "series": "series",
+          "y": [
+            {
+              "field": "patients",
+              "aggregate": "sum",
+              "label": {
+                "en": "Patients",
+                "de": "Patienten"
+              }
+            }
+          ]
+        },
+        "x_order": [
+          "under_18",
+          "18_39",
+          "40_64",
+          "65_79",
+          "80_plus",
+          "unknown"
+        ],
+        "value_labels": {
+          "value": {
+            "under_18": {
+              "en": "under 18",
+              "de": "unter 18"
+            },
+            "18_39": {
+              "en": "18–39",
+              "de": "18–39"
+            },
+            "40_64": {
+              "en": "40–64",
+              "de": "40–64"
+            },
+            "65_79": {
+              "en": "65–79",
+              "de": "65–79"
+            },
+            "80_plus": {
+              "en": "80 and over",
+              "de": "80 und älter"
+            },
+            "unknown": {
+              "en": "unknown",
+              "de": "unbekannt"
+            }
+          },
+          "series": {
+            "F": {
+              "en": "Female",
+              "de": "Weiblich"
+            },
+            "M": {
+              "en": "Male",
+              "de": "Männlich"
+            },
+            "unknown": {
+              "en": "Gender unknown",
+              "de": "Geschlecht unbekannt"
+            }
+          }
+        }
+      }
+    },
+    {
+      "section": "who",
+      "block": {
+        "v": 1,
+        "node": "table",
+        "title": {
+          "en": "Patients in the cohort, oldest first",
+          "de": "Patienten der Kohorte, älteste zuerst"
+        },
+        "binding": {
+          "v": 1,
+          "source": {
+            "kind": "table",
+            "id": "cohort"
+          },
+          "columns": [
+            "subject_id",
+            "event_date",
+            "primary_drug",
+            "interacting_drugs"
+          ],
+          "sort": [
+            {
+              "by": "event_date"
+            },
+            {
+              "by": "subject_id"
+            },
+            {
+              "by": "primary_drug"
+            }
+          ],
+          "limit": 500
+        },
+        "labels": {
+          "subject_id": {
+            "en": "Patient ID",
+            "de": "Patienten-ID"
+          },
+          "event_date": {
+            "en": "Date",
+            "de": "Datum"
+          },
+          "primary_drug": {
+            "en": "Primary drug",
+            "de": "Hauptarzneimittel"
+          },
+          "interacting_drugs": {
+            "en": "Interacting drugs",
+            "de": "Wechselwirkende Arzneimittel"
+          }
+        },
+        "select": {
+          "param": "subject",
+          "column": "subject_id"
+        }
+      }
+    },
+    {
+      "section": "connections",
+      "block": {
+        "v": 1,
+        "node": "text",
+        "text": {
+          "en": "Patients and the drugs they take.",
+          "de": "Patienten und die Arzneimittel, die sie nehmen."
+        }
+      }
+    },
+    {
+      "section": "connections",
+      "block": {
+        "v": 1,
+        "node": "network",
+        "title": {
+          "en": "Patients and the drugs they take",
+          "de": "Patienten und die Arzneimittel, die sie nehmen"
+        },
+        "binding": {
+          "v": 1,
+          "source": {
+            "kind": "table",
+            "id": "connections"
+          },
+          "columns": [
+            "source_id",
+            "source_label",
+            "source_type",
+            "target_id",
+            "target_label",
+            "target_type",
+            "relationship",
+            "source_connections",
+            "target_connections",
+            "nodes_total"
+          ]
+        },
+        "encode": {
+          "source": "source_id",
+          "source_label": "source_label",
+          "source_type": "source_type",
+          "target": "target_id",
+          "target_label": "target_label",
+          "target_type": "target_type",
+          "relationship": "relationship",
+          "total": "nodes_total"
+        }
+      }
+    },
+    {
+      "section": "evidence",
+      "block": {
+        "v": 1,
+        "node": "text",
+        "text": {
+          "en": "Select a patient in the table above to read the notes behind them.",
+          "de": "Wählen Sie oben in der Tabelle einen Patienten, um die Notizen dahinter zu lesen."
+        }
+      }
+    },
+    {
+      "section": "evidence",
+      "block": {
+        "v": 1,
+        "node": "table",
+        "title": {
+          "en": "Where the notes support the cohort",
+          "de": "Wo die Notizen die Kohorte belegen"
+        },
+        "binding": {
+          "v": 1,
+          "source": {
+            "kind": "table",
+            "id": "evidence"
+          },
+          "columns": [
+            "note_id",
+            "event_date",
+            "fact",
+            "kind",
+            "start",
+            "end",
+            "text"
+          ],
+          "where": [
+            {
+              "column": "subject_id",
+              "op": "=",
+              "value": {
+                "param": "subject"
+              }
+            }
+          ],
+          "sort": [
+            {
+              "by": "event_date"
+            },
+            {
+              "by": "note_id"
+            },
+            {
+              "by": "start"
+            }
+          ],
+          "limit": 500
+        },
+        "labels": {
+          "note_id": {
+            "en": "Note",
+            "de": "Notiz"
+          },
+          "event_date": {
+            "en": "Date",
+            "de": "Datum"
+          },
+          "fact": {
+            "en": "Fact",
+            "de": "Aussage"
+          },
+          "kind": {
+            "en": "Kind",
+            "de": "Art"
+          },
+          "start": {
+            "en": "From character",
+            "de": "Von Zeichen"
+          },
+          "end": {
+            "en": "To character",
+            "de": "Bis Zeichen"
+          },
+          "text": {
+            "en": "Note text",
+            "de": "Text der Notiz"
+          }
+        }
+      }
+    }
+  ]
+}

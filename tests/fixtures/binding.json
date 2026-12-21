@@ -1,0 +1,7209 @@
+{
+ "version": 1,
+ "about": "Conformance vectors of the binding grammar, version 1 (planning docs/design/app-page-13b.md O3). Read by crates/fh-analytics (tests/binding.rs) and crates/facthoryd (tests/binding_engine.rs, which runs every accepted statement in the engine) and by ts/harness (test/binding.spec.ts, which finds this file at vectors/binding.json in the harness copy). An entry has its binding as an object (`binding`) or as raw text (`text`), the form that keeps a number as written and a text's size; the text is what both sides read with `parse_str` and `checkBindingText`. Regenerate by hand only with a deliberate change of the grammar. Entries by `text` hold what only the text tells: a number as written, a lone surrogate (both sides refuse it, in a value or a key, as `wrong_type` at the binding), nesting past 127 levels (serde_json's recursion limit of 128 refuses the 128th level; the twin counts by hand) and the raw size in UTF-8 bytes (Rust's `str::len`; the twin encodes). The twin has one code the Rust module has not, `unsupported` (at the binding), given to every text where this JavaScript's `JSON.parse` gives no source text: no vector can hold it, the spec stubs the detection, and the Rust tests ignore it. The 4,096-byte compact check counts a float's spelling differently in the two (Rust writes `1.0` where JS writes `1`): the twin counts fewer, the safe direction, since Rust decides.",
+ "limits": {
+  "bytes": 4096,
+  "columns": 20,
+  "conditions": 8,
+  "in": 50,
+  "text": 200,
+  "measures": 8,
+  "groups": 8,
+  "rows": 5000,
+  "cells": 50000,
+  "database_rows": 2000,
+  "raw_bytes": 16384,
+  "sort": 8,
+  "wildcards": 8,
+  "exact": 9007199254740992,
+  "number_chars": 40
+ },
+ "sources": {
+  "sales": [
+   {
+    "name": "day",
+    "kind": "date"
+   },
+   {
+    "name": "at",
+    "kind": "timestamp"
+   },
+   {
+    "name": "region",
+    "kind": "text"
+   },
+   {
+    "name": "product",
+    "kind": "text"
+   },
+   {
+    "name": "hours",
+    "kind": "number"
+   },
+   {
+    "name": "units",
+    "kind": "number"
+   },
+   {
+    "name": "paid",
+    "kind": "boolean"
+   },
+   {
+    "name": "tags",
+    "kind": "other"
+   }
+  ],
+  "odd": [
+   {
+    "name": "a\"b",
+    "kind": "text"
+   },
+   {
+    "name": "with space",
+    "kind": "number"
+   },
+   {
+    "name": "select",
+    "kind": "number"
+   },
+   {
+    "name": "größe",
+    "kind": "number"
+   },
+   {
+    "name": "日本",
+    "kind": "date"
+   },
+   {
+    "name": "it's",
+    "kind": "text"
+   }
+  ],
+  "wide": [
+   {
+    "name": "c01",
+    "kind": "number"
+   },
+   {
+    "name": "c02",
+    "kind": "number"
+   },
+   {
+    "name": "c03",
+    "kind": "number"
+   },
+   {
+    "name": "c04",
+    "kind": "number"
+   },
+   {
+    "name": "c05",
+    "kind": "number"
+   },
+   {
+    "name": "c06",
+    "kind": "number"
+   },
+   {
+    "name": "c07",
+    "kind": "number"
+   },
+   {
+    "name": "c08",
+    "kind": "number"
+   },
+   {
+    "name": "c09",
+    "kind": "number"
+   },
+   {
+    "name": "c10",
+    "kind": "number"
+   },
+   {
+    "name": "c11",
+    "kind": "number"
+   },
+   {
+    "name": "c12",
+    "kind": "number"
+   },
+   {
+    "name": "c13",
+    "kind": "number"
+   },
+   {
+    "name": "c14",
+    "kind": "number"
+   },
+   {
+    "name": "c15",
+    "kind": "number"
+   },
+   {
+    "name": "c16",
+    "kind": "number"
+   },
+   {
+    "name": "c17",
+    "kind": "number"
+   },
+   {
+    "name": "c18",
+    "kind": "number"
+   },
+   {
+    "name": "c19",
+    "kind": "number"
+   },
+   {
+    "name": "c20",
+    "kind": "number"
+   },
+   {
+    "name": "c21",
+    "kind": "number"
+   },
+   {
+    "name": "c22",
+    "kind": "number"
+   },
+   {
+    "name": "c23",
+    "kind": "number"
+   },
+   {
+    "name": "c24",
+    "kind": "number"
+   },
+   {
+    "name": "c25",
+    "kind": "number"
+   }
+  ]
+ },
+ "accepted": [
+  {
+   "name": "columns, default limit",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region",
+     "hours"
+    ]
+   },
+   "sql": "SELECT \"region\", \"hours\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a view",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "view",
+     "id": "wartung.husum.v_sales"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a database: 2,000 rows by default",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "database",
+     "workspace": "w1",
+     "page": "p1",
+     "block": "b1"
+    },
+    "columns": [
+     "region",
+     "hours"
+    ]
+   },
+   "sql": "SELECT \"region\", \"hours\" FROM \"sales\" LIMIT 2000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 2000
+  },
+  {
+   "name": "a database: 2,000 rows asked for",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "database",
+     "workspace": "w1",
+     "page": "p1",
+     "block": "b1"
+    },
+    "columns": [
+     "region"
+    ],
+    "limit": 2000
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" LIMIT 2000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 2000
+  },
+  {
+   "name": "every kind of column, default limit is the cells' share",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "day",
+     "at",
+     "region",
+     "product",
+     "hours",
+     "units",
+     "paid",
+     "tags"
+    ]
+   },
+   "sql": "SELECT \"day\", \"at\", \"region\", \"product\", \"hours\", \"units\", \"paid\", \"tags\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "day",
+     "kind": "date"
+    },
+    {
+     "name": "at",
+     "kind": "timestamp"
+    },
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "product",
+     "kind": "text"
+    },
+    {
+     "name": "hours",
+     "kind": "number"
+    },
+    {
+     "name": "units",
+     "kind": "number"
+    },
+    {
+     "name": "paid",
+     "kind": "boolean"
+    },
+    {
+     "name": "tags",
+     "kind": "other"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "20 columns, the cells cut the default limit",
+   "source": "wide",
+   "relation": [
+    "wide"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "c08",
+     "c09",
+     "c10",
+     "c11",
+     "c12",
+     "c13",
+     "c14",
+     "c15",
+     "c16",
+     "c17",
+     "c18",
+     "c19",
+     "c20"
+    ]
+   },
+   "sql": "SELECT \"c01\", \"c02\", \"c03\", \"c04\", \"c05\", \"c06\", \"c07\", \"c08\", \"c09\", \"c10\", \"c11\", \"c12\", \"c13\", \"c14\", \"c15\", \"c16\", \"c17\", \"c18\", \"c19\", \"c20\" FROM \"wide\" LIMIT 2500",
+   "columns": [
+    {
+     "name": "c01",
+     "kind": "number"
+    },
+    {
+     "name": "c02",
+     "kind": "number"
+    },
+    {
+     "name": "c03",
+     "kind": "number"
+    },
+    {
+     "name": "c04",
+     "kind": "number"
+    },
+    {
+     "name": "c05",
+     "kind": "number"
+    },
+    {
+     "name": "c06",
+     "kind": "number"
+    },
+    {
+     "name": "c07",
+     "kind": "number"
+    },
+    {
+     "name": "c08",
+     "kind": "number"
+    },
+    {
+     "name": "c09",
+     "kind": "number"
+    },
+    {
+     "name": "c10",
+     "kind": "number"
+    },
+    {
+     "name": "c11",
+     "kind": "number"
+    },
+    {
+     "name": "c12",
+     "kind": "number"
+    },
+    {
+     "name": "c13",
+     "kind": "number"
+    },
+    {
+     "name": "c14",
+     "kind": "number"
+    },
+    {
+     "name": "c15",
+     "kind": "number"
+    },
+    {
+     "name": "c16",
+     "kind": "number"
+    },
+    {
+     "name": "c17",
+     "kind": "number"
+    },
+    {
+     "name": "c18",
+     "kind": "number"
+    },
+    {
+     "name": "c19",
+     "kind": "number"
+    },
+    {
+     "name": "c20",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 2500
+  },
+  {
+   "name": "a limit at the rows' end with one column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "hours"
+    ],
+    "limit": 5000
+   },
+   "sql": "SELECT \"hours\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a limit at the cells' end",
+   "source": "wide",
+   "relation": [
+    "wide"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "c08",
+     "c09",
+     "c10"
+    ],
+    "limit": 5000
+   },
+   "sql": "SELECT \"c01\", \"c02\", \"c03\", \"c04\", \"c05\", \"c06\", \"c07\", \"c08\", \"c09\", \"c10\" FROM \"wide\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "c01",
+     "kind": "number"
+    },
+    {
+     "name": "c02",
+     "kind": "number"
+    },
+    {
+     "name": "c03",
+     "kind": "number"
+    },
+    {
+     "name": "c04",
+     "kind": "number"
+    },
+    {
+     "name": "c05",
+     "kind": "number"
+    },
+    {
+     "name": "c06",
+     "kind": "number"
+    },
+    {
+     "name": "c07",
+     "kind": "number"
+    },
+    {
+     "name": "c08",
+     "kind": "number"
+    },
+    {
+     "name": "c09",
+     "kind": "number"
+    },
+    {
+     "name": "c10",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a limit of one",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "hours"
+    ],
+    "limit": 1
+   },
+   "sql": "SELECT \"hours\" FROM \"sales\" LIMIT 1",
+   "columns": [
+    {
+     "name": "hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 1
+  },
+  {
+   "name": "a relation of three parts",
+   "source": "sales",
+   "relation": [
+    "lake",
+    "wartung",
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"lake\".\"wartung\".\"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "=",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "Nord"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = 'Nord') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "!=",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "!=",
+      "value": "Nord"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" <> 'Nord') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "<",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": "<",
+      "value": 8.5
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" < 8.5) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "<=",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": "<=",
+      "value": 8
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" <= 8) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": ">",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": ">",
+      "value": -1.25
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" > -1.25) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": ">=",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": ">=",
+      "value": 0
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"units\" >= 0) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "in text",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": [
+       "Nord",
+       "Süd"
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" IN ('Nord', 'Süd')) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "in numbers",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "in",
+      "value": [
+       1,
+       2,
+       3
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"units\" IN (1, 2, 3)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "in dates",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "in",
+      "value": [
+       "2026-01-01",
+       "2026-02-28"
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"day\" IN (CAST('2026-01-01' AS DATE), CAST('2026-02-28' AS DATE))) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "between numbers",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": "between",
+      "value": [
+       1,
+       2.5
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" BETWEEN 1 AND 2.5) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "between dates",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "between",
+      "value": [
+       "2026-01-01",
+       "2026-12-31"
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"day\" BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-12-31' AS DATE)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "between times",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": "between",
+      "value": [
+       "2026-01-01T00:00:00",
+       "2026-01-31T23:59:59"
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"at\" BETWEEN CAST('2026-01-01T00:00:00' AS TIMESTAMP) AND CAST('2026-01-31T23:59:59' AS TIMESTAMP)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "is_null on text",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "is_null"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" IS NULL) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "is_null on other",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "tags",
+      "op": "is_null"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"tags\" IS NULL) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "is_null on boolean",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "is_null"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"paid\" IS NULL) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "like",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "product"
+    ],
+    "where": [
+     {
+      "column": "product",
+      "op": "like",
+      "value": "%brot_"
+     }
+    ]
+   },
+   "sql": "SELECT \"product\" FROM \"sales\" WHERE (\"product\" LIKE '%brot_') LIMIT 5000",
+   "columns": [
+    {
+     "name": "product",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "boolean =",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "=",
+      "value": true
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"paid\" = true) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "boolean !=",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "!=",
+      "value": false
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"paid\" <> false) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "date =",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "day"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "=",
+      "value": "2026-02-28"
+     }
+    ]
+   },
+   "sql": "SELECT \"day\" FROM \"sales\" WHERE (\"day\" = CAST('2026-02-28' AS DATE)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "day",
+     "kind": "date"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "leap day",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "day"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": ">=",
+      "value": "2024-02-29"
+     }
+    ]
+   },
+   "sql": "SELECT \"day\" FROM \"sales\" WHERE (\"day\" >= CAST('2024-02-29' AS DATE)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "day",
+     "kind": "date"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "time >=",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "at"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": ">=",
+      "value": "2026-03-01T08:30:00"
+     }
+    ]
+   },
+   "sql": "SELECT \"at\" FROM \"sales\" WHERE (\"at\" >= CAST('2026-03-01T08:30:00' AS TIMESTAMP)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "at",
+     "kind": "timestamp"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "time with a date alone",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "at"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": "<",
+      "value": "2026-03-01"
+     }
+    ]
+   },
+   "sql": "SELECT \"at\" FROM \"sales\" WHERE (\"at\" < CAST('2026-03-01' AS TIMESTAMP)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "at",
+     "kind": "timestamp"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "time =",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "at"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": "=",
+      "value": "2026-03-01T08:30:00"
+     }
+    ]
+   },
+   "sql": "SELECT \"at\" FROM \"sales\" WHERE (\"at\" = CAST('2026-03-01T08:30:00' AS TIMESTAMP)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "at",
+     "kind": "timestamp"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a text that tries to close a string",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "x' OR '1'='1"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = 'x'' OR ''1''=''1') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a text with a semicolon and a comment",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "a'; DROP TABLE sales; --"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = 'a''; DROP TABLE sales; --') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a backslash and a double quote stay values",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "a\\\"b\\"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = 'a\\\"b\\') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a text of 200 characters",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = 'éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "eight conditions",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" IS NULL) AND (\"region\" IS NULL) AND (\"region\" IS NULL) AND (\"region\" IS NULL) AND (\"region\" IS NULL) AND (\"region\" IS NULL) AND (\"region\" IS NULL) AND (\"region\" IS NULL) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "fifty values in an in",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "in",
+      "value": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"units\" IN (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "several conditions",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "Nord"
+     },
+     {
+      "column": "hours",
+      "op": ">",
+      "value": 1
+     },
+     {
+      "column": "paid",
+      "op": "=",
+      "value": true
+     },
+     {
+      "column": "day",
+      "op": "between",
+      "value": [
+       "2026-01-01",
+       "2026-01-31"
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = 'Nord') AND (\"hours\" > 1) AND (\"paid\" = true) AND (\"day\" BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-01-31' AS DATE)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a number past 1e15 is written whole",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "<",
+      "value": 1000000000000000
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"units\" < 1000000000000000) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a small number is written without an exponent",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": ">",
+      "value": 1e-06
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" > 0.000001) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a parameter on text",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = $p) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "limit": 5000,
+   "param_value": "Nord"
+  },
+  {
+   "name": "a parameter on text, like",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "product"
+    ],
+    "where": [
+     {
+      "column": "product",
+      "op": "like",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"product\" FROM \"sales\" WHERE (\"product\" LIKE $p) LIMIT 5000",
+   "columns": [
+    {
+     "name": "product",
+     "kind": "text"
+    }
+   ],
+   "param": {
+    "name": "p",
+    "column": "product",
+    "kind": "text",
+    "op": "like"
+   },
+   "limit": 5000,
+   "param_value": "%brot%"
+  },
+  {
+   "name": "a parameter on a number",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "hours"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": ">=",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"hours\" FROM \"sales\" WHERE (\"hours\" >= $p) LIMIT 5000",
+   "columns": [
+    {
+     "name": "hours",
+     "kind": "number"
+    }
+   ],
+   "param": {
+    "name": "p",
+    "column": "hours",
+    "kind": "number",
+    "op": ">="
+   },
+   "limit": 5000,
+   "param_value": 2.5
+  },
+  {
+   "name": "a parameter on a date",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "day"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "<",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"day\" FROM \"sales\" WHERE (\"day\" < $p) LIMIT 5000",
+   "columns": [
+    {
+     "name": "day",
+     "kind": "date"
+    }
+   ],
+   "param": {
+    "name": "p",
+    "column": "day",
+    "kind": "date",
+    "op": "<"
+   },
+   "limit": 5000,
+   "param_value": "2026-03-01"
+  },
+  {
+   "name": "a parameter on a time is cast by the statement",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "at"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": "<=",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"at\" FROM \"sales\" WHERE (\"at\" <= CAST($p AS TIMESTAMP)) LIMIT 5000",
+   "columns": [
+    {
+     "name": "at",
+     "kind": "timestamp"
+    }
+   ],
+   "param": {
+    "name": "p",
+    "column": "at",
+    "kind": "timestamp",
+    "op": "<="
+   },
+   "limit": 5000,
+   "param_value": "2026-03-01T10:00:00"
+  },
+  {
+   "name": "a parameter on a boolean",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "paid"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "!=",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"paid\" FROM \"sales\" WHERE (\"paid\" <> $p) LIMIT 5000",
+   "columns": [
+    {
+     "name": "paid",
+     "kind": "boolean"
+    }
+   ],
+   "param": {
+    "name": "p",
+    "column": "paid",
+    "kind": "boolean",
+    "op": "!="
+   },
+   "limit": 5000,
+   "param_value": true
+  },
+  {
+   "name": "a parameter with a long name",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "!=",
+      "value": {
+       "param": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" <> $abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": {
+    "name": "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "column": "region",
+    "kind": "text",
+    "op": "!="
+   },
+   "limit": 5000,
+   "param_value": "Nord"
+  },
+  {
+   "name": "a parameter and a fixed condition",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": ">",
+      "value": 1
+     },
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "site"
+      }
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" > 1) AND (\"region\" = $site) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": {
+    "name": "site",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "limit": 5000,
+   "param_value": "Nord"
+  },
+  {
+   "name": "measure sum of a number column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ]
+   },
+   "sql": "SELECT sum(\"hours\") AS \"sum_hours\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure avg of a number column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "avg",
+      "column": "hours"
+     }
+    ]
+   },
+   "sql": "SELECT avg(\"hours\") AS \"avg_hours\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "avg_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure median of a number column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "median",
+      "column": "units"
+     }
+    ]
+   },
+   "sql": "SELECT median(\"units\") AS \"median_units\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "median_units",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure min of a number column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "min",
+      "column": "hours"
+     }
+    ]
+   },
+   "sql": "SELECT min(\"hours\") AS \"min_hours\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "min_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure max of a number column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "max",
+      "column": "units"
+     }
+    ]
+   },
+   "sql": "SELECT max(\"units\") AS \"max_units\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "max_units",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure min of a text column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "min",
+      "column": "region"
+     }
+    ]
+   },
+   "sql": "SELECT min(\"region\") AS \"min_region\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "min_region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure max of a date column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "max",
+      "column": "day"
+     }
+    ]
+   },
+   "sql": "SELECT max(\"day\") AS \"max_day\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "max_day",
+     "kind": "date"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure min of a timestamp column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "min",
+      "column": "at"
+     }
+    ]
+   },
+   "sql": "SELECT min(\"at\") AS \"min_at\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "min_at",
+     "kind": "timestamp"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure max of a boolean column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "max",
+      "column": "paid"
+     }
+    ]
+   },
+   "sql": "SELECT max(\"paid\") AS \"max_paid\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "max_paid",
+     "kind": "boolean"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure count of a text column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count",
+      "column": "region"
+     }
+    ]
+   },
+   "sql": "SELECT count(\"region\") AS \"count_region\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "count_region",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure count of a other column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count",
+      "column": "tags"
+     }
+    ]
+   },
+   "sql": "SELECT count(\"tags\") AS \"count_tags\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "count_tags",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure count_distinct of a text column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count_distinct",
+      "column": "region"
+     }
+    ]
+   },
+   "sql": "SELECT count(DISTINCT \"region\") AS \"count_distinct_region\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "count_distinct_region",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "measure count_distinct of a date column",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count_distinct",
+      "column": "day"
+     }
+    ]
+   },
+   "sql": "SELECT count(DISTINCT \"day\") AS \"count_distinct_day\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "count_distinct_day",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "count of rows",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ]
+   },
+   "sql": "SELECT count(*) AS \"count\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "count",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "an alias",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours",
+      "as": "Total \"hours\""
+     }
+    ]
+   },
+   "sql": "SELECT sum(\"hours\") AS \"Total \"\"hours\"\"\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "Total \"hours\"",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "group by",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "group": [
+     "region",
+     "product"
+    ]
+   },
+   "sql": "SELECT \"region\", \"product\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" GROUP BY ALL ORDER BY \"region\", \"product\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "product",
+     "kind": "text"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "grain day",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "day"
+    }
+   },
+   "sql": "SELECT CAST(date_trunc('day', \"day\") AS DATE) AS \"day\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" GROUP BY ALL ORDER BY \"day\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "day",
+     "kind": "date"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "grain week",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "week"
+    }
+   },
+   "sql": "SELECT CAST(date_trunc('week', \"day\") AS DATE) AS \"week\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" GROUP BY ALL ORDER BY \"week\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "week",
+     "kind": "date"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "grain month",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "month"
+    }
+   },
+   "sql": "SELECT CAST(date_trunc('month', \"day\") AS DATE) AS \"month\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" GROUP BY ALL ORDER BY \"month\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "month",
+     "kind": "date"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "grain quarter",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "quarter"
+    }
+   },
+   "sql": "SELECT CAST(date_trunc('quarter', \"day\") AS DATE) AS \"quarter\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" GROUP BY ALL ORDER BY \"quarter\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "quarter",
+     "kind": "date"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "grain year",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "year"
+    }
+   },
+   "sql": "SELECT CAST(date_trunc('year', \"day\") AS DATE) AS \"year\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" GROUP BY ALL ORDER BY \"year\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "year",
+     "kind": "date"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "grain on a time column, with a group",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     },
+     {
+      "fn": "avg",
+      "column": "hours",
+      "as": "mean"
+     }
+    ],
+    "group": [
+     "region"
+    ],
+    "grain": {
+     "column": "at",
+     "by": "month"
+    }
+   },
+   "sql": "SELECT CAST(date_trunc('month', \"at\") AS DATE) AS \"month\", \"region\", count(*) AS \"count\", avg(\"hours\") AS \"mean\" FROM \"sales\" GROUP BY ALL ORDER BY \"month\", \"region\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "month",
+     "kind": "date"
+    },
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "count",
+     "kind": "number"
+    },
+    {
+     "name": "mean",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "sort and limit on measures",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "group": [
+     "region"
+    ],
+    "sort": [
+     {
+      "by": "sum_hours",
+      "desc": true
+     },
+     {
+      "by": "region"
+     }
+    ],
+    "limit": 10
+   },
+   "sql": "SELECT \"region\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" GROUP BY ALL ORDER BY \"sum_hours\" DESC, \"region\" LIMIT 10",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 10
+  },
+  {
+   "name": "a where on measures",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ],
+    "group": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "=",
+      "value": true
+     }
+    ]
+   },
+   "sql": "SELECT \"region\", sum(\"hours\") AS \"sum_hours\" FROM \"sales\" WHERE (\"paid\" = true) GROUP BY ALL ORDER BY \"region\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "eight measures, the default limit is the cells' share",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     },
+     {
+      "fn": "avg",
+      "column": "hours"
+     },
+     {
+      "fn": "min",
+      "column": "hours"
+     },
+     {
+      "fn": "max",
+      "column": "hours"
+     },
+     {
+      "fn": "median",
+      "column": "hours"
+     },
+     {
+      "fn": "count",
+      "column": "region"
+     },
+     {
+      "fn": "count_distinct",
+      "column": "region"
+     },
+     {
+      "fn": "count"
+     }
+    ]
+   },
+   "sql": "SELECT sum(\"hours\") AS \"sum_hours\", avg(\"hours\") AS \"avg_hours\", min(\"hours\") AS \"min_hours\", max(\"hours\") AS \"max_hours\", median(\"hours\") AS \"median_hours\", count(\"region\") AS \"count_region\", count(DISTINCT \"region\") AS \"count_distinct_region\", count(*) AS \"count\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "sum_hours",
+     "kind": "number"
+    },
+    {
+     "name": "avg_hours",
+     "kind": "number"
+    },
+    {
+     "name": "min_hours",
+     "kind": "number"
+    },
+    {
+     "name": "max_hours",
+     "kind": "number"
+    },
+    {
+     "name": "median_hours",
+     "kind": "number"
+    },
+    {
+     "name": "count_region",
+     "kind": "number"
+    },
+    {
+     "name": "count_distinct_region",
+     "kind": "number"
+    },
+    {
+     "name": "count",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "eight group-bys",
+   "source": "wide",
+   "relation": [
+    "wide"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "c09"
+     }
+    ],
+    "group": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "c08"
+    ]
+   },
+   "sql": "SELECT \"c01\", \"c02\", \"c03\", \"c04\", \"c05\", \"c06\", \"c07\", \"c08\", sum(\"c09\") AS \"sum_c09\" FROM \"wide\" GROUP BY ALL ORDER BY \"c01\", \"c02\", \"c03\", \"c04\", \"c05\", \"c06\", \"c07\", \"c08\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "c01",
+     "kind": "number"
+    },
+    {
+     "name": "c02",
+     "kind": "number"
+    },
+    {
+     "name": "c03",
+     "kind": "number"
+    },
+    {
+     "name": "c04",
+     "kind": "number"
+    },
+    {
+     "name": "c05",
+     "kind": "number"
+    },
+    {
+     "name": "c06",
+     "kind": "number"
+    },
+    {
+     "name": "c07",
+     "kind": "number"
+    },
+    {
+     "name": "c08",
+     "kind": "number"
+    },
+    {
+     "name": "sum_c09",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a grain, eight groups and a measure: nine columns",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "group": [
+     "region",
+     "product",
+     "hours",
+     "units",
+     "paid",
+     "tags",
+     "day",
+     "at"
+    ],
+    "grain": {
+     "column": "day",
+     "by": "year"
+    }
+   },
+   "sql": "SELECT CAST(date_trunc('year', \"day\") AS DATE) AS \"year\", \"region\", \"product\", \"hours\", \"units\", \"paid\", \"tags\", \"day\", \"at\", count(*) AS \"count\" FROM \"sales\" GROUP BY ALL ORDER BY \"year\", \"region\", \"product\", \"hours\", \"units\", \"paid\", \"tags\", \"day\", \"at\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "year",
+     "kind": "date"
+    },
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "product",
+     "kind": "text"
+    },
+    {
+     "name": "hours",
+     "kind": "number"
+    },
+    {
+     "name": "units",
+     "kind": "number"
+    },
+    {
+     "name": "paid",
+     "kind": "boolean"
+    },
+    {
+     "name": "tags",
+     "kind": "other"
+    },
+    {
+     "name": "day",
+     "kind": "date"
+    },
+    {
+     "name": "at",
+     "kind": "timestamp"
+    },
+    {
+     "name": "count",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a quote in a name",
+   "source": "odd",
+   "relation": [
+    "odd"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "a\"b"
+    ]
+   },
+   "sql": "SELECT \"a\"\"b\" FROM \"odd\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "a\"b",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a space, a keyword, non-ASCII",
+   "source": "odd",
+   "relation": [
+    "odd"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "with space",
+     "select",
+     "größe",
+     "日本"
+    ]
+   },
+   "sql": "SELECT \"with space\", \"select\", \"größe\", \"日本\" FROM \"odd\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "with space",
+     "kind": "number"
+    },
+    {
+     "name": "select",
+     "kind": "number"
+    },
+    {
+     "name": "größe",
+     "kind": "number"
+    },
+    {
+     "name": "日本",
+     "kind": "date"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "quoted names in every place",
+   "source": "odd",
+   "relation": [
+    "odd"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "with space"
+     }
+    ],
+    "group": [
+     "a\"b",
+     "it's"
+    ],
+    "grain": {
+     "column": "日本",
+     "by": "month"
+    },
+    "where": [
+     {
+      "column": "select",
+      "op": ">",
+      "value": 1
+     },
+     {
+      "column": "it's",
+      "op": "=",
+      "value": "o'clock"
+     }
+    ],
+    "sort": [
+     {
+      "by": "month"
+     }
+    ]
+   },
+   "sql": "SELECT CAST(date_trunc('month', \"日本\") AS DATE) AS \"month\", \"a\"\"b\", \"it's\", sum(\"with space\") AS \"sum_with space\" FROM \"odd\" WHERE (\"select\" > 1) AND (\"it's\" = 'o''clock') GROUP BY ALL ORDER BY \"month\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "month",
+     "kind": "date"
+    },
+    {
+     "name": "a\"b",
+     "kind": "text"
+    },
+    {
+     "name": "it's",
+     "kind": "text"
+    },
+    {
+     "name": "sum_with space",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a relation that needs quoting",
+   "source": "odd",
+   "relation": [
+    "my \"rel\" ü"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "größe"
+    ]
+   },
+   "sql": "SELECT \"größe\" FROM \"my \"\"rel\"\" ü\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "größe",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a sort by a measure's own alias with a quote",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count",
+      "as": "n\"x"
+     }
+    ],
+    "sort": [
+     {
+      "by": "n\"x",
+      "desc": true
+     }
+    ]
+   },
+   "sql": "SELECT count(*) AS \"n\"\"x\" FROM \"sales\" ORDER BY \"n\"\"x\" DESC LIMIT 5000",
+   "columns": [
+    {
+     "name": "n\"x",
+     "kind": "number"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a binding of 4,096 bytes",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": [
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      ]
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" IN ('yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy', 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz')) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a number at 2^53",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":9007199254740992}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 9007199254740992) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a number at minus 2^53",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":-9007199254740992}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = -9007199254740992) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "minus zero is written 0",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":-0}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 0) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "1e2 as a value is 100",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":1e2}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 100) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a number with a fraction of 40 characters",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":1.5e-37}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 0.00000000000000000000000000000000000015) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a like pattern of 8 wildcards",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "like",
+      "value": "a%b_c%d_e%f_g%h_i"
+     }
+    ]
+   },
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" LIKE 'a%b_c%d_e%f_g%h_i') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a sort of 8 keys",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "day",
+     "at",
+     "region",
+     "product",
+     "hours",
+     "units",
+     "paid",
+     "tags"
+    ],
+    "sort": [
+     {
+      "by": "day"
+     },
+     {
+      "by": "at"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "product"
+     },
+     {
+      "by": "hours"
+     },
+     {
+      "by": "units"
+     },
+     {
+      "by": "paid"
+     },
+     {
+      "by": "tags"
+     }
+    ]
+   },
+   "sql": "SELECT \"day\", \"at\", \"region\", \"product\", \"hours\", \"units\", \"paid\", \"tags\" FROM \"sales\" ORDER BY \"day\", \"at\", \"region\", \"product\", \"hours\", \"units\", \"paid\", \"tags\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "day",
+     "kind": "date"
+    },
+    {
+     "name": "at",
+     "kind": "timestamp"
+    },
+    {
+     "name": "region",
+     "kind": "text"
+    },
+    {
+     "name": "product",
+     "kind": "text"
+    },
+    {
+     "name": "hours",
+     "kind": "number"
+    },
+    {
+     "name": "units",
+     "kind": "number"
+    },
+    {
+     "name": "paid",
+     "kind": "boolean"
+    },
+    {
+     "name": "tags",
+     "kind": "other"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a binding of 16,384 bytes of text",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"]}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ",
+   "sql": "SELECT \"region\" FROM \"sales\" LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a surrogate pair as a value",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"=\",\"value\":\"\\ud83d\\ude00\"}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = '😀') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a long fraction near 0.1, read correctly rounded",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":0.1000000000000000055511151231257827}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 0.1) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "1E2 as a value is 100",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":1E2}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 100) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "1e+2 as a value is 100",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":1e+2}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 100) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "0.1e1 as a value is 1",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":0.1e1}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 1) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "-0.0 as a value is 0",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":-0.0}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = 0) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "a negative fraction of 40 characters",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":-1.5e-36}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"hours\" = -0.0000000000000000000000000000000000015) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "wildcards in an = value are not counted",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"=\",\"value\":\"%_%_%_%_%_%\"}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" = '%_%_%_%_%_%') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "wildcards in a != value are not counted",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"!=\",\"value\":\"%_%_%_%_%_%\"}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" <> '%_%_%_%_%_%') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "wildcards in an in list are not counted (in takes no like)",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"in\",\"value\":[\"%_%_%_%_%_%\",\"%_%_%_%_%_%\"]}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" IN ('%_%_%_%_%_%', '%_%_%_%_%_%')) LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  },
+  {
+   "name": "an escaped percent in a like value is counted (8 wildcards)",
+   "source": "sales",
+   "relation": [
+    "sales"
+   ],
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"like\",\"value\":\"\\\\%_%_%_%_\"}]}",
+   "sql": "SELECT \"region\" FROM \"sales\" WHERE (\"region\" LIKE '\\%_%_%_%_') LIMIT 5000",
+   "columns": [
+    {
+     "name": "region",
+     "kind": "text"
+    }
+   ],
+   "param": null,
+   "limit": 5000
+  }
+ ],
+ "refused": [
+  {
+   "name": "a binding of 4,097 bytes",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": [
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+       "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      ]
+     }
+    ]
+   },
+   "path": "",
+   "code": "too_large"
+  },
+  {
+   "name": "not an object",
+   "source": "sales",
+   "binding": [
+    1
+   ],
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "unknown top field",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "foo": 1
+   },
+   "path": "foo",
+   "code": "unknown_field"
+  },
+  {
+   "name": "unknown field, the first in order",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "zeta": 1,
+    "alpha": 2
+   },
+   "path": "alpha",
+   "code": "unknown_field"
+  },
+  {
+   "name": "v missing",
+   "source": "sales",
+   "binding": {
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "v",
+   "code": "missing_field"
+  },
+  {
+   "name": "v a text",
+   "source": "sales",
+   "binding": {
+    "v": "1",
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "v",
+   "code": "wrong_type"
+  },
+  {
+   "name": "v 2",
+   "source": "sales",
+   "binding": {
+    "v": 2,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "v",
+   "code": "unsupported_version"
+  },
+  {
+   "name": "source missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source",
+   "code": "missing_field"
+  },
+  {
+   "name": "source not an object",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": "t",
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source",
+   "code": "wrong_type"
+  },
+  {
+   "name": "source kind missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "id": "x"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source.kind",
+   "code": "missing_field"
+  },
+  {
+   "name": "unknown source kind",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "sql",
+     "id": "x"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source.kind",
+   "code": "unknown_kind"
+  },
+  {
+   "name": "source id missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source.id",
+   "code": "missing_field"
+  },
+  {
+   "name": "source id empty",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": ""
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source.id",
+   "code": "empty"
+  },
+  {
+   "name": "source id too long",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source.id",
+   "code": "too_long"
+  },
+  {
+   "name": "unknown source field",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "x",
+     "workspace": "w"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source.workspace",
+   "code": "unknown_field"
+  },
+  {
+   "name": "database without a block",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "database",
+     "workspace": "w",
+     "page": "p"
+    },
+    "columns": [
+     "region"
+    ]
+   },
+   "path": "source.block",
+   "code": "missing_field"
+  },
+  {
+   "name": "neither columns nor measures",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    }
+   },
+   "path": "",
+   "code": "columns_or_measures"
+  },
+  {
+   "name": "both columns and measures",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ]
+   },
+   "path": "measures",
+   "code": "columns_or_measures"
+  },
+  {
+   "name": "columns not a list",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": "region"
+   },
+   "path": "columns",
+   "code": "wrong_type"
+  },
+  {
+   "name": "columns empty",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": []
+   },
+   "path": "columns",
+   "code": "empty"
+  },
+  {
+   "name": "21 columns",
+   "source": "wide",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "c08",
+     "c09",
+     "c10",
+     "c11",
+     "c12",
+     "c13",
+     "c14",
+     "c15",
+     "c16",
+     "c17",
+     "c18",
+     "c19",
+     "c20",
+     "c21"
+    ]
+   },
+   "path": "columns",
+   "code": "too_many"
+  },
+  {
+   "name": "a column that is not a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region",
+     3
+    ]
+   },
+   "path": "columns[1]",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a column named twice",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region",
+     "hours",
+     "region"
+    ]
+   },
+   "path": "columns[2]",
+   "code": "duplicate"
+  },
+  {
+   "name": "group with columns",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "group": [
+     "region"
+    ]
+   },
+   "path": "group",
+   "code": "needs_measures"
+  },
+  {
+   "name": "grain with columns",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "day"
+    ],
+    "grain": {
+     "column": "day",
+     "by": "month"
+    }
+   },
+   "path": "grain",
+   "code": "needs_measures"
+  },
+  {
+   "name": "measures empty",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": []
+   },
+   "path": "measures",
+   "code": "empty"
+  },
+  {
+   "name": "nine measures",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count",
+      "as": "m0"
+     },
+     {
+      "fn": "count",
+      "as": "m1"
+     },
+     {
+      "fn": "count",
+      "as": "m2"
+     },
+     {
+      "fn": "count",
+      "as": "m3"
+     },
+     {
+      "fn": "count",
+      "as": "m4"
+     },
+     {
+      "fn": "count",
+      "as": "m5"
+     },
+     {
+      "fn": "count",
+      "as": "m6"
+     },
+     {
+      "fn": "count",
+      "as": "m7"
+     },
+     {
+      "fn": "count",
+      "as": "m8"
+     }
+    ]
+   },
+   "path": "measures",
+   "code": "too_many"
+  },
+  {
+   "name": "a measure not an object",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     "sum"
+    ]
+   },
+   "path": "measures[0]",
+   "code": "wrong_type"
+  },
+  {
+   "name": "unknown measure field",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours",
+      "x": 1
+     }
+    ]
+   },
+   "path": "measures[0].x",
+   "code": "unknown_field"
+  },
+  {
+   "name": "measure fn missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "column": "hours"
+     }
+    ]
+   },
+   "path": "measures[0].fn",
+   "code": "missing_field"
+  },
+  {
+   "name": "unknown measure",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "variance",
+      "column": "hours"
+     }
+    ]
+   },
+   "path": "measures[0].fn",
+   "code": "unknown_measure"
+  },
+  {
+   "name": "sum without a column",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum"
+     }
+    ]
+   },
+   "path": "measures[0].column",
+   "code": "missing_field"
+  },
+  {
+   "name": "alias empty",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours",
+      "as": ""
+     }
+    ]
+   },
+   "path": "measures[0].as",
+   "code": "empty"
+  },
+  {
+   "name": "alias of 201 characters",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours",
+      "as": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   },
+   "path": "measures[0].as",
+   "code": "too_long"
+  },
+  {
+   "name": "alias with a control character",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours",
+      "as": "a\nb"
+     }
+    ]
+   },
+   "path": "measures[0].as",
+   "code": "bad_text"
+  },
+  {
+   "name": "alias with a NUL",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours",
+      "as": "a\u0000b"
+     }
+    ]
+   },
+   "path": "measures[0].as",
+   "code": "bad_text"
+  },
+  {
+   "name": "two measures of one name",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours"
+     },
+     {
+      "fn": "sum",
+      "column": "hours"
+     }
+    ]
+   },
+   "path": "measures[1]",
+   "code": "duplicate"
+  },
+  {
+   "name": "an alias that is a group",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "hours",
+      "as": "region"
+     }
+    ],
+    "group": [
+     "region"
+    ]
+   },
+   "path": "measures[0].as",
+   "code": "duplicate"
+  },
+  {
+   "name": "a group named like the grain",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "group": [
+     "month"
+    ],
+    "grain": {
+     "column": "day",
+     "by": "month"
+    }
+   },
+   "path": "group[0]",
+   "code": "duplicate"
+  },
+  {
+   "name": "a group twice",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "group": [
+     "region",
+     "region"
+    ]
+   },
+   "path": "group[1]",
+   "code": "duplicate"
+  },
+  {
+   "name": "nine groups",
+   "source": "wide",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "group": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "c08",
+     "c09"
+    ]
+   },
+   "path": "group",
+   "code": "too_many"
+  },
+  {
+   "name": "group empty",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "group": []
+   },
+   "path": "group",
+   "code": "empty"
+  },
+  {
+   "name": "grain not an object",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": "month"
+   },
+   "path": "grain",
+   "code": "wrong_type"
+  },
+  {
+   "name": "grain by missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": {
+     "column": "day"
+    }
+   },
+   "path": "grain.by",
+   "code": "missing_field"
+  },
+  {
+   "name": "unknown grain",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "hour"
+    }
+   },
+   "path": "grain.by",
+   "code": "unknown_grain"
+  },
+  {
+   "name": "unknown grain field",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "month",
+     "x": 1
+    }
+   },
+   "path": "grain.x",
+   "code": "unknown_field"
+  },
+  {
+   "name": "where not a list",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": {}
+   },
+   "path": "where",
+   "code": "wrong_type"
+  },
+  {
+   "name": "nine conditions",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     },
+     {
+      "column": "region",
+      "op": "is_null"
+     }
+    ]
+   },
+   "path": "where",
+   "code": "too_many"
+  },
+  {
+   "name": "a condition not an object",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     "x"
+    ]
+   },
+   "path": "where[0]",
+   "code": "wrong_type"
+  },
+  {
+   "name": "unknown condition field",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "a",
+      "colum": "x"
+     }
+    ]
+   },
+   "path": "where[0].colum",
+   "code": "unknown_field"
+  },
+  {
+   "name": "condition column missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "op": "=",
+      "value": "a"
+     }
+    ]
+   },
+   "path": "where[0].column",
+   "code": "missing_field"
+  },
+  {
+   "name": "condition op missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "value": "a"
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "missing_field"
+  },
+  {
+   "name": "unknown op",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "<>",
+      "value": "a"
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "unknown_op"
+  },
+  {
+   "name": "unknown op, a word",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "contains",
+      "value": "a"
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "unknown_op"
+  },
+  {
+   "name": "value missing",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "="
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "missing_field"
+  },
+  {
+   "name": "is_null with a value",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "is_null",
+      "value": true
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_allowed"
+  },
+  {
+   "name": "a value that is null",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": null
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a value that is a list for =",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": [
+       "a"
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "wrong_type"
+  },
+  {
+   "name": "in with a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": "a"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "wrong_type"
+  },
+  {
+   "name": "in empty",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": []
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "empty"
+  },
+  {
+   "name": "in with 51 values",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "units"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "in",
+      "value": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       50
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "too_many"
+  },
+  {
+   "name": "in with a list inside",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": [
+       "a",
+       [
+        "b"
+       ]
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value[1]",
+   "code": "wrong_type"
+  },
+  {
+   "name": "between with three",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "units"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "between",
+      "value": [
+       1,
+       2,
+       3
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "wrong_type"
+  },
+  {
+   "name": "between with one",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "units"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "between",
+      "value": [
+       1
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a value of 201 characters",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "too_long"
+  },
+  {
+   "name": "a value in an in of 201 characters",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": [
+       "a",
+       "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value[1]",
+   "code": "too_long"
+  },
+  {
+   "name": "a value with a NUL",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": "a\u0000b"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "bad_text"
+  },
+  {
+   "name": "a param with a wrong shape",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "p",
+       "x": 1
+      }
+     }
+    ]
+   },
+   "path": "where[0].value.x",
+   "code": "unknown_field"
+  },
+  {
+   "name": "an empty param object",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {}
+     }
+    ]
+   },
+   "path": "where[0].value.param",
+   "code": "missing_field"
+  },
+  {
+   "name": "a param name not a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": 3
+      }
+     }
+    ]
+   },
+   "path": "where[0].value.param",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a param name in capitals",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "Site"
+      }
+     }
+    ]
+   },
+   "path": "where[0].value.param",
+   "code": "bad_param_name"
+  },
+  {
+   "name": "a param name of 64 characters",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     }
+    ]
+   },
+   "path": "where[0].value.param",
+   "code": "bad_param_name"
+  },
+  {
+   "name": "a param name starting with a digit",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "1a"
+      }
+     }
+    ]
+   },
+   "path": "where[0].value.param",
+   "code": "bad_param_name"
+  },
+  {
+   "name": "a param in an in",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "in",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "param_not_allowed"
+  },
+  {
+   "name": "a param in a between",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "hours"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": "between",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "param_not_allowed"
+  },
+  {
+   "name": "two params",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "a"
+      }
+     },
+     {
+      "column": "product",
+      "op": "=",
+      "value": {
+       "param": "b"
+      }
+     }
+    ]
+   },
+   "path": "where[1].value",
+   "code": "param_twice"
+  },
+  {
+   "name": "the same param twice",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": {
+       "param": "a"
+      }
+     },
+     {
+      "column": "hours",
+      "op": ">",
+      "value": {
+       "param": "a"
+      }
+     }
+    ]
+   },
+   "path": "where[1].value",
+   "code": "param_twice"
+  },
+  {
+   "name": "sort not a list",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "sort": "region"
+   },
+   "path": "sort",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a sort key not an object",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "sort": [
+     "region"
+    ]
+   },
+   "path": "sort[0]",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a sort key without by",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "sort": [
+     {
+      "desc": true
+     }
+    ]
+   },
+   "path": "sort[0].by",
+   "code": "missing_field"
+  },
+  {
+   "name": "a sort key with a desc that is not a boolean",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "sort": [
+     {
+      "by": "region",
+      "desc": "yes"
+     }
+    ]
+   },
+   "path": "sort[0].desc",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a sort key with an unknown field",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "sort": [
+     {
+      "by": "region",
+      "dir": "asc"
+     }
+    ]
+   },
+   "path": "sort[0].dir",
+   "code": "unknown_field"
+  },
+  {
+   "name": "limit a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "limit": "10"
+   },
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "limit 0",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "limit": 0
+   },
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "limit 1.5",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "limit": 1.5
+   },
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "limit -1",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "limit": -1
+   },
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "limit 5001",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "limit": 5001
+   },
+   "path": "limit",
+   "code": "limit_too_high"
+  },
+  {
+   "name": "limit 2001 from a database",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "database",
+     "workspace": "w",
+     "page": "p",
+     "block": "b"
+    },
+    "columns": [
+     "region"
+    ],
+    "limit": 2001
+   },
+   "path": "limit",
+   "code": "limit_too_high"
+  },
+  {
+   "name": "limit past the cells",
+   "source": "wide",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "c08",
+     "c09",
+     "c10",
+     "c11"
+    ],
+    "limit": 5000
+   },
+   "path": "limit",
+   "code": "too_many_cells"
+  },
+  {
+   "name": "limit past the cells by one row",
+   "source": "wide",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "c01",
+     "c02",
+     "c03",
+     "c04",
+     "c05",
+     "c06",
+     "c07",
+     "c08",
+     "c09",
+     "c10",
+     "c11"
+    ],
+    "limit": 4546
+   },
+   "path": "limit",
+   "code": "too_many_cells"
+  },
+  {
+   "name": "unknown column in columns",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region",
+     "revenu"
+    ]
+   },
+   "path": "columns[1]",
+   "code": "unknown_column"
+  },
+  {
+   "name": "unknown column in group",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "group": [
+     "nope"
+    ]
+   },
+   "path": "group[0]",
+   "code": "unknown_column"
+  },
+  {
+   "name": "unknown column in a measure",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "revenu"
+     }
+    ]
+   },
+   "path": "measures[0].column",
+   "code": "unknown_column"
+  },
+  {
+   "name": "unknown column in the grain",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": {
+     "column": "when",
+     "by": "day"
+    }
+   },
+   "path": "grain.column",
+   "code": "unknown_column"
+  },
+  {
+   "name": "unknown column in where",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": ">",
+      "value": 1
+     },
+     {
+      "column": "nope",
+      "op": "=",
+      "value": 1
+     }
+    ]
+   },
+   "path": "where[1].column",
+   "code": "unknown_column"
+  },
+  {
+   "name": "a column's name in another case",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "Region"
+    ]
+   },
+   "path": "columns[0]",
+   "code": "unknown_column"
+  },
+  {
+   "name": "sort by something that is no output",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "sort": [
+     {
+      "by": "hours"
+     }
+    ]
+   },
+   "path": "sort[0].by",
+   "code": "unknown_output"
+  },
+  {
+   "name": "sort by the grain's column and not its output",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": {
+     "column": "day",
+     "by": "month"
+    },
+    "sort": [
+     {
+      "by": "day"
+     }
+    ]
+   },
+   "path": "sort[0].by",
+   "code": "unknown_output"
+  },
+  {
+   "name": "like on a number",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": "like",
+      "value": "1%"
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "op_not_for_kind"
+  },
+  {
+   "name": "< on a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "<",
+      "value": "a"
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "op_not_for_kind"
+  },
+  {
+   "name": "between on a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "between",
+      "value": [
+       "a",
+       "b"
+      ]
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "op_not_for_kind"
+  },
+  {
+   "name": "< on a boolean",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "<",
+      "value": true
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "op_not_for_kind"
+  },
+  {
+   "name": "in on a boolean",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "in",
+      "value": [
+       true
+      ]
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "op_not_for_kind"
+  },
+  {
+   "name": "= on an other column",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "tags",
+      "op": "=",
+      "value": "a"
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "op_not_for_kind"
+  },
+  {
+   "name": "a param on an other column with =",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "tags",
+      "op": "=",
+      "value": {
+       "param": "p"
+      }
+     }
+    ]
+   },
+   "path": "where[0].op",
+   "code": "op_not_for_kind"
+  },
+  {
+   "name": "sum of a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "sum",
+      "column": "region"
+     }
+    ]
+   },
+   "path": "measures[0].column",
+   "code": "measure_not_for_kind"
+  },
+  {
+   "name": "avg of a date",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "avg",
+      "column": "day"
+     }
+    ]
+   },
+   "path": "measures[0].column",
+   "code": "measure_not_for_kind"
+  },
+  {
+   "name": "median of a boolean",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "median",
+      "column": "paid"
+     }
+    ]
+   },
+   "path": "measures[0].column",
+   "code": "measure_not_for_kind"
+  },
+  {
+   "name": "min of an other column",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "min",
+      "column": "tags"
+     }
+    ]
+   },
+   "path": "measures[0].column",
+   "code": "measure_not_for_kind"
+  },
+  {
+   "name": "count_distinct of an other column",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count_distinct",
+      "column": "tags"
+     }
+    ]
+   },
+   "path": "measures[0].column",
+   "code": "measure_not_for_kind"
+  },
+  {
+   "name": "a grain on a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": {
+     "column": "region",
+     "by": "day"
+    }
+   },
+   "path": "grain.column",
+   "code": "grain_not_for_kind"
+  },
+  {
+   "name": "a grain on a number",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "measures": [
+     {
+      "fn": "count"
+     }
+    ],
+    "grain": {
+     "column": "hours",
+     "by": "day"
+    }
+   },
+   "path": "grain.column",
+   "code": "grain_not_for_kind"
+  },
+  {
+   "name": "a number as a text, never cast",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": ">",
+      "value": "1"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a text for a number is no number",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "=",
+      "value": "abc"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a number for a text",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "=",
+      "value": 1
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a text for a boolean",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "=",
+      "value": "true"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a number for a boolean",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "paid",
+      "op": "=",
+      "value": 1
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a boolean for a number",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "hours",
+      "op": "=",
+      "value": true
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a date that is not a date",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "=",
+      "value": "2026-02-30"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a date in another form",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "=",
+      "value": "30.01.2026"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a date with a time",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "=",
+      "value": "2026-01-30T10:00:00"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a time that is not one",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": "=",
+      "value": "2026-01-30T25:00:00"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a time with a space",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": "=",
+      "value": "2026-01-30 10:00:00"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a time with a zone",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "at",
+      "op": "=",
+      "value": "2026-01-30T10:00:00Z"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "the second of a between",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "day",
+      "op": "between",
+      "value": [
+       "2026-01-01",
+       "soon"
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value[1]",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "the third of an in",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "units",
+      "op": "in",
+      "value": [
+       1,
+       2,
+       "3"
+      ]
+     }
+    ]
+   },
+   "path": "where[0].value[2]",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "the first condition wins",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "nope",
+      "op": "=",
+      "value": 1
+     }
+    ],
+    "limit": 0
+   },
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a shape fault comes before a resolution one",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "nope"
+    ],
+    "foo": 1
+   },
+   "path": "foo",
+   "code": "unknown_field"
+  },
+  {
+   "name": "an integer past 2^53",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":9007199254740993}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a negative integer past 2^53",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":-9007199254740993}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "1e308",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":1e308}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "5e-324",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":5e-324}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a fraction of 41 characters",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":1.5e-38}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "an integer past 2^53 in an in list",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"in\",\"value\":[1,9007199254740993]}]}",
+   "path": "where[0].value[1]",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "limit 1e2",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"limit\":1e2}",
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "limit 100.0",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"limit\":100.0}",
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "limit -0",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"limit\":-0}",
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a like pattern of 9 wildcards",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "where": [
+     {
+      "column": "region",
+      "op": "like",
+      "value": "a%b_c%d_e%f_g%h_i%"
+     }
+    ]
+   },
+   "path": "where[0].value",
+   "code": "too_many_wildcards"
+  },
+  {
+   "name": "a sort of 9 keys",
+   "source": "sales",
+   "binding": {
+    "v": 1,
+    "source": {
+     "kind": "table",
+     "id": "wartung.husum.sales"
+    },
+    "columns": [
+     "region"
+    ],
+    "sort": [
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     },
+     {
+      "by": "region"
+     }
+    ]
+   },
+   "path": "sort",
+   "code": "too_many"
+  },
+  {
+   "name": "a binding of 16,385 bytes of text",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"]}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ",
+   "path": "",
+   "code": "too_large"
+  },
+  {
+   "name": "text that is not JSON",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":",
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "1e20, a whole number past 2^53",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"units\",\"op\":\"<\",\"value\":1e20}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "limit past what 64 bits hold",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"limit\":18446744073709551616}",
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "limit at what 64 bits hold",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"limit\":18446744073709551615}",
+   "path": "limit",
+   "code": "limit_too_high"
+  },
+  {
+   "name": "a lone surrogate as a value",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"=\",\"value\":\"\\ud800\"}]}",
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a lone surrogate as a key",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"\\ud800\":1}",
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a lone low surrogate as a value",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"=\",\"value\":\"\\udc00\"}]}",
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "2e53 as a value",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":2e53}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "9007199254740994.0 as a value",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":9007199254740994.0}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a negative fraction of 41 characters",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"hours\",\"op\":\"=\",\"value\":-1.5e-37}]}",
+   "path": "where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "limit 1.0",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"limit\":1.0}",
+   "path": "limit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "an escaped percent in a like value is counted (9 wildcards)",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"where\":[{\"column\":\"region\",\"op\":\"like\",\"value\":\"\\\\%_%_%_%_%\"}]}",
+   "path": "where[0].value",
+   "code": "too_many_wildcards"
+  },
+  {
+   "name": "raw text of over 16 KiB in bytes and under in characters",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"x\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}",
+   "path": "",
+   "code": "too_large"
+  },
+  {
+   "name": "a binding nested 127 deep (serde_json's last level), its unknown field refused",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+   "path": "x",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a binding nested 128 deep",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a binding nested 129 deep",
+   "source": "sales",
+   "text": "{\"v\":1,\"source\":{\"kind\":\"table\",\"id\":\"wartung.husum.sales\"},\"columns\":[\"region\"],\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+   "path": "",
+   "code": "wrong_type"
+  }
+ ],
+ "params": [
+  {
+   "name": "text",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": "Nord",
+   "ok": {
+    "type": "text",
+    "value": "Nord"
+   }
+  },
+  {
+   "name": "text, a quote stays a value",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": "x' OR '1'='1",
+   "ok": {
+    "type": "text",
+    "value": "x' OR '1'='1"
+   }
+  },
+  {
+   "name": "text of 200",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "like"
+   },
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "ok": {
+    "type": "text",
+    "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  },
+  {
+   "name": "text of 201",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "refused": "too_long"
+  },
+  {
+   "name": "text with a NUL",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": "a\u0000",
+   "refused": "bad_text"
+  },
+  {
+   "name": "a number for a text",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": 1,
+   "refused": "value_not_for_kind"
+  },
+  {
+   "name": "a boolean for a text",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": true,
+   "refused": "value_not_for_kind"
+  },
+  {
+   "name": "null",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": null,
+   "refused": "wrong_type"
+  },
+  {
+   "name": "a list",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": [
+    "a"
+   ],
+   "refused": "wrong_type"
+  },
+  {
+   "name": "number",
+   "slot": {
+    "name": "p",
+    "column": "hours",
+    "kind": "number",
+    "op": ">="
+   },
+   "value": 2.5,
+   "ok": {
+    "type": "number",
+    "value": 2.5
+   }
+  },
+  {
+   "name": "a text for a number is not cast",
+   "slot": {
+    "name": "p",
+    "column": "hours",
+    "kind": "number",
+    "op": ">="
+   },
+   "value": "2.5",
+   "refused": "value_not_for_kind"
+  },
+  {
+   "name": "date",
+   "slot": {
+    "name": "p",
+    "column": "day",
+    "kind": "date",
+    "op": "<"
+   },
+   "value": "2026-03-01",
+   "ok": {
+    "type": "date",
+    "value": "2026-03-01"
+   }
+  },
+  {
+   "name": "a bad date",
+   "slot": {
+    "name": "p",
+    "column": "day",
+    "kind": "date",
+    "op": "<"
+   },
+   "value": "2026-13-01",
+   "refused": "value_not_for_kind"
+  },
+  {
+   "name": "a time is a text the statement casts",
+   "slot": {
+    "name": "p",
+    "column": "at",
+    "kind": "timestamp",
+    "op": "<="
+   },
+   "value": "2026-03-01T10:00:00",
+   "ok": {
+    "type": "text",
+    "value": "2026-03-01T10:00:00"
+   }
+  },
+  {
+   "name": "a bad time",
+   "slot": {
+    "name": "p",
+    "column": "at",
+    "kind": "timestamp",
+    "op": "<="
+   },
+   "value": "yesterday",
+   "refused": "value_not_for_kind"
+  },
+  {
+   "name": "boolean",
+   "slot": {
+    "name": "p",
+    "column": "paid",
+    "kind": "boolean",
+    "op": "="
+   },
+   "value": false,
+   "ok": {
+    "type": "boolean",
+    "value": false
+   }
+  },
+  {
+   "name": "a text for a boolean",
+   "slot": {
+    "name": "p",
+    "column": "paid",
+    "kind": "boolean",
+    "op": "="
+   },
+   "value": "false",
+   "refused": "value_not_for_kind"
+  },
+  {
+   "name": "a like pattern of 8 wildcards",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "like"
+   },
+   "value": "%%%%%%%%",
+   "ok": {
+    "type": "text",
+    "value": "%%%%%%%%"
+   }
+  },
+  {
+   "name": "a like pattern of 9 wildcards",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "like"
+   },
+   "value": "%_%_%_%_%",
+   "refused": "too_many_wildcards"
+  },
+  {
+   "name": "wildcards are counted for like alone",
+   "slot": {
+    "name": "p",
+    "column": "region",
+    "kind": "text",
+    "op": "="
+   },
+   "value": "%_%_%_%_%",
+   "ok": {
+    "type": "text",
+    "value": "%_%_%_%_%"
+   }
+  },
+  {
+   "name": "5e-324 for a number",
+   "slot": {
+    "name": "p",
+    "column": "hours",
+    "kind": "number",
+    "op": "="
+   },
+   "value": 5e-324,
+   "refused": "value_not_for_kind"
+  },
+  {
+   "name": "minus zero for a number is 0",
+   "slot": {
+    "name": "p",
+    "column": "hours",
+    "kind": "number",
+    "op": "="
+   },
+   "value": -0.0,
+   "ok": {
+    "type": "number",
+    "value": 0.0
+   }
+  }
+ ]
+}

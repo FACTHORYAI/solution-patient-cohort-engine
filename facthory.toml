@@ -1,10 +1,10 @@
-# Solution format 2. The format is specified in docs/solution-format.md.
+# Solution format 3. The format is specified in docs/solution-format.md.
 [solution]
 id = "com.facthory.patient_cohort_engine"
 title = "Patient Cohort Engine"
 title_de = "Patientenkohorten-Engine"
-version = "0.4.0"
-contract = "2"
+version = "0.5.0"
+contract = "3"
 packs = ["healthcare"]
 schema = "patient_cohort_engine"
 licence = "Apache-2.0"
@@ -447,14 +447,15 @@ query = "cohort_evidence"
 keep = "evidence"
 stage = "result"
 
-# The app: what it shows, the files that draw it and which kept tables it reads. The platform
-# shows app/index.html in a sandboxed frame; see "The app" in docs/solution-format.md.
+# The app: what it shows, the spec of its blocks and which kept tables it reads. The platform
+# writes app/spec.json into an app page, each block in its section; see "The app" in
+# docs/solution-format.md.
 
 [app]
 title = "Patient cohort"
 title_de = "Patientenkohorte"
 analyses = ["drug_interaction"]
-entry = "app/index.html"
+spec = "app/spec.json"
 actions = ["open-investigation"]
 
 [[app.table]]

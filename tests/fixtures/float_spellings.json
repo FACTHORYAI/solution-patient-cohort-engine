@@ -1,0 +1,1801 @@
+{
+ "about": "How the Facthory platform's reader spells a JSON float: the spelling serde_json writes for each value. Written by a scratch test of the reader, which wrote each value's spelling; the pairs are checked by tests/test_spec.py against formatcheck's _compact, which sizes a block and a binding.",
+ "pairs": [
+  {
+   "value": "1e-30",
+   "spelling": "1e-30"
+  },
+  {
+   "value": "-1e-30",
+   "spelling": "-1e-30"
+  },
+  {
+   "value": "1.5e-30",
+   "spelling": "1.5e-30"
+  },
+  {
+   "value": "-1.5e-30",
+   "spelling": "-1.5e-30"
+  },
+  {
+   "value": "9.99e-30",
+   "spelling": "9.99e-30"
+  },
+  {
+   "value": "-9.99e-30",
+   "spelling": "-9.99e-30"
+  },
+  {
+   "value": "1e-29",
+   "spelling": "1e-29"
+  },
+  {
+   "value": "-1e-29",
+   "spelling": "-1e-29"
+  },
+  {
+   "value": "1.5e-29",
+   "spelling": "1.5e-29"
+  },
+  {
+   "value": "-1.5e-29",
+   "spelling": "-1.5e-29"
+  },
+  {
+   "value": "9.99e-29",
+   "spelling": "9.99e-29"
+  },
+  {
+   "value": "-9.99e-29",
+   "spelling": "-9.99e-29"
+  },
+  {
+   "value": "1e-28",
+   "spelling": "1e-28"
+  },
+  {
+   "value": "-1e-28",
+   "spelling": "-1e-28"
+  },
+  {
+   "value": "1.5e-28",
+   "spelling": "1.5e-28"
+  },
+  {
+   "value": "-1.5e-28",
+   "spelling": "-1.5e-28"
+  },
+  {
+   "value": "9.99e-28",
+   "spelling": "9.99e-28"
+  },
+  {
+   "value": "-9.99e-28",
+   "spelling": "-9.99e-28"
+  },
+  {
+   "value": "1e-27",
+   "spelling": "1e-27"
+  },
+  {
+   "value": "-1e-27",
+   "spelling": "-1e-27"
+  },
+  {
+   "value": "1.5e-27",
+   "spelling": "1.5e-27"
+  },
+  {
+   "value": "-1.5e-27",
+   "spelling": "-1.5e-27"
+  },
+  {
+   "value": "9.99e-27",
+   "spelling": "9.99e-27"
+  },
+  {
+   "value": "-9.99e-27",
+   "spelling": "-9.99e-27"
+  },
+  {
+   "value": "1e-26",
+   "spelling": "1e-26"
+  },
+  {
+   "value": "-1e-26",
+   "spelling": "-1e-26"
+  },
+  {
+   "value": "1.5e-26",
+   "spelling": "1.5e-26"
+  },
+  {
+   "value": "-1.5e-26",
+   "spelling": "-1.5e-26"
+  },
+  {
+   "value": "9.99e-26",
+   "spelling": "9.99e-26"
+  },
+  {
+   "value": "-9.99e-26",
+   "spelling": "-9.99e-26"
+  },
+  {
+   "value": "1e-25",
+   "spelling": "1e-25"
+  },
+  {
+   "value": "-1e-25",
+   "spelling": "-1e-25"
+  },
+  {
+   "value": "1.5e-25",
+   "spelling": "1.5e-25"
+  },
+  {
+   "value": "-1.5e-25",
+   "spelling": "-1.5e-25"
+  },
+  {
+   "value": "9.99e-25",
+   "spelling": "9.99e-25"
+  },
+  {
+   "value": "-9.99e-25",
+   "spelling": "-9.99e-25"
+  },
+  {
+   "value": "1e-24",
+   "spelling": "1e-24"
+  },
+  {
+   "value": "-1e-24",
+   "spelling": "-1e-24"
+  },
+  {
+   "value": "1.5e-24",
+   "spelling": "1.5e-24"
+  },
+  {
+   "value": "-1.5e-24",
+   "spelling": "-1.5e-24"
+  },
+  {
+   "value": "9.99e-24",
+   "spelling": "9.99e-24"
+  },
+  {
+   "value": "-9.99e-24",
+   "spelling": "-9.99e-24"
+  },
+  {
+   "value": "1e-23",
+   "spelling": "1e-23"
+  },
+  {
+   "value": "-1e-23",
+   "spelling": "-1e-23"
+  },
+  {
+   "value": "1.5e-23",
+   "spelling": "1.5e-23"
+  },
+  {
+   "value": "-1.5e-23",
+   "spelling": "-1.5e-23"
+  },
+  {
+   "value": "9.99e-23",
+   "spelling": "9.99e-23"
+  },
+  {
+   "value": "-9.99e-23",
+   "spelling": "-9.99e-23"
+  },
+  {
+   "value": "1e-22",
+   "spelling": "1e-22"
+  },
+  {
+   "value": "-1e-22",
+   "spelling": "-1e-22"
+  },
+  {
+   "value": "1.5e-22",
+   "spelling": "1.5e-22"
+  },
+  {
+   "value": "-1.5e-22",
+   "spelling": "-1.5e-22"
+  },
+  {
+   "value": "9.99e-22",
+   "spelling": "9.99e-22"
+  },
+  {
+   "value": "-9.99e-22",
+   "spelling": "-9.99e-22"
+  },
+  {
+   "value": "1e-21",
+   "spelling": "1e-21"
+  },
+  {
+   "value": "-1e-21",
+   "spelling": "-1e-21"
+  },
+  {
+   "value": "1.5e-21",
+   "spelling": "1.5e-21"
+  },
+  {
+   "value": "-1.5e-21",
+   "spelling": "-1.5e-21"
+  },
+  {
+   "value": "9.99e-21",
+   "spelling": "9.99e-21"
+  },
+  {
+   "value": "-9.99e-21",
+   "spelling": "-9.99e-21"
+  },
+  {
+   "value": "1e-20",
+   "spelling": "1e-20"
+  },
+  {
+   "value": "-1e-20",
+   "spelling": "-1e-20"
+  },
+  {
+   "value": "1.5e-20",
+   "spelling": "1.5e-20"
+  },
+  {
+   "value": "-1.5e-20",
+   "spelling": "-1.5e-20"
+  },
+  {
+   "value": "9.99e-20",
+   "spelling": "9.99e-20"
+  },
+  {
+   "value": "-9.99e-20",
+   "spelling": "-9.99e-20"
+  },
+  {
+   "value": "1e-19",
+   "spelling": "1e-19"
+  },
+  {
+   "value": "-1e-19",
+   "spelling": "-1e-19"
+  },
+  {
+   "value": "1.5e-19",
+   "spelling": "1.5e-19"
+  },
+  {
+   "value": "-1.5e-19",
+   "spelling": "-1.5e-19"
+  },
+  {
+   "value": "9.99e-19",
+   "spelling": "9.99e-19"
+  },
+  {
+   "value": "-9.99e-19",
+   "spelling": "-9.99e-19"
+  },
+  {
+   "value": "1e-18",
+   "spelling": "1e-18"
+  },
+  {
+   "value": "-1e-18",
+   "spelling": "-1e-18"
+  },
+  {
+   "value": "1.5e-18",
+   "spelling": "1.5e-18"
+  },
+  {
+   "value": "-1.5e-18",
+   "spelling": "-1.5e-18"
+  },
+  {
+   "value": "9.99e-18",
+   "spelling": "9.99e-18"
+  },
+  {
+   "value": "-9.99e-18",
+   "spelling": "-9.99e-18"
+  },
+  {
+   "value": "1e-17",
+   "spelling": "1e-17"
+  },
+  {
+   "value": "-1e-17",
+   "spelling": "-1e-17"
+  },
+  {
+   "value": "1.5e-17",
+   "spelling": "1.5e-17"
+  },
+  {
+   "value": "-1.5e-17",
+   "spelling": "-1.5e-17"
+  },
+  {
+   "value": "9.99e-17",
+   "spelling": "9.99e-17"
+  },
+  {
+   "value": "-9.99e-17",
+   "spelling": "-9.99e-17"
+  },
+  {
+   "value": "1e-16",
+   "spelling": "1e-16"
+  },
+  {
+   "value": "-1e-16",
+   "spelling": "-1e-16"
+  },
+  {
+   "value": "1.5e-16",
+   "spelling": "1.5e-16"
+  },
+  {
+   "value": "-1.5e-16",
+   "spelling": "-1.5e-16"
+  },
+  {
+   "value": "9.99e-16",
+   "spelling": "9.99e-16"
+  },
+  {
+   "value": "-9.99e-16",
+   "spelling": "-9.99e-16"
+  },
+  {
+   "value": "1e-15",
+   "spelling": "1e-15"
+  },
+  {
+   "value": "-1e-15",
+   "spelling": "-1e-15"
+  },
+  {
+   "value": "1.5e-15",
+   "spelling": "1.5e-15"
+  },
+  {
+   "value": "-1.5e-15",
+   "spelling": "-1.5e-15"
+  },
+  {
+   "value": "9.99e-15",
+   "spelling": "9.99e-15"
+  },
+  {
+   "value": "-9.99e-15",
+   "spelling": "-9.99e-15"
+  },
+  {
+   "value": "1e-14",
+   "spelling": "1e-14"
+  },
+  {
+   "value": "-1e-14",
+   "spelling": "-1e-14"
+  },
+  {
+   "value": "1.5e-14",
+   "spelling": "1.5e-14"
+  },
+  {
+   "value": "-1.5e-14",
+   "spelling": "-1.5e-14"
+  },
+  {
+   "value": "9.99e-14",
+   "spelling": "9.99e-14"
+  },
+  {
+   "value": "-9.99e-14",
+   "spelling": "-9.99e-14"
+  },
+  {
+   "value": "1e-13",
+   "spelling": "1e-13"
+  },
+  {
+   "value": "-1e-13",
+   "spelling": "-1e-13"
+  },
+  {
+   "value": "1.5e-13",
+   "spelling": "1.5e-13"
+  },
+  {
+   "value": "-1.5e-13",
+   "spelling": "-1.5e-13"
+  },
+  {
+   "value": "9.99e-13",
+   "spelling": "9.99e-13"
+  },
+  {
+   "value": "-9.99e-13",
+   "spelling": "-9.99e-13"
+  },
+  {
+   "value": "1e-12",
+   "spelling": "1e-12"
+  },
+  {
+   "value": "-1e-12",
+   "spelling": "-1e-12"
+  },
+  {
+   "value": "1.5e-12",
+   "spelling": "1.5e-12"
+  },
+  {
+   "value": "-1.5e-12",
+   "spelling": "-1.5e-12"
+  },
+  {
+   "value": "9.99e-12",
+   "spelling": "9.99e-12"
+  },
+  {
+   "value": "-9.99e-12",
+   "spelling": "-9.99e-12"
+  },
+  {
+   "value": "1e-11",
+   "spelling": "1e-11"
+  },
+  {
+   "value": "-1e-11",
+   "spelling": "-1e-11"
+  },
+  {
+   "value": "1.5e-11",
+   "spelling": "1.5e-11"
+  },
+  {
+   "value": "-1.5e-11",
+   "spelling": "-1.5e-11"
+  },
+  {
+   "value": "9.99e-11",
+   "spelling": "9.99e-11"
+  },
+  {
+   "value": "-9.99e-11",
+   "spelling": "-9.99e-11"
+  },
+  {
+   "value": "1e-10",
+   "spelling": "1e-10"
+  },
+  {
+   "value": "-1e-10",
+   "spelling": "-1e-10"
+  },
+  {
+   "value": "1.5e-10",
+   "spelling": "1.5e-10"
+  },
+  {
+   "value": "-1.5e-10",
+   "spelling": "-1.5e-10"
+  },
+  {
+   "value": "9.99e-10",
+   "spelling": "9.99e-10"
+  },
+  {
+   "value": "-9.99e-10",
+   "spelling": "-9.99e-10"
+  },
+  {
+   "value": "1e-9",
+   "spelling": "1e-9"
+  },
+  {
+   "value": "-1e-9",
+   "spelling": "-1e-9"
+  },
+  {
+   "value": "1.5e-9",
+   "spelling": "1.5e-9"
+  },
+  {
+   "value": "-1.5e-9",
+   "spelling": "-1.5e-9"
+  },
+  {
+   "value": "9.99e-9",
+   "spelling": "9.99e-9"
+  },
+  {
+   "value": "-9.99e-9",
+   "spelling": "-9.99e-9"
+  },
+  {
+   "value": "1e-8",
+   "spelling": "1e-8"
+  },
+  {
+   "value": "-1e-8",
+   "spelling": "-1e-8"
+  },
+  {
+   "value": "1.5e-8",
+   "spelling": "1.5e-8"
+  },
+  {
+   "value": "-1.5e-8",
+   "spelling": "-1.5e-8"
+  },
+  {
+   "value": "9.99e-8",
+   "spelling": "9.99e-8"
+  },
+  {
+   "value": "-9.99e-8",
+   "spelling": "-9.99e-8"
+  },
+  {
+   "value": "1e-7",
+   "spelling": "1e-7"
+  },
+  {
+   "value": "-1e-7",
+   "spelling": "-1e-7"
+  },
+  {
+   "value": "1.5e-7",
+   "spelling": "1.5e-7"
+  },
+  {
+   "value": "-1.5e-7",
+   "spelling": "-1.5e-7"
+  },
+  {
+   "value": "9.99e-7",
+   "spelling": "9.99e-7"
+  },
+  {
+   "value": "-9.99e-7",
+   "spelling": "-9.99e-7"
+  },
+  {
+   "value": "1e-6",
+   "spelling": "1e-6"
+  },
+  {
+   "value": "-1e-6",
+   "spelling": "-1e-6"
+  },
+  {
+   "value": "1.5e-6",
+   "spelling": "1.5e-6"
+  },
+  {
+   "value": "-1.5e-6",
+   "spelling": "-1.5e-6"
+  },
+  {
+   "value": "9.99e-6",
+   "spelling": "9.99e-6"
+  },
+  {
+   "value": "-9.99e-6",
+   "spelling": "-9.99e-6"
+  },
+  {
+   "value": "1e-5",
+   "spelling": "0.00001"
+  },
+  {
+   "value": "-1e-5",
+   "spelling": "-0.00001"
+  },
+  {
+   "value": "1.5e-5",
+   "spelling": "0.000015"
+  },
+  {
+   "value": "-1.5e-5",
+   "spelling": "-0.000015"
+  },
+  {
+   "value": "9.99e-5",
+   "spelling": "0.0000999"
+  },
+  {
+   "value": "-9.99e-5",
+   "spelling": "-0.0000999"
+  },
+  {
+   "value": "1e-4",
+   "spelling": "0.0001"
+  },
+  {
+   "value": "-1e-4",
+   "spelling": "-0.0001"
+  },
+  {
+   "value": "1.5e-4",
+   "spelling": "0.00015"
+  },
+  {
+   "value": "-1.5e-4",
+   "spelling": "-0.00015"
+  },
+  {
+   "value": "9.99e-4",
+   "spelling": "0.000999"
+  },
+  {
+   "value": "-9.99e-4",
+   "spelling": "-0.000999"
+  },
+  {
+   "value": "1e-3",
+   "spelling": "0.001"
+  },
+  {
+   "value": "-1e-3",
+   "spelling": "-0.001"
+  },
+  {
+   "value": "1.5e-3",
+   "spelling": "0.0015"
+  },
+  {
+   "value": "-1.5e-3",
+   "spelling": "-0.0015"
+  },
+  {
+   "value": "9.99e-3",
+   "spelling": "0.00999"
+  },
+  {
+   "value": "-9.99e-3",
+   "spelling": "-0.00999"
+  },
+  {
+   "value": "1e-2",
+   "spelling": "0.01"
+  },
+  {
+   "value": "-1e-2",
+   "spelling": "-0.01"
+  },
+  {
+   "value": "1.5e-2",
+   "spelling": "0.015"
+  },
+  {
+   "value": "-1.5e-2",
+   "spelling": "-0.015"
+  },
+  {
+   "value": "9.99e-2",
+   "spelling": "0.0999"
+  },
+  {
+   "value": "-9.99e-2",
+   "spelling": "-0.0999"
+  },
+  {
+   "value": "1e-1",
+   "spelling": "0.1"
+  },
+  {
+   "value": "-1e-1",
+   "spelling": "-0.1"
+  },
+  {
+   "value": "1.5e-1",
+   "spelling": "0.15"
+  },
+  {
+   "value": "-1.5e-1",
+   "spelling": "-0.15"
+  },
+  {
+   "value": "9.99e-1",
+   "spelling": "0.999"
+  },
+  {
+   "value": "-9.99e-1",
+   "spelling": "-0.999"
+  },
+  {
+   "value": "1e0",
+   "spelling": "1.0"
+  },
+  {
+   "value": "-1e0",
+   "spelling": "-1.0"
+  },
+  {
+   "value": "1.5e0",
+   "spelling": "1.5"
+  },
+  {
+   "value": "-1.5e0",
+   "spelling": "-1.5"
+  },
+  {
+   "value": "9.99e0",
+   "spelling": "9.99"
+  },
+  {
+   "value": "-9.99e0",
+   "spelling": "-9.99"
+  },
+  {
+   "value": "1e1",
+   "spelling": "10.0"
+  },
+  {
+   "value": "-1e1",
+   "spelling": "-10.0"
+  },
+  {
+   "value": "1.5e1",
+   "spelling": "15.0"
+  },
+  {
+   "value": "-1.5e1",
+   "spelling": "-15.0"
+  },
+  {
+   "value": "9.99e1",
+   "spelling": "99.9"
+  },
+  {
+   "value": "-9.99e1",
+   "spelling": "-99.9"
+  },
+  {
+   "value": "1e2",
+   "spelling": "100.0"
+  },
+  {
+   "value": "-1e2",
+   "spelling": "-100.0"
+  },
+  {
+   "value": "1.5e2",
+   "spelling": "150.0"
+  },
+  {
+   "value": "-1.5e2",
+   "spelling": "-150.0"
+  },
+  {
+   "value": "9.99e2",
+   "spelling": "999.0"
+  },
+  {
+   "value": "-9.99e2",
+   "spelling": "-999.0"
+  },
+  {
+   "value": "1e3",
+   "spelling": "1000.0"
+  },
+  {
+   "value": "-1e3",
+   "spelling": "-1000.0"
+  },
+  {
+   "value": "1.5e3",
+   "spelling": "1500.0"
+  },
+  {
+   "value": "-1.5e3",
+   "spelling": "-1500.0"
+  },
+  {
+   "value": "9.99e3",
+   "spelling": "9990.0"
+  },
+  {
+   "value": "-9.99e3",
+   "spelling": "-9990.0"
+  },
+  {
+   "value": "1e4",
+   "spelling": "10000.0"
+  },
+  {
+   "value": "-1e4",
+   "spelling": "-10000.0"
+  },
+  {
+   "value": "1.5e4",
+   "spelling": "15000.0"
+  },
+  {
+   "value": "-1.5e4",
+   "spelling": "-15000.0"
+  },
+  {
+   "value": "9.99e4",
+   "spelling": "99900.0"
+  },
+  {
+   "value": "-9.99e4",
+   "spelling": "-99900.0"
+  },
+  {
+   "value": "1e5",
+   "spelling": "100000.0"
+  },
+  {
+   "value": "-1e5",
+   "spelling": "-100000.0"
+  },
+  {
+   "value": "1.5e5",
+   "spelling": "150000.0"
+  },
+  {
+   "value": "-1.5e5",
+   "spelling": "-150000.0"
+  },
+  {
+   "value": "9.99e5",
+   "spelling": "999000.0"
+  },
+  {
+   "value": "-9.99e5",
+   "spelling": "-999000.0"
+  },
+  {
+   "value": "1e6",
+   "spelling": "1000000.0"
+  },
+  {
+   "value": "-1e6",
+   "spelling": "-1000000.0"
+  },
+  {
+   "value": "1.5e6",
+   "spelling": "1500000.0"
+  },
+  {
+   "value": "-1.5e6",
+   "spelling": "-1500000.0"
+  },
+  {
+   "value": "9.99e6",
+   "spelling": "9990000.0"
+  },
+  {
+   "value": "-9.99e6",
+   "spelling": "-9990000.0"
+  },
+  {
+   "value": "1e7",
+   "spelling": "10000000.0"
+  },
+  {
+   "value": "-1e7",
+   "spelling": "-10000000.0"
+  },
+  {
+   "value": "1.5e7",
+   "spelling": "15000000.0"
+  },
+  {
+   "value": "-1.5e7",
+   "spelling": "-15000000.0"
+  },
+  {
+   "value": "9.99e7",
+   "spelling": "99900000.0"
+  },
+  {
+   "value": "-9.99e7",
+   "spelling": "-99900000.0"
+  },
+  {
+   "value": "1e8",
+   "spelling": "100000000.0"
+  },
+  {
+   "value": "-1e8",
+   "spelling": "-100000000.0"
+  },
+  {
+   "value": "1.5e8",
+   "spelling": "150000000.0"
+  },
+  {
+   "value": "-1.5e8",
+   "spelling": "-150000000.0"
+  },
+  {
+   "value": "9.99e8",
+   "spelling": "999000000.0"
+  },
+  {
+   "value": "-9.99e8",
+   "spelling": "-999000000.0"
+  },
+  {
+   "value": "1e9",
+   "spelling": "1000000000.0"
+  },
+  {
+   "value": "-1e9",
+   "spelling": "-1000000000.0"
+  },
+  {
+   "value": "1.5e9",
+   "spelling": "1500000000.0"
+  },
+  {
+   "value": "-1.5e9",
+   "spelling": "-1500000000.0"
+  },
+  {
+   "value": "9.99e9",
+   "spelling": "9990000000.0"
+  },
+  {
+   "value": "-9.99e9",
+   "spelling": "-9990000000.0"
+  },
+  {
+   "value": "1e10",
+   "spelling": "10000000000.0"
+  },
+  {
+   "value": "-1e10",
+   "spelling": "-10000000000.0"
+  },
+  {
+   "value": "1.5e10",
+   "spelling": "15000000000.0"
+  },
+  {
+   "value": "-1.5e10",
+   "spelling": "-15000000000.0"
+  },
+  {
+   "value": "9.99e10",
+   "spelling": "99900000000.0"
+  },
+  {
+   "value": "-9.99e10",
+   "spelling": "-99900000000.0"
+  },
+  {
+   "value": "1e11",
+   "spelling": "100000000000.0"
+  },
+  {
+   "value": "-1e11",
+   "spelling": "-100000000000.0"
+  },
+  {
+   "value": "1.5e11",
+   "spelling": "150000000000.0"
+  },
+  {
+   "value": "-1.5e11",
+   "spelling": "-150000000000.0"
+  },
+  {
+   "value": "9.99e11",
+   "spelling": "999000000000.0"
+  },
+  {
+   "value": "-9.99e11",
+   "spelling": "-999000000000.0"
+  },
+  {
+   "value": "1e12",
+   "spelling": "1000000000000.0"
+  },
+  {
+   "value": "-1e12",
+   "spelling": "-1000000000000.0"
+  },
+  {
+   "value": "1.5e12",
+   "spelling": "1500000000000.0"
+  },
+  {
+   "value": "-1.5e12",
+   "spelling": "-1500000000000.0"
+  },
+  {
+   "value": "9.99e12",
+   "spelling": "9990000000000.0"
+  },
+  {
+   "value": "-9.99e12",
+   "spelling": "-9990000000000.0"
+  },
+  {
+   "value": "1e13",
+   "spelling": "10000000000000.0"
+  },
+  {
+   "value": "-1e13",
+   "spelling": "-10000000000000.0"
+  },
+  {
+   "value": "1.5e13",
+   "spelling": "15000000000000.0"
+  },
+  {
+   "value": "-1.5e13",
+   "spelling": "-15000000000000.0"
+  },
+  {
+   "value": "9.99e13",
+   "spelling": "99900000000000.0"
+  },
+  {
+   "value": "-9.99e13",
+   "spelling": "-99900000000000.0"
+  },
+  {
+   "value": "1e14",
+   "spelling": "100000000000000.0"
+  },
+  {
+   "value": "-1e14",
+   "spelling": "-100000000000000.0"
+  },
+  {
+   "value": "1.5e14",
+   "spelling": "150000000000000.0"
+  },
+  {
+   "value": "-1.5e14",
+   "spelling": "-150000000000000.0"
+  },
+  {
+   "value": "9.99e14",
+   "spelling": "999000000000000.0"
+  },
+  {
+   "value": "-9.99e14",
+   "spelling": "-999000000000000.0"
+  },
+  {
+   "value": "1e15",
+   "spelling": "1000000000000000.0"
+  },
+  {
+   "value": "-1e15",
+   "spelling": "-1000000000000000.0"
+  },
+  {
+   "value": "1.5e15",
+   "spelling": "1500000000000000.0"
+  },
+  {
+   "value": "-1.5e15",
+   "spelling": "-1500000000000000.0"
+  },
+  {
+   "value": "9.99e15",
+   "spelling": "9990000000000000.0"
+  },
+  {
+   "value": "-9.99e15",
+   "spelling": "-9990000000000000.0"
+  },
+  {
+   "value": "1e16",
+   "spelling": "1e+16"
+  },
+  {
+   "value": "-1e16",
+   "spelling": "-1e+16"
+  },
+  {
+   "value": "1.5e16",
+   "spelling": "1.5e+16"
+  },
+  {
+   "value": "-1.5e16",
+   "spelling": "-1.5e+16"
+  },
+  {
+   "value": "9.99e16",
+   "spelling": "9.99e+16"
+  },
+  {
+   "value": "-9.99e16",
+   "spelling": "-9.99e+16"
+  },
+  {
+   "value": "1e17",
+   "spelling": "1e+17"
+  },
+  {
+   "value": "-1e17",
+   "spelling": "-1e+17"
+  },
+  {
+   "value": "1.5e17",
+   "spelling": "1.5e+17"
+  },
+  {
+   "value": "-1.5e17",
+   "spelling": "-1.5e+17"
+  },
+  {
+   "value": "9.99e17",
+   "spelling": "9.99e+17"
+  },
+  {
+   "value": "-9.99e17",
+   "spelling": "-9.99e+17"
+  },
+  {
+   "value": "1e18",
+   "spelling": "1e+18"
+  },
+  {
+   "value": "-1e18",
+   "spelling": "-1e+18"
+  },
+  {
+   "value": "1.5e18",
+   "spelling": "1.5e+18"
+  },
+  {
+   "value": "-1.5e18",
+   "spelling": "-1.5e+18"
+  },
+  {
+   "value": "9.99e18",
+   "spelling": "9.99e+18"
+  },
+  {
+   "value": "-9.99e18",
+   "spelling": "-9.99e+18"
+  },
+  {
+   "value": "1e19",
+   "spelling": "1e+19"
+  },
+  {
+   "value": "-1e19",
+   "spelling": "-1e+19"
+  },
+  {
+   "value": "1.5e19",
+   "spelling": "1.5e+19"
+  },
+  {
+   "value": "-1.5e19",
+   "spelling": "-1.5e+19"
+  },
+  {
+   "value": "9.99e19",
+   "spelling": "9.99e+19"
+  },
+  {
+   "value": "-9.99e19",
+   "spelling": "-9.99e+19"
+  },
+  {
+   "value": "1e20",
+   "spelling": "1e+20"
+  },
+  {
+   "value": "-1e20",
+   "spelling": "-1e+20"
+  },
+  {
+   "value": "1.5e20",
+   "spelling": "1.5e+20"
+  },
+  {
+   "value": "-1.5e20",
+   "spelling": "-1.5e+20"
+  },
+  {
+   "value": "9.99e20",
+   "spelling": "9.99e+20"
+  },
+  {
+   "value": "-9.99e20",
+   "spelling": "-9.99e+20"
+  },
+  {
+   "value": "1e21",
+   "spelling": "1e+21"
+  },
+  {
+   "value": "-1e21",
+   "spelling": "-1e+21"
+  },
+  {
+   "value": "1.5e21",
+   "spelling": "1.5e+21"
+  },
+  {
+   "value": "-1.5e21",
+   "spelling": "-1.5e+21"
+  },
+  {
+   "value": "9.99e21",
+   "spelling": "9.99e+21"
+  },
+  {
+   "value": "-9.99e21",
+   "spelling": "-9.99e+21"
+  },
+  {
+   "value": "1e22",
+   "spelling": "1e+22"
+  },
+  {
+   "value": "-1e22",
+   "spelling": "-1e+22"
+  },
+  {
+   "value": "1.5e22",
+   "spelling": "1.5e+22"
+  },
+  {
+   "value": "-1.5e22",
+   "spelling": "-1.5e+22"
+  },
+  {
+   "value": "9.99e22",
+   "spelling": "9.99e+22"
+  },
+  {
+   "value": "-9.99e22",
+   "spelling": "-9.99e+22"
+  },
+  {
+   "value": "1e23",
+   "spelling": "1e+23"
+  },
+  {
+   "value": "-1e23",
+   "spelling": "-1e+23"
+  },
+  {
+   "value": "1.5e23",
+   "spelling": "1.5e+23"
+  },
+  {
+   "value": "-1.5e23",
+   "spelling": "-1.5e+23"
+  },
+  {
+   "value": "9.99e23",
+   "spelling": "9.99e+23"
+  },
+  {
+   "value": "-9.99e23",
+   "spelling": "-9.99e+23"
+  },
+  {
+   "value": "1e24",
+   "spelling": "1e+24"
+  },
+  {
+   "value": "-1e24",
+   "spelling": "-1e+24"
+  },
+  {
+   "value": "1.5e24",
+   "spelling": "1.5e+24"
+  },
+  {
+   "value": "-1.5e24",
+   "spelling": "-1.5e+24"
+  },
+  {
+   "value": "9.99e24",
+   "spelling": "9.99e+24"
+  },
+  {
+   "value": "-9.99e24",
+   "spelling": "-9.99e+24"
+  },
+  {
+   "value": "1e25",
+   "spelling": "1e+25"
+  },
+  {
+   "value": "-1e25",
+   "spelling": "-1e+25"
+  },
+  {
+   "value": "1.5e25",
+   "spelling": "1.5e+25"
+  },
+  {
+   "value": "-1.5e25",
+   "spelling": "-1.5e+25"
+  },
+  {
+   "value": "9.99e25",
+   "spelling": "9.99e+25"
+  },
+  {
+   "value": "-9.99e25",
+   "spelling": "-9.99e+25"
+  },
+  {
+   "value": "1e26",
+   "spelling": "1e+26"
+  },
+  {
+   "value": "-1e26",
+   "spelling": "-1e+26"
+  },
+  {
+   "value": "1.5e26",
+   "spelling": "1.5e+26"
+  },
+  {
+   "value": "-1.5e26",
+   "spelling": "-1.5e+26"
+  },
+  {
+   "value": "9.99e26",
+   "spelling": "9.99e+26"
+  },
+  {
+   "value": "-9.99e26",
+   "spelling": "-9.99e+26"
+  },
+  {
+   "value": "1e27",
+   "spelling": "1e+27"
+  },
+  {
+   "value": "-1e27",
+   "spelling": "-1e+27"
+  },
+  {
+   "value": "1.5e27",
+   "spelling": "1.5e+27"
+  },
+  {
+   "value": "-1.5e27",
+   "spelling": "-1.5e+27"
+  },
+  {
+   "value": "9.99e27",
+   "spelling": "9.99e+27"
+  },
+  {
+   "value": "-9.99e27",
+   "spelling": "-9.99e+27"
+  },
+  {
+   "value": "1e28",
+   "spelling": "1e+28"
+  },
+  {
+   "value": "-1e28",
+   "spelling": "-1e+28"
+  },
+  {
+   "value": "1.5e28",
+   "spelling": "1.5e+28"
+  },
+  {
+   "value": "-1.5e28",
+   "spelling": "-1.5e+28"
+  },
+  {
+   "value": "9.99e28",
+   "spelling": "9.99e+28"
+  },
+  {
+   "value": "-9.99e28",
+   "spelling": "-9.99e+28"
+  },
+  {
+   "value": "1e29",
+   "spelling": "1e+29"
+  },
+  {
+   "value": "-1e29",
+   "spelling": "-1e+29"
+  },
+  {
+   "value": "1.5e29",
+   "spelling": "1.5e+29"
+  },
+  {
+   "value": "-1.5e29",
+   "spelling": "-1.5e+29"
+  },
+  {
+   "value": "9.99e29",
+   "spelling": "9.99e+29"
+  },
+  {
+   "value": "-9.99e29",
+   "spelling": "-9.99e+29"
+  },
+  {
+   "value": "1e30",
+   "spelling": "1e+30"
+  },
+  {
+   "value": "-1e30",
+   "spelling": "-1e+30"
+  },
+  {
+   "value": "1.5e30",
+   "spelling": "1.5e+30"
+  },
+  {
+   "value": "-1.5e30",
+   "spelling": "-1.5e+30"
+  },
+  {
+   "value": "9.99e30",
+   "spelling": "9.99e+30"
+  },
+  {
+   "value": "-9.99e30",
+   "spelling": "-9.99e+30"
+  },
+  {
+   "value": "5e-324",
+   "spelling": "5e-324"
+  },
+  {
+   "value": "1.7976931348623157e308",
+   "spelling": "1.7976931348623157e+308"
+  },
+  {
+   "value": "-1.7976931348623157e308",
+   "spelling": "-1.7976931348623157e+308"
+  },
+  {
+   "value": "-0.0",
+   "spelling": "-0.0"
+  },
+  {
+   "value": "0.0",
+   "spelling": "0.0"
+  },
+  {
+   "value": "0.1",
+   "spelling": "0.1"
+  },
+  {
+   "value": "0.2",
+   "spelling": "0.2"
+  },
+  {
+   "value": "0.3",
+   "spelling": "0.3"
+  },
+  {
+   "value": "9007199254740992.0",
+   "spelling": "9007199254740992.0"
+  },
+  {
+   "value": "9007199254740994.0",
+   "spelling": "9007199254740994.0"
+  },
+  {
+   "value": "9007199254740993",
+   "spelling": "9007199254740992.0"
+  },
+  {
+   "value": "1.2345e-5",
+   "spelling": "0.000012345"
+  },
+  {
+   "value": "0.000012345",
+   "spelling": "0.000012345"
+  },
+  {
+   "value": "123456789012345678",
+   "spelling": "1.2345678901234568e+17"
+  },
+  {
+   "value": "12345678901234567e-5",
+   "spelling": "123456789012.34567"
+  },
+  {
+   "value": "0.30000000000000004",
+   "spelling": "0.30000000000000004"
+  },
+  {
+   "value": "1.0000000000000002",
+   "spelling": "1.0000000000000002"
+  },
+  {
+   "value": "2.2250738585072014e-308",
+   "spelling": "2.2250738585072014e-308"
+  },
+  {
+   "value": "4.9406564584124654e-324",
+   "spelling": "5e-324"
+  },
+  {
+   "value": "9.999999999999999e22",
+   "spelling": "1e+23"
+  },
+  {
+   "value": "123.456",
+   "spelling": "123.456"
+  },
+  {
+   "value": "1.1",
+   "spelling": "1.1"
+  },
+  {
+   "value": "3.14159",
+   "spelling": "3.14159"
+  },
+  {
+   "value": "4567890123456789e0",
+   "spelling": "4567890123456789.0"
+  },
+  {
+   "value": "0.12345678901234567",
+   "spelling": "0.12345678901234566"
+  },
+  {
+   "value": "1.1234567890123456",
+   "spelling": "1.1234567890123457"
+  },
+  {
+   "value": "9135780246913578e33",
+   "spelling": "9.135780246913578e+48"
+  },
+  {
+   "value": "0.012345678901234567",
+   "spelling": "0.012345678901234567"
+  },
+  {
+   "value": "2.123456789012345",
+   "spelling": "2.123456789012345"
+  },
+  {
+   "value": "3703670370370367e26",
+   "spelling": "3.703670370370367e+41"
+  },
+  {
+   "value": "0.0012345678901234567",
+   "spelling": "0.0012345678901234567"
+  },
+  {
+   "value": "3.12345678901234",
+   "spelling": "3.12345678901234"
+  },
+  {
+   "value": "8271560493827156e19",
+   "spelling": "8.271560493827156e+34"
+  },
+  {
+   "value": "0.00012345678901234567",
+   "spelling": "0.00012345678901234567"
+  },
+  {
+   "value": "4.1234567890123",
+   "spelling": "4.1234567890123"
+  },
+  {
+   "value": "2839450617283945e12",
+   "spelling": "2.839450617283945e+27"
+  },
+  {
+   "value": "0.000012345678901234567",
+   "spelling": "0.000012345678901234568"
+  },
+  {
+   "value": "5.123456789012",
+   "spelling": "5.123456789012"
+  },
+  {
+   "value": "7407340740740734e5",
+   "spelling": "7.407340740740734e+20"
+  },
+  {
+   "value": "0.0000012345678901234567",
+   "spelling": "1.2345678901234567e-6"
+  },
+  {
+   "value": "6.1234567890123456",
+   "spelling": "6.123456789012345"
+  },
+  {
+   "value": "1975230864197523e38",
+   "spelling": "1.975230864197523e+53"
+  },
+  {
+   "value": "0.00000012345678901234567",
+   "spelling": "1.2345678901234566e-7"
+  },
+  {
+   "value": "7.123456789012345",
+   "spelling": "7.123456789012345"
+  },
+  {
+   "value": "6543120987654312e31",
+   "spelling": "6.543120987654312e+46"
+  },
+  {
+   "value": "0.000000012345678901234567",
+   "spelling": "1.2345678901234567e-8"
+  },
+  {
+   "value": "8.12345678901234",
+   "spelling": "8.12345678901234"
+  },
+  {
+   "value": "1111011111111101e24",
+   "spelling": "1.111011111111101e+39"
+  },
+  {
+   "value": "0.0000000012345678901234567",
+   "spelling": "1.2345678901234566e-9"
+  },
+  {
+   "value": "9.1234567890123",
+   "spelling": "9.1234567890123"
+  },
+  {
+   "value": "5678901234567890e17",
+   "spelling": "5.67890123456789e+32"
+  },
+  {
+   "value": "0.00000000012345678901234567",
+   "spelling": "1.2345678901234568e-10"
+  },
+  {
+   "value": "10.123456789012",
+   "spelling": "10.123456789012"
+  },
+  {
+   "value": "246791358024679e10",
+   "spelling": "2.46791358024679e+24"
+  },
+  {
+   "value": "0.000000000012345678901234567",
+   "spelling": "1.2345678901234567e-11"
+  },
+  {
+   "value": "11.1234567890123456",
+   "spelling": "11.123456789012346"
+  },
+  {
+   "value": "4814681481481468e3",
+   "spelling": "4.814681481481468e+18"
+  },
+  {
+   "value": "0.0000000000012345678901234567",
+   "spelling": "1.2345678901234567e-12"
+  },
+  {
+   "value": "12.123456789012345",
+   "spelling": "12.123456789012344"
+  },
+  {
+   "value": "9382571604938257e36",
+   "spelling": "9.382571604938257e+51"
+  },
+  {
+   "value": "0.00000000000012345678901234567",
+   "spelling": "1.2345678901234566e-13"
+  },
+  {
+   "value": "13.12345678901234",
+   "spelling": "13.12345678901234"
+  },
+  {
+   "value": "3950461728395046e29",
+   "spelling": "3.950461728395046e+44"
+  },
+  {
+   "value": "0.000000000000012345678901234567",
+   "spelling": "1.2345678901234567e-14"
+  },
+  {
+   "value": "14.1234567890123",
+   "spelling": "14.1234567890123"
+  },
+  {
+   "value": "8518351851851835e22",
+   "spelling": "8.518351851851835e+37"
+  },
+  {
+   "value": "0.0000000000000012345678901234567",
+   "spelling": "1.2345678901234568e-15"
+  },
+  {
+   "value": "15.123456789012",
+   "spelling": "15.123456789012"
+  },
+  {
+   "value": "3086241975308624e15",
+   "spelling": "3.086241975308624e+30"
+  },
+  {
+   "value": "0.00000000000000012345678901234567",
+   "spelling": "1.2345678901234568e-16"
+  },
+  {
+   "value": "16.1234567890123456",
+   "spelling": "16.123456789012344"
+  },
+  {
+   "value": "7654132098765413e8",
+   "spelling": "7.654132098765412e+23"
+  },
+  {
+   "value": "0.000000000000000012345678901234567",
+   "spelling": "1.2345678901234567e-17"
+  },
+  {
+   "value": "17.123456789012345",
+   "spelling": "17.123456789012344"
+  },
+  {
+   "value": "2222022222222202e1",
+   "spelling": "2.222022222222202e+16"
+  },
+  {
+   "value": "0.0000000000000000012345678901234567",
+   "spelling": "1.2345678901234566e-18"
+  },
+  {
+   "value": "18.12345678901234",
+   "spelling": "18.12345678901234"
+  },
+  {
+   "value": "6789912345678991e34",
+   "spelling": "6.789912345678991e+49"
+  },
+  {
+   "value": "0.00000000000000000012345678901234567",
+   "spelling": "1.2345678901234568e-19"
+  },
+  {
+   "value": "19.1234567890123",
+   "spelling": "19.1234567890123"
+  },
+  {
+   "value": "1357802469135780e27",
+   "spelling": "1.35780246913578e+42"
+  },
+  {
+   "value": "0.000000000000000000012345678901234567",
+   "spelling": "1.2345678901234567e-20"
+  },
+  {
+   "value": "20.123456789012",
+   "spelling": "20.123456789012"
+  }
+ ]
+}
