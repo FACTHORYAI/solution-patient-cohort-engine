@@ -1512,6 +1512,496 @@ FEEDS = {
 }
 
 
+# --- the live block's spec, version 1 (a port of the platform's reader) -------------------------
+#
+# What `app/spec.json` holds for each block is one live block's spec (`live_spec` in the platform:
+# its `parse`, the shape, and `resolve`, every column the spec names against the binding's answer).
+# The platform's vectors for it, `tests/fixtures/live_spec.json`, are copied unmodified; the port
+# refuses at the same path with the same code.
+
+LIVE_VERSION = 1
+LIVE_MAX_SPEC_BYTES = 64 * 1024
+LIVE_MAX_TEXT = 200
+LIVE_MAX_DESCRIPTION = 500
+LIVE_MAX_TEXT_NODE = 2000
+LIVE_MAX_LABELS = 50
+LIVE_MAX_CRITERIA = 16
+LIVE_MAX_PLACEHOLDERS = 8
+LIVE_MAX_VALUES = 200
+LIVE_MAX_VALUE_LABEL_COLUMNS = 3
+LIVE_MAX_HEIGHT = 1200
+LIVE_MAX_MEASURES = 8
+LIVE_CHART_KEYS = (
+    "description",
+    "mark",
+    "orientation",
+    "stack",
+    "encode",
+    "sort",
+    "top",
+    "height",
+    "x_order",
+    "value_labels",
+)
+LIVE_NETWORK_KEYS = ("description", "binding", "encode", "height")
+LIVE_NETWORK_ENCODE = (
+    "source",
+    "target",
+    "source_label",
+    "source_type",
+    "target_label",
+    "target_type",
+    "relationship",
+    "total",
+)
+LIVE_MARKS = ("bar", "line", "area", "pie", "scatter", "heatmap")
+LIVE_AGGREGATES = ("sum", "mean", "median", "min", "max", "count", "none")
+LIVE_BUCKETS = ("day", "week", "month", "quarter", "year")
+LIVE_STYLES = ("number", "percent", "currency")
+LIVE_NODES = ("datachart", "table", "figure", "network", "text", "criteria")
+
+# Unicode `White_Space` (Rust's `char::is_whitespace`) and U+FEFF, which JavaScript's `trim` takes
+# for white space: one blank rule in the platform's checkers and its shell. Python's `isspace` also
+# takes U+001C to U+001F, so it is not used.
+_WHITE_SPACE = frozenset(
+    "\t\n\x0b\x0c\r \x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009"
+    "\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+)
+
+
+def is_blank(text: str) -> bool:
+    return all(ch in _WHITE_SPACE for ch in text)
+
+
+def _binding_path(path: str) -> str:
+    return "binding" if path == "" else f"binding.{path}"
+
+
+def _live_text(value: Any, path: str, what: str, most: int) -> str:
+    if not isinstance(value, str):
+        raise _refuse(path, "wrong_type", f"{what} is a text")
+    if is_blank(value):
+        raise _refuse(path, "empty", f"{what} is not empty")
+    if len(value) > most:
+        raise _refuse(path, "too_long", f"{what} is at most {most} characters")
+    if "\0" in value:
+        raise _refuse(path, "bad_text", f"{what} holds a character a text cannot")
+    return value
+
+
+def _live_one_of(value: Any, path: str, what: str, words: tuple[str, ...]) -> None:
+    if isinstance(value, str):
+        if value not in words:
+            raise _refuse(
+                path, "unknown_value", f"{_shown(value)} is no {what}; they are {', '.join(words)}"
+            )
+        return
+    raise _refuse(path, "wrong_type", f"{what} is a text")
+
+
+def _live_boolean(value: Any, path: str, what: str) -> None:
+    if not isinstance(value, bool):
+        raise _refuse(path, "wrong_type", f"{what} is true or false")
+
+
+def _live_whole(value: Any, path: str, what: str, least: int, most: int) -> None:
+    # `serde_json::Value::as_i64`: an integer of 64 bits, never a float spelled `3.0`.
+    if isinstance(value, int) and not isinstance(value, bool) and -(2**63) <= value < 2**63:
+        if not least <= value <= most:
+            raise _refuse(path, "out_of_range", f"{what} is a whole number from {least} to {most}")
+        return
+    raise _refuse(path, "wrong_type", f"{what} is a whole number from {least} to {most}")
+
+
+_PLACEHOLDER_OPEN = "{criteria."
+
+
+def _placeholder_scan(text: str):
+    """Each `{criteria.` of a text as `(name, ok)`: `ok` is whether a `}` and a parameter's name
+    follow, and the scan goes on after the name and `}` where it does, after `{criteria.` else."""
+    rest = text
+    while True:
+        at = rest.find(_PLACEHOLDER_OPEN)
+        if at < 0:
+            return
+        after = rest[at + len(_PLACEHOLDER_OPEN) :]
+        end = 0
+        while end < len(after) and (after[end] in "abcdefghijklmnopqrstuvwxyz0123456789_"):
+            end += 1
+        name = after[:end]
+        ok = after[end:].startswith("}") and _valid_param_name(name)
+        yield name, ok
+        rest = after[end + 1 :] if ok else after
+
+
+def placeholder_names(text: str) -> list[str]:
+    return [name for name, ok in _placeholder_scan(text) if ok]
+
+
+def _live_placeholders(text: str, path: str, what: str) -> None:
+    count = 0
+    for _name, ok in _placeholder_scan(text):
+        if not ok:
+            raise _refuse(
+                path,
+                "bad_placeholder",
+                f"{what} holds {_PLACEHOLDER_OPEN} that is not a criterion's placeholder: write "
+                "{criteria.<name>} with a parameter's name",
+            )
+        count += 1
+    if count > LIVE_MAX_PLACEHOLDERS:
+        raise _refuse(
+            path, "too_many", f"{what} holds at most {LIVE_MAX_PLACEHOLDERS} placeholders"
+        )
+
+
+def _live_title_text(value: Any, path: str, what: str, most: int) -> str:
+    text = _live_text(value, path, what, most)
+    _live_placeholders(text, path, what)
+    return text
+
+
+def _live_title(value: Any, path: str, what: str, most: int = LIVE_MAX_TEXT) -> None:
+    if isinstance(value, str):
+        _live_title_text(value, path, what, most)
+    elif isinstance(value, dict):
+        _only(value, ["en", "de"], path)
+        if not value:
+            raise _refuse(path, "empty", f"{what} has a text for a language")
+        for key in ("en", "de"):
+            if key in value:
+                _live_title_text(value[key], _join(path, key), what, most)
+    else:
+        raise _refuse(path, "wrong_type", f"{what} is a text, or a text for each language")
+
+
+def _live_height(value: Any) -> None:
+    if not _is_number(value):
+        raise _refuse("height", "wrong_type", "height is a number from 120 to 1200")
+    if not 120.0 <= float(value) <= LIVE_MAX_HEIGHT:
+        raise _refuse("height", "out_of_range", "height is a number from 120 to 1200")
+
+
+def _live_select(value: Any) -> tuple[str, str]:
+    mapping = _object(value, "select", "select")
+    _only(mapping, ["param", "column"], "select")
+    param = _live_text(
+        _required(mapping, "param", "select"), "select.param", "a parameter's name", LIVE_MAX_TEXT
+    )
+    if not _valid_param_name(param):
+        raise _refuse(
+            "select.param",
+            "bad_param_name",
+            "a parameter's name is a lowercase letter, then lowercase letters, digits and "
+            "underscores",
+        )
+    column = _live_text(
+        _required(mapping, "column", "select"), "select.column", "a column name", LIVE_MAX_TEXT
+    )
+    return param, column
+
+
+def _scalar_key(value: Any) -> tuple | None:
+    if isinstance(value, str):
+        return ("s", value)
+    if isinstance(value, bool):
+        return ("b", value)
+    if _is_number(value):
+        number = float(value)
+        return ("n", 0.0 if number == 0.0 else number)
+    return None
+
+
+def _live_x_order(value: Any, sorted_: bool) -> None:
+    if not isinstance(value, list):
+        raise _refuse("x_order", "wrong_type", "x_order is a list of values")
+    if not value:
+        raise _refuse("x_order", "empty", "x_order has at least one value")
+    if len(value) > LIVE_MAX_VALUES:
+        raise _refuse("x_order", "too_many", f"x_order has at most {LIVE_MAX_VALUES} values")
+    if sorted_:
+        raise _refuse(
+            "x_order",
+            "x_order_with_sort",
+            "x_order orders the x categories itself: it goes with no sort and no top",
+        )
+    seen: set[tuple] = set()
+    for index, entry in enumerate(value):
+        at = f"x_order[{index}]"
+        key = _scalar_key(entry)
+        if key is None:
+            raise _refuse(at, "wrong_type", "a value is a text, a number or true or false")
+        if isinstance(entry, str) and len(entry) > LIVE_MAX_TEXT:
+            raise _refuse(at, "too_long", "a value is at most 200 characters")
+        if key in seen:
+            raise _refuse(at, "duplicate", "x_order names each value once")
+        seen.add(key)
+
+
+def _live_value_labels(value: Any, named: list[tuple[str, str]]) -> None:
+    labels = _object(value, "value_labels", "value_labels")
+    if len(labels) > LIVE_MAX_VALUE_LABEL_COLUMNS:
+        raise _refuse(
+            "value_labels",
+            "too_many",
+            f"value_labels name at most {LIVE_MAX_VALUE_LABEL_COLUMNS} columns",
+        )
+    allowed = [column for path, column in named if path in ("encode.x", "encode.series")]
+    for column, values in labels.items():
+        at = _join("value_labels", column)
+        if column not in allowed:
+            raise _refuse(
+                at,
+                "value_labels_column",
+                "a column of value_labels is the one encode.x or encode.series names",
+            )
+        values = _object(values, at, "a column's labels")
+        if len(values) > LIVE_MAX_VALUES:
+            raise _refuse(
+                at, "too_many", f"a column's labels name at most {LIVE_MAX_VALUES} values"
+            )
+        for raw, label in values.items():
+            place = _join(at, raw)
+            if len(raw) > LIVE_MAX_TEXT:
+                raise _refuse(place, "too_long", "a value is at most 200 characters")
+            _live_title(label, place, "a label")
+
+
+def _live_datachart(mapping: dict[str, Any]) -> list[tuple[str, str]]:
+    named: list[tuple[str, str]] = []
+    if "description" in mapping:
+        _live_text(mapping["description"], "description", "a description", LIVE_MAX_DESCRIPTION)
+    _live_one_of(_required(mapping, "mark", ""), "mark", "mark", LIVE_MARKS)
+    if "orientation" in mapping:
+        _live_one_of(
+            mapping["orientation"], "orientation", "orientation", ("vertical", "horizontal")
+        )
+    if "stack" in mapping:
+        _live_boolean(mapping["stack"], "stack", "stack")
+    if "height" in mapping:
+        _live_height(mapping["height"])
+    encode = _object(_required(mapping, "encode", ""), "encode", "encode")
+    _only(encode, ["x", "y", "series", "bucket"], "encode")
+    x = _live_text(_required(encode, "x", "encode"), "encode.x", "a column name", LIVE_MAX_TEXT)
+    named.append(("encode.x", x))
+    if "series" in encode:
+        named.append(
+            (
+                "encode.series",
+                _live_text(encode["series"], "encode.series", "a column name", LIVE_MAX_TEXT),
+            )
+        )
+    if "bucket" in encode:
+        _live_one_of(encode["bucket"], "encode.bucket", "bucket", LIVE_BUCKETS)
+    y = _required(encode, "y", "encode")
+    if not isinstance(y, list):
+        raise _refuse("encode.y", "wrong_type", "y is a list of measures")
+    if not y:
+        raise _refuse("encode.y", "empty", "y has at least one measure")
+    if len(y) > LIVE_MAX_MEASURES:
+        raise _refuse("encode.y", "too_many", f"y has at most {LIVE_MAX_MEASURES} measures")
+    for index, measure in enumerate(y):
+        at = f"encode.y[{index}]"
+        measure = _object(measure, at, "a measure")
+        _only(measure, ["field", "aggregate", "label", "format"], at)
+        _live_one_of(
+            _required(measure, "aggregate", at),
+            _join(at, "aggregate"),
+            "aggregate",
+            LIVE_AGGREGATES,
+        )
+        if "field" in measure:
+            place = _join(at, "field")
+            named.append(
+                (place, _live_text(measure["field"], place, "a column name", LIVE_MAX_TEXT))
+            )
+        if "label" in measure:
+            _live_title(measure["label"], _join(at, "label"), "a label")
+        if "format" in measure:
+            place = _join(at, "format")
+            fmt = _object(measure["format"], place, "a format")
+            _only(fmt, ["style", "currency", "decimals"], place)
+            _live_one_of(
+                _required(fmt, "style", place), _join(place, "style"), "style", LIVE_STYLES
+            )
+            if "currency" in fmt:
+                _live_text(fmt["currency"], _join(place, "currency"), "a currency's code", 3)
+            if "decimals" in fmt:
+                _live_whole(fmt["decimals"], _join(place, "decimals"), "decimals", 0, 6)
+    if "sort" in mapping:
+        sort = _object(mapping["sort"], "sort", "sort")
+        _only(sort, ["by", "order"], "sort")
+        _live_text(_required(sort, "by", "sort"), "sort.by", "sort.by", LIVE_MAX_TEXT)
+        _live_one_of(_required(sort, "order", "sort"), "sort.order", "order", ("asc", "desc"))
+    if "top" in mapping:
+        top = _object(mapping["top"], "top", "top")
+        _only(top, ["count", "rest"], "top")
+        _live_whole(_required(top, "count", "top"), "top.count", "count", 1, 50)
+        if "rest" in top:
+            _live_boolean(top["rest"], "top.rest", "rest")
+    if "x_order" in mapping:
+        _live_x_order(mapping["x_order"], "sort" in mapping or "top" in mapping)
+    if "value_labels" in mapping:
+        _live_value_labels(mapping["value_labels"], named)
+    return named
+
+
+def _live_network(mapping: dict[str, Any]) -> list[tuple[str, str]]:
+    named: list[tuple[str, str]] = []
+    if "description" in mapping:
+        _live_text(mapping["description"], "description", "a description", LIVE_MAX_DESCRIPTION)
+    if "height" in mapping:
+        _live_height(mapping["height"])
+    encode = _object(_required(mapping, "encode", ""), "encode", "encode")
+    _only(encode, LIVE_NETWORK_ENCODE, "encode")
+    for key in ("source", "target"):
+        _required(encode, key, "encode")
+    for key in LIVE_NETWORK_ENCODE:
+        if key in encode:
+            place = _join("encode", key)
+            named.append((place, _live_text(encode[key], place, "a column name", LIVE_MAX_TEXT)))
+    return named
+
+
+def _live_criteria(mapping: dict[str, Any]) -> None:
+    for key in ("labels", "widget"):
+        if key not in mapping:
+            continue
+        entries = _object(mapping[key], key, key)
+        if len(entries) > LIVE_MAX_CRITERIA:
+            raise _refuse(key, "too_many", f"{key} name at most {LIVE_MAX_CRITERIA} parameters")
+        for name, entry in entries.items():
+            at = _join(key, name)
+            if not _valid_param_name(name):
+                raise _refuse(
+                    at,
+                    "bad_param_name",
+                    "a parameter's name is a lowercase letter, then lowercase letters, digits "
+                    "and underscores",
+                )
+            if key == "labels":
+                _live_title(entry, at, "a label")
+            else:
+                _live_one_of(entry, at, "widget", ("terms",))
+
+
+def live_parse(value: Any) -> dict[str, Any]:
+    """`live_spec::parse`: the shape of a block's spec. Gives `node`, whether it has a `binding`
+    (and the binding as parsed) and the columns the spec names beyond it, `named`, as
+    `(path, column)`."""
+    if compact_size(value) > LIVE_MAX_SPEC_BYTES:
+        raise _refuse("", "too_large", f"a block's spec is at most {LIVE_MAX_SPEC_BYTES} bytes")
+    mapping = _object(value, "", "a spec")
+    word = _required(mapping, "node", "")
+    if not isinstance(word, str):
+        raise _refuse("node", "wrong_type", "node is a text")
+    if word not in LIVE_NODES:
+        raise _refuse(
+            "node",
+            "unknown_node",
+            f"{_shown(word)} is no node a live block draws; they are datachart, table, figure, "
+            "network, text and criteria",
+        )
+    allowed = ["v", "node"]
+    if word == "datachart":
+        allowed += ["title", "binding", "select", *LIVE_CHART_KEYS]
+    elif word == "table":
+        allowed += ["title", "binding", "select", "labels"]
+    elif word == "figure":
+        allowed += ["title", "binding", "select", "unit", "label"]
+    elif word == "network":
+        allowed += ["title", *LIVE_NETWORK_KEYS]
+    elif word == "text":
+        allowed += ["text"]
+    else:
+        allowed += ["title", "labels", "widget"]
+    _only(mapping, allowed, "")
+    version = _required(mapping, "v", "")
+    if not _is_number(version):
+        raise _refuse("v", "wrong_type", "v is a number")
+    if float(version) != float(LIVE_VERSION):
+        raise _refuse("v", "unsupported_version", f"this release reads version {LIVE_VERSION}")
+    out: dict[str, Any] = {"node": word, "binding": None, "named": []}
+    if word == "text":
+        _live_title(_required(mapping, "text", ""), "text", "a text", LIVE_MAX_TEXT_NODE)
+        return out
+    if "title" in mapping:
+        _live_title(mapping["title"], "title", "a title")
+    if word == "criteria":
+        _live_criteria(mapping)
+        return out
+    binding = _required(mapping, "binding", "")
+    try:
+        out["binding"] = parse_binding(binding)
+    except BindingRefusal as why:
+        raise _refuse(_binding_path(why.path), why.code, why.reason) from None
+    named: list[tuple[str, str]] = out["named"]
+    if "select" in mapping:
+        _param, column = _live_select(mapping["select"])
+        named.append(("select.column", column))
+    if word == "datachart":
+        named.extend(_live_datachart(mapping))
+    elif word == "network":
+        named.extend(_live_network(mapping))
+    elif word == "table":
+        if "labels" in mapping:
+            labels = _object(mapping["labels"], "labels", "labels")
+            if len(labels) > LIVE_MAX_LABELS:
+                raise _refuse(
+                    "labels", "too_many", f"labels name at most {LIVE_MAX_LABELS} columns"
+                )
+            for column, label in labels.items():
+                at = _join("labels", column)
+                if len(column) > LIVE_MAX_TEXT:
+                    raise _refuse(at, "too_long", "a column's name is at most 200 characters")
+                _live_title(label, at, "a label")
+                named.append((at, column))
+    else:  # figure
+        for key in ("unit", "label"):
+            if key in mapping:
+                _live_title(mapping[key], key, key)
+    return out
+
+
+def live_resolve(parsed: dict[str, Any], outputs: list[tuple[str, str]]) -> None:
+    """`live_spec::resolve`'s second half: every column the spec names is a column of the
+    binding's answer (`outputs`, as `(name, kind)`)."""
+    names = {name for name, _kind in outputs}
+    for path, column in parsed["named"]:
+        if column not in names:
+            listed = ", ".join(_shown(name) for name, _kind in outputs[:20])
+            raise _refuse(
+                path,
+                "unknown_output",
+                f"{_shown(column)} is not a column of the block's answer; its columns are {listed}",
+            )
+
+
+def live_check(value: Any, columns: list[tuple[str, str]]) -> list[tuple[str, str]] | None:
+    """`live_spec::check`: the shape, then the resolution against a source's columns. Gives the
+    binding's answer columns, `None` for a `text` or a `criteria`."""
+    parsed = live_parse(value)
+    if parsed["binding"] is None:
+        return None
+    try:
+        resolved = resolve_binding(parsed["binding"], columns)
+    except BindingRefusal as why:
+        raise _refuse(_binding_path(why.path), why.code, why.reason) from None
+    live_resolve(parsed, resolved["outputs"])
+    return resolved["outputs"]
+
+
+def live_check_text(text: str, columns: list[tuple[str, str]]) -> list[tuple[str, str]] | None:
+    """`live_spec::parse_str` then the resolution: a spec's raw text, its size first."""
+    if len(text.encode("utf-8")) > LIVE_MAX_SPEC_BYTES:
+        raise _refuse("", "too_large", f"a block's spec is at most {LIVE_MAX_SPEC_BYTES} bytes")
+    try:
+        value = load_json(text)
+    except JsonError:
+        raise _refuse("", "wrong_type", "a spec is JSON") from None
+    return live_check(value, columns)
+
+
 class SpecError(FormatError):
     """A refusal of the app (its entry or its spec), with the key as the Rust reader names it."""
 
@@ -1572,7 +2062,7 @@ def _spec_binding(
     value: Any,
     reads: list[str],
     used: list[dict[str, Any]],
-) -> list[tuple[str, str]]:
+) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
     base = f"{at}.binding"
     try:
         parsed = parse_binding(value)
@@ -1620,11 +2110,76 @@ def _spec_binding(
                 "op": slot["op"],
             }
         )
-    return resolved["outputs"]
+    return resolved["outputs"], kinds
 
 
 def _debug_list(items: list[str]) -> str:
     return "[" + ", ".join(_debug(item) for item in items) + "]"
+
+
+def _titles_of(block: dict[str, Any]) -> list[tuple[str, Any]]:
+    """Where a block's titles stand, each with its path in the block: the block's `title`, a
+    table's `labels`, a figure's `unit` and `label`, a datachart's measure labels and
+    `value_labels`, a text's `text` and a criteria node's `labels`."""
+    out: list[tuple[str, Any]] = []
+    for key in ("title", "unit", "label", "text"):
+        if key in block:
+            out.append((key, block[key]))
+    if isinstance(block.get("labels"), dict):
+        out.extend((f"labels.{name}", value) for name, value in block["labels"].items())
+    encode = block.get("encode")
+    measures = encode.get("y") if isinstance(encode, dict) else None
+    if isinstance(measures, list):
+        for index, measure in enumerate(measures):
+            if isinstance(measure, dict) and "label" in measure:
+                out.append((f"encode.y[{index}].label", measure["label"]))
+    if isinstance(block.get("value_labels"), dict):
+        for column, values in block["value_labels"].items():
+            if isinstance(values, dict):
+                out.extend((f"value_labels.{column}.{raw}", v) for raw, v in values.items())
+    return out
+
+
+def _declared_criteria(manifest: dict) -> set[str]:
+    analyses = {a["name"]: a for a in manifest.get("analysis", [])}
+    return {
+        param["name"]
+        for name in manifest["app"]["analyses"]
+        if name in analyses
+        for param in criteria_params(manifest, analyses[name])
+    }
+
+
+def _check_criteria(manifest: dict, block: dict[str, Any], at: str) -> None:
+    """Every criterion a block names, a placeholder in a title or a key of a criteria node's
+    `labels` or `widget`, is one the app declares (`unknown_criterion`, at the name's place)."""
+    declared = _declared_criteria(manifest)
+
+    def unknown(key: str, name: str) -> SpecError:
+        return _spec_error(
+            key,
+            f"unknown_criterion: {_debug(name)} is no criterion of the app's analyses; they are "
+            f"{_debug_list(sorted(declared))}",
+        )
+
+    for path, title in _titles_of(block):
+        if isinstance(title, str):
+            texts = [(path, title)]
+        elif isinstance(title, dict):
+            texts = [(f"{path}.{lang}", v) for lang, v in title.items() if isinstance(v, str)]
+        else:
+            texts = []
+        for place, text in texts:
+            for name in placeholder_names(text):
+                if name not in declared:
+                    raise unknown(f"{at}.{place}", name)
+    if block.get("node") == "criteria":
+        for key in ("labels", "widget"):
+            entries = block.get(key)
+            if isinstance(entries, dict):
+                for name in entries:
+                    if name not in declared:
+                        raise unknown(f"{at}.{key}.{name}", name)
 
 
 def check_spec(manifest: dict, spec: Any) -> list[dict[str, Any]]:
@@ -1667,8 +2222,11 @@ def check_spec(manifest: dict, spec: Any) -> list[dict[str, Any]]:
         if _spec_string(mapping, f"{at}.node") == "":
             raise _spec_error(f"{at}.node", "is empty")
         outputs = None
+        source_kinds = None
         if "binding" in mapping:
-            outputs = _spec_binding(manifest, at, index, mapping["binding"], section["reads"], used)
+            outputs, source_kinds = _spec_binding(
+                manifest, at, index, mapping["binding"], section["reads"], used
+            )
         if "select" in mapping:
             key = f"{at}.select"
             if outputs is None:
@@ -1704,6 +2262,17 @@ def check_spec(manifest: dict, spec: Any) -> list[dict[str, Any]]:
                     f"blocks[{setters[param][0]}]",
                 )
             setters[param] = (index, source)
+        # The block as the live block reads it: its node, its keys and their limits, and every
+        # column it names a column of its binding's answer. A block with no binding (a `text`, a
+        # `criteria`) has no source to resolve against.
+        try:
+            if source_kinds is not None:
+                live_check(block, source_kinds)
+            else:
+                live_parse(block)
+        except BindingRefusal as why:
+            raise _spec_error(at if why.path == "" else f"{at}.{why.path}", why.reason) from None
+        _check_criteria(manifest, mapping, at)
         out.append({"section": section["name"], "block": block})
     for use in used:
         if use["param"] not in setters:

@@ -49,6 +49,9 @@ SPEC_PATH = REPO / "app" / "spec.json"
 # The platform's binding grammar conformance vectors, version 1, unmodified. A change to the grammar
 # is a new file here, with its hash, and a port that passes it.
 VECTORS_SHA256 = "bb8de43a265652357d2a7e4e776f7221ae07e12fc0c770fab31bed5069689b36"
+# The platform's conformance vectors of a live block's whole spec, version 1, unmodified.
+LIVE_VECTORS = REPO / "tests" / "fixtures" / "live_spec.json"
+LIVE_VECTORS_SHA256 = "0590b1d3832fad9c029faf68361988ee4cf2d78055e081164d2fdf8a60c2a5a9"
 
 with (REPO / "facthory.toml").open("rb") as handle:
     MANIFEST: dict[str, Any] = tomllib.load(handle)
@@ -85,6 +88,7 @@ def block_index(node: str, section: str, nth: int = 0) -> int:
 
 # Where this solution's blocks are, by what they are.
 CRITERIA = block_index("criteria", "criteria")
+X_ORDER = block_index("datachart", "who", 2)
 NARROWING = block_index("datachart", "narrows")
 DRUGS = block_index("datachart", "who", 0)
 COHORT = block_index("table", "who")
@@ -162,6 +166,46 @@ def test_the_vectors_the_port_covers_are_all_of_accepted_and_refused() -> None:
     assert len(ACCEPTED) == 102 and len(REFUSED) == 156
     assert len(vectors()["params"]) == 22
     assert sum("param_value" in e for e in ACCEPTED) == 8
+
+
+# --- the live block's spec vectors ----------------------------------------------------------
+
+
+def live_vectors() -> dict[str, Any]:
+    return load_json(LIVE_VECTORS.read_text(encoding="utf-8"))
+
+
+def test_the_live_spec_vectors_are_the_platforms_file_unmodified() -> None:
+    assert hashlib.sha256(LIVE_VECTORS.read_bytes()).hexdigest() == LIVE_VECTORS_SHA256
+
+
+def live_run(entry: dict[str, Any]) -> Any:
+    columns = [(c["name"], c["kind"]) for c in live_vectors()["sources"][entry["source"]]]
+    if "text" in entry:
+        return formatcheck.live_check_text(entry["text"], columns)
+    return formatcheck.live_check(entry["spec"], columns)
+
+
+LIVE_ACCEPTED = live_vectors()["accepted"]
+LIVE_REFUSED = live_vectors()["refused"]
+
+
+def test_the_live_spec_limits_are_the_vectors_count() -> None:
+    assert len(LIVE_ACCEPTED) == 35 and len(LIVE_REFUSED) == 135
+
+
+@pytest.mark.parametrize("entry", LIVE_ACCEPTED, ids=[e["name"] for e in LIVE_ACCEPTED])
+def test_an_accepted_live_spec_vector_passes(entry: dict[str, Any]) -> None:
+    live_run(entry)
+
+
+@pytest.mark.parametrize("entry", LIVE_REFUSED, ids=[e["name"] for e in LIVE_REFUSED])
+def test_a_refused_live_spec_vector_is_refused_at_its_path_with_its_code(
+    entry: dict[str, Any],
+) -> None:
+    with pytest.raises(BindingRefusal) as info:
+        live_run(entry)
+    assert (info.value.path, info.value.code) == (entry["path"], entry["code"])
 
 
 # --- the real spec ---------------------------------------------------------------------------
@@ -290,21 +334,22 @@ def test_a_key_given_twice_is_refused_at_any_depth(text: str) -> None:
 
 
 def test_the_same_key_in_different_objects_is_no_repeat() -> None:
+    # `primary_drug` is a key of the labels and of the widget: two objects, one key each.
     text = (
-        '{"v": 1, "blocks": [{"section": "who", '
-        '"block": {"node": "a", "x": {"y": 1}, "z": {"y": 2}}}]}'
+        '{"v": 1, "blocks": [{"section": "criteria", "block": {"v": 1, "node": "criteria", '
+        '"labels": {"primary_drug": "Drug"}, "widget": {"primary_drug": "terms"}}}]}'
     )
     assert read_spec(MANIFEST, {"app/spec.json": text.encode()}) is not None
 
 
 def test_a_large_integer_of_a_spec_is_a_number() -> None:
-    text = (
-        '{"v": 1, "blocks": [{"section": "who", "block": '
-        '{"node": "text", "big": 123456789012345678901234567890, "n": 7, "f": 1.5}}]}'
-    )
+    # An `x_order` takes numbers: one past 64 bits is read as a float, as the reader reads it.
+    value = spec()
+    value["blocks"][X_ORDER]["block"]["x_order"] = ["BIG", 7, 1.5]
+    text = json.dumps(value).replace('"BIG"', "123456789012345678901234567890")
     blocks = read_spec(MANIFEST, {"app/spec.json": text.encode()})
     assert blocks is not None
-    assert all(isinstance(blocks[0]["block"][key], int | float) for key in ("big", "n", "f"))
+    assert all(isinstance(n, int | float) for n in blocks[X_ORDER]["block"]["x_order"])
 
 
 def changed(change: Any) -> dict[str, Any]:
@@ -327,23 +372,24 @@ def test_a_spec_with_no_block_is_accepted() -> None:
 
 
 def test_33_blocks_are_refused_and_32_pass() -> None:
-    block = {"section": "who", "block": {"node": "text"}}
+    block = {"section": "who", "block": {"v": 1, "node": "text", "text": "x"}}
     assert len(check_spec(MANIFEST, {"v": 1, "blocks": [block] * 32})) == 32
     refused({"v": 1, "blocks": [block] * 33}, "app.spec.blocks", "33 blocks")
 
 
 def test_a_block_of_exactly_64_kib_of_compact_json_passes_and_one_byte_more_is_refused() -> None:
-    def with_text(chars: int) -> dict[str, Any]:
-        return {
-            "v": 1,
-            "blocks": [{"section": "who", "block": {"node": "text", "text": "x" * chars}}],
-        }
+    def padded(target: int, unit: str) -> dict[str, Any]:
+        def change(s: dict[str, Any]) -> None:
+            edit = spec_corpus.padded_block(target, unit)
+            s["blocks"][edit[1][1]]["block"]["value_labels"] = spec_corpus._value(edit[2])
 
-    overhead = compact_size(with_text(0)["blocks"][0]["block"])
-    exact = with_text(65_536 - overhead)
-    assert compact_size(exact["blocks"][0]["block"]) == 65_536
-    check_spec(MANIFEST, exact)
-    refused(with_text(65_536 - overhead + 1), "app.spec.blocks[0]", "64 KiB")
+        return changed(change)
+
+    for unit in ("x", "é"):
+        exact = padded(65_536, unit)
+        assert compact_size(exact["blocks"][X_ORDER]["block"]) == 65_536
+        check_spec(MANIFEST, exact)
+        refused(padded(65_537, unit), f"app.spec.blocks[{X_ORDER}]", "64 KiB")
 
 
 FLOATS = json.loads((REPO / "tests" / "fixtures" / "float_spellings.json").read_text("utf-8"))
@@ -418,9 +464,9 @@ def test_the_blocks_and_their_sections() -> None:
     refused(changed(lambda s: s["blocks"].__setitem__(2, 3)), "app.spec.blocks[2]", "block entry")
 
 
-def test_a_block_s_other_keys_pass_unchecked() -> None:
+def test_a_block_s_other_keys_are_refused_by_the_blocks_own_rules() -> None:
     value = changed(lambda s: s["blocks"][NARROWING]["block"].update(anything={"at": ["all", 1]}))
-    check_spec(MANIFEST, value)
+    refused(value, f"app.spec.blocks[{NARROWING}].anything", "is not a field here")
 
 
 # The binding.
@@ -619,6 +665,10 @@ def test_a_select_taken_from_a_measures_answer_is_a_column_of_the_answer() -> No
                 "group": ["key"],
             }
             s["blocks"][NARROWING]["block"]["select"] = {"param": "picked", "column": column}
+            # the chart's own columns are the plain answer's: it draws the measure's
+            block = s["blocks"][NARROWING]["block"]
+            block["encode"] = {"x": "key", "y": [{"field": "total", "aggregate": "sum"}]}
+            del block["value_labels"]
 
         return changed(change)
 
@@ -711,6 +761,7 @@ def test_a_chain_of_parameters_that_ends_is_no_cycle() -> None:
             {
                 "section": "evidence",
                 "block": {
+                    "v": 1,
                     "node": "table",
                     "binding": {
                         "v": 1,
@@ -845,7 +896,7 @@ def scratch_repo(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return root
 
 
-def port_verdict(case: dict[str, Any], root: Path) -> tuple[bool, str | None]:
+def port_verdict(case: dict[str, Any], root: Path) -> tuple[bool, str | None, str | None]:
     """The port's verdict on a case: accepted, or the key it refuses at."""
     manifest_text, path, raw = spec_corpus.realize(case)
     manifest = tomllib.loads(manifest_text)
@@ -857,9 +908,9 @@ def port_verdict(case: dict[str, Any], root: Path) -> tuple[bool, str | None]:
         target.write_bytes(raw)
     try:
         formatcheck.check_manifest(manifest, root)
-        return True, None
+        return True, None, None
     except FormatError as why:
-        return False, why.key
+        return False, why.key, why.reason
     finally:
         (root / "facthory.toml").write_text(spec_corpus.BASE_TOML, encoding="utf-8")
         if target is not None:
@@ -871,13 +922,22 @@ def port_verdict(case: dict[str, Any], root: Path) -> tuple[bool, str | None]:
 
 def test_the_corpus_is_large_and_covers_the_kinds_and_the_caps() -> None:
     names = [case["name"] for case in CORPUS]
-    assert 350 <= len(CORPUS) <= 450
+    assert 450 <= len(CORPUS) <= 650
     assert len(names) == len(set(names))
     assert sum(case["ok"] for case in CORPUS) >= 90
-    assert sum(not case["ok"] for case in CORPUS) >= 250
+    assert sum(not case["ok"] for case in CORPUS) >= 350
+    assert len([n for n in names if n.startswith("live ")]) >= 120
     assert len([n for n in names if n.startswith("kind ")]) == 296
     assert CORPUS_FILE.stat().st_size < 1024 * 1024
-    for needle in ("spec path", "non-ASCII block", "1900-02-29", "binding of 4097", "contract 4"):
+    for needle in (
+        "spec path",
+        "non-ASCII block",
+        "1900-02-29",
+        "binding of 4097",
+        "contract 4",
+        "live placeholder of an unknown criterion",
+        "live x_order with a sort",
+    ):
         assert any(needle in name for name in names), needle
 
 
@@ -885,8 +945,12 @@ def test_the_corpus_is_large_and_covers_the_kinds_and_the_caps() -> None:
 def test_the_port_gives_the_readers_verdict_for_each_case(
     case: dict[str, Any], scratch_repo: Path
 ) -> None:
-    ok, key = port_verdict(case, scratch_repo)
+    ok, key, reason = port_verdict(case, scratch_repo)
     assert ok == case["ok"], (ok, key)
     if not case["ok"]:
         assert key == case["key"], (key, case.get("message"))
+        if key.startswith("app.spec."):
+            # the spec's own refusals are worded as the reader words them (a text that is no JSON
+            # is the parser's: `app.spec` alone)
+            assert reason == case["message"], (reason, case["message"])
     assert (REPO / "facthory.toml").read_text(encoding="utf-8") == spec_corpus.BASE_TOML

@@ -1,0 +1,5973 @@
+{
+ "version": 1,
+ "about": "Conformance vectors of a live block's whole spec, version 1 (planning docs/design/app-page-13b.md, release 13b-6). Read by crates/fh-analytics (tests/live_spec.rs) and by ts/harness (test/live-spec.spec.ts, which finds this file at vectors/live_spec.json in the harness copy). An entry has its spec as an object (`spec`) or as raw text (`text`, the form that tells the size). Accepted entries pass the shape and the resolution against their source; refused entries name the path and the code of the first fault. Faults in the binding keep the binding's own codes (vectors/binding.json), with the path under `binding`. The datachart vocabulary's deep rules are not here: they are TypeScript's alone.",
+ "sources": {
+  "sales": [
+   {
+    "name": "day",
+    "kind": "date"
+   },
+   {
+    "name": "at",
+    "kind": "timestamp"
+   },
+   {
+    "name": "region",
+    "kind": "text"
+   },
+   {
+    "name": "product",
+    "kind": "text"
+   },
+   {
+    "name": "hours",
+    "kind": "number"
+   },
+   {
+    "name": "units",
+    "kind": "number"
+   },
+   {
+    "name": "paid",
+    "kind": "boolean"
+   },
+   {
+    "name": "tags",
+    "kind": "other"
+   }
+  ],
+  "narrowing": [
+   {
+    "name": "step",
+    "kind": "number"
+   },
+   {
+    "name": "key",
+    "kind": "text"
+   },
+   {
+    "name": "patients",
+    "kind": "number"
+   }
+  ],
+  "makeup": [
+   {
+    "name": "dimension",
+    "kind": "text"
+   },
+   {
+    "name": "value",
+    "kind": "text"
+   },
+   {
+    "name": "patients",
+    "kind": "number"
+   },
+   {
+    "name": "series",
+    "kind": "text"
+   }
+  ],
+  "cohort": [
+   {
+    "name": "subject_id",
+    "kind": "text"
+   },
+   {
+    "name": "event_date",
+    "kind": "date"
+   },
+   {
+    "name": "primary_drug",
+    "kind": "text"
+   },
+   {
+    "name": "interacting_drugs",
+    "kind": "other"
+   }
+  ],
+  "connections": [
+   {
+    "name": "source_id",
+    "kind": "text"
+   },
+   {
+    "name": "source_label",
+    "kind": "text"
+   },
+   {
+    "name": "source_type",
+    "kind": "text"
+   },
+   {
+    "name": "target_id",
+    "kind": "text"
+   },
+   {
+    "name": "target_label",
+    "kind": "text"
+   },
+   {
+    "name": "target_type",
+    "kind": "text"
+   },
+   {
+    "name": "relationship",
+    "kind": "text"
+   },
+   {
+    "name": "source_connections",
+    "kind": "number"
+   },
+   {
+    "name": "target_connections",
+    "kind": "number"
+   },
+   {
+    "name": "nodes_total",
+    "kind": "number"
+   }
+  ],
+  "evidence": [
+   {
+    "name": "subject_id",
+    "kind": "text"
+   },
+   {
+    "name": "note_id",
+    "kind": "text"
+   },
+   {
+    "name": "event_date",
+    "kind": "date"
+   },
+   {
+    "name": "fact",
+    "kind": "text"
+   },
+   {
+    "name": "kind",
+    "kind": "text"
+   },
+   {
+    "name": "start",
+    "kind": "number"
+   },
+   {
+    "name": "end",
+    "kind": "number"
+   },
+   {
+    "name": "text",
+    "kind": "text"
+   }
+  ]
+ },
+ "accepted": [
+  {
+   "name": "a datachart with the grain and a group",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum",
+       "label": "Hours",
+       "format": {
+        "style": "number",
+        "decimals": 1
+       }
+      }
+     ],
+     "series": "region",
+     "bucket": "month"
+    },
+    "sort": {
+     "by": "x",
+     "order": "asc"
+    },
+    "height": 300,
+    "stack": true,
+    "description": "Hours per month and region."
+   }
+  },
+  {
+   "name": "a datachart with a top of the categories",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "top": {
+     "count": 5,
+     "rest": true
+    },
+    "sort": {
+     "by": "total",
+     "order": "desc"
+    }
+   }
+  },
+  {
+   "name": "a datachart the vocabulary's deep rules refuse is accepted here (deep rules: top folds categories, and x is a time column)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "top": {
+     "count": 5
+    }
+   }
+  },
+  {
+   "name": "a datachart with a select",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ],
+     "where": [
+      {
+       "column": "region",
+       "op": "=",
+       "value": {
+        "param": "region"
+       }
+      }
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "select": {
+     "param": "region",
+     "column": "region"
+    }
+   }
+  },
+  {
+   "name": "a datachart with the smallest keys",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "mark": "pie",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a datachart counting rows",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "aggregate": "count"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a table",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a table with labels",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "labels": {
+     "region": "Region",
+     "hours": {
+      "en": "Hours",
+      "de": "Stunden"
+     }
+    }
+   }
+  },
+  {
+   "name": "a table with a select",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ],
+     "where": [
+      {
+       "column": "region",
+       "op": "=",
+       "value": {
+        "param": "team"
+       }
+      }
+     ]
+    },
+    "select": {
+     "param": "team",
+     "column": "region"
+    }
+   }
+  },
+  {
+   "name": "a figure",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "title": "Total hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "unit": "h",
+    "label": {
+     "en": "Hours",
+     "de": "Stunden"
+    }
+   }
+  },
+  {
+   "name": "a figure with a title in one language",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "title": {
+     "de": "Gesamtstunden"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "unit": "h",
+    "label": {
+     "en": "Hours",
+     "de": "Stunden"
+    }
+   }
+  },
+  {
+   "name": "a figure without a title or a label",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    }
+   }
+  },
+  {
+   "name": "a title of 200 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a version written as a float",
+   "source": "sales",
+   "spec": {
+    "v": 1.0,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 1: criteria of a run, with labels and a terms widget",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "title": {
+     "en": "Criteria of this run",
+     "de": "Kriterien dieser Ausführung"
+    },
+    "labels": {
+     "primary_drug": {
+      "en": "Primary drug",
+      "de": "Hauptarzneimittel"
+     },
+     "interacting_terms": {
+      "en": "Interacting drugs",
+      "de": "Wechselwirkende Arzneimittel"
+     }
+    },
+    "widget": {
+     "interacting_terms": "terms"
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 2: a text, in both languages",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": {
+     "en": "From all patients with notes down to the cohort. Every step shows its count.",
+     "de": "Von allen Patienten mit Notizen bis zur Kohorte. Jeder Schritt zeigt seine Anzahl."
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 3: a datachart with a placeholder in its title, value labels for x and pair labels",
+   "source": "narrowing",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "mark": "bar",
+    "orientation": "horizontal",
+    "title": {
+     "en": "Patients left after each step, on {criteria.primary_drug}",
+     "de": "Verbleibende Patienten nach jedem Schritt, bei {criteria.primary_drug}"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "narrowing"
+     },
+     "columns": [
+      "step",
+      "key",
+      "patients"
+     ],
+     "sort": [
+      {
+       "by": "step"
+      }
+     ],
+     "limit": 20
+    },
+    "encode": {
+     "x": "key",
+     "y": [
+      {
+       "field": "patients",
+       "aggregate": "sum",
+       "label": {
+        "en": "Patients",
+        "de": "Patienten"
+       }
+      }
+     ]
+    },
+    "value_labels": {
+     "key": {
+      "all_patients": {
+       "en": "All patients with notes",
+       "de": "Alle Patienten mit Notizen"
+      },
+      "on_primary_drug": {
+       "en": "Patients on {criteria.primary_drug}",
+       "de": "Patienten mit {criteria.primary_drug}"
+      },
+      "with_interacting_drug": {
+       "en": "With an interacting drug",
+       "de": "Mit wechselwirkendem Arzneimittel"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 4: a text about a count",
+   "source": "makeup",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": {
+     "en": "A patient taking more than one interacting drug counts under each of them.",
+     "de": "Ein Patient mit mehr als einem wechselwirkenden Arzneimittel wird bei jedem davon gezählt."
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 5: a horizontal datachart with a where on a value",
+   "source": "makeup",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "mark": "bar",
+    "orientation": "horizontal",
+    "title": {
+     "en": "Patients by interacting drug",
+     "de": "Patienten nach wechselwirkendem Arzneimittel"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "makeup"
+     },
+     "columns": [
+      "value",
+      "patients"
+     ],
+     "where": [
+      {
+       "column": "dimension",
+       "op": "=",
+       "value": "interacting_drug"
+      }
+     ],
+     "sort": [
+      {
+       "by": "patients",
+       "desc": true
+      },
+      {
+       "by": "value"
+      }
+     ],
+     "limit": 50
+    },
+    "encode": {
+     "x": "value",
+     "y": [
+      {
+       "field": "patients",
+       "aggregate": "sum",
+       "label": {
+        "en": "Patients",
+        "de": "Patienten"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 6: a line datachart over months",
+   "source": "makeup",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "mark": "line",
+    "title": {
+     "en": "Patients by month of first event",
+     "de": "Patienten nach Monat des ersten Ereignisses"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "makeup"
+     },
+     "columns": [
+      "value",
+      "patients"
+     ],
+     "where": [
+      {
+       "column": "dimension",
+       "op": "=",
+       "value": "first_event_month"
+      }
+     ],
+     "sort": [
+      {
+       "by": "value"
+      }
+     ],
+     "limit": 240
+    },
+    "encode": {
+     "x": "value",
+     "y": [
+      {
+       "field": "patients",
+       "aggregate": "sum",
+       "label": {
+        "en": "Patients",
+        "de": "Patienten"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 7: a datachart with x_order, value labels for x and series and a stack of false",
+   "source": "makeup",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "mark": "bar",
+    "stack": false,
+    "title": {
+     "en": "Patients by age band and gender",
+     "de": "Patienten nach Altersgruppe und Geschlecht"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "makeup"
+     },
+     "columns": [
+      "value",
+      "series",
+      "patients"
+     ],
+     "where": [
+      {
+       "column": "dimension",
+       "op": "=",
+       "value": "age_band"
+      }
+     ],
+     "sort": [
+      {
+       "by": "value"
+      },
+      {
+       "by": "series"
+      }
+     ],
+     "limit": 60
+    },
+    "encode": {
+     "x": "value",
+     "series": "series",
+     "y": [
+      {
+       "field": "patients",
+       "aggregate": "sum",
+       "label": {
+        "en": "Patients",
+        "de": "Patienten"
+       }
+      }
+     ]
+    },
+    "x_order": [
+     "under_18",
+     "18_39",
+     "40_64",
+     "65_79",
+     "80_plus",
+     "unknown"
+    ],
+    "value_labels": {
+     "value": {
+      "under_18": {
+       "en": "under 18",
+       "de": "unter 18"
+      },
+      "18_39": {
+       "en": "18–39",
+       "de": "18–39"
+      },
+      "40_64": {
+       "en": "40–64",
+       "de": "40–64"
+      },
+      "65_79": {
+       "en": "65–79",
+       "de": "65–79"
+      },
+      "80_plus": {
+       "en": "80 and over",
+       "de": "80 und älter"
+      },
+      "unknown": {
+       "en": "unknown",
+       "de": "unbekannt"
+      }
+     },
+     "series": {
+      "F": {
+       "en": "Female",
+       "de": "Weiblich"
+      },
+      "M": {
+       "en": "Male",
+       "de": "Männlich"
+      },
+      "unknown": {
+       "en": "Gender unknown",
+       "de": "Geschlecht unbekannt"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 8: a table with pair labels and a select",
+   "source": "cohort",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Patients in the cohort, oldest first",
+     "de": "Patienten der Kohorte, älteste zuerst"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "cohort"
+     },
+     "columns": [
+      "subject_id",
+      "event_date",
+      "primary_drug",
+      "interacting_drugs"
+     ],
+     "sort": [
+      {
+       "by": "event_date"
+      },
+      {
+       "by": "subject_id"
+      },
+      {
+       "by": "primary_drug"
+      }
+     ],
+     "limit": 500
+    },
+    "labels": {
+     "subject_id": {
+      "en": "Patient ID",
+      "de": "Patienten-ID"
+     },
+     "event_date": {
+      "en": "Date",
+      "de": "Datum"
+     },
+     "primary_drug": {
+      "en": "Primary drug",
+      "de": "Hauptarzneimittel"
+     },
+     "interacting_drugs": {
+      "en": "Interacting drugs",
+      "de": "Wechselwirkende Arzneimittel"
+     }
+    },
+    "select": {
+     "param": "subject",
+     "column": "subject_id"
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 9: a text before the network",
+   "source": "connections",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": {
+     "en": "Patients and the drugs they take.",
+     "de": "Patienten und die Arzneimittel, die sie nehmen."
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 10: a network with every encode key",
+   "source": "connections",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "title": {
+     "en": "Patients and the drugs they take",
+     "de": "Patienten und die Arzneimittel, die sie nehmen"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "connections"
+     },
+     "columns": [
+      "source_id",
+      "source_label",
+      "source_type",
+      "target_id",
+      "target_label",
+      "target_type",
+      "relationship",
+      "source_connections",
+      "target_connections",
+      "nodes_total"
+     ]
+    },
+    "encode": {
+     "source": "source_id",
+     "source_label": "source_label",
+     "source_type": "source_type",
+     "target": "target_id",
+     "target_label": "target_label",
+     "target_type": "target_type",
+     "relationship": "relationship",
+     "total": "nodes_total"
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 11: a text pointing at a table",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": {
+     "en": "Select a patient in the table above to read the notes behind them.",
+     "de": "Wählen Sie oben in der Tabelle einen Patienten, um die Notizen dahinter zu lesen."
+    }
+   }
+  },
+  {
+   "name": "the cohort solution's block 12: a table with a parameter in its where",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Where the notes support the cohort",
+     "de": "Wo die Notizen die Kohorte belegen"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ],
+     "where": [
+      {
+       "column": "subject_id",
+       "op": "=",
+       "value": {
+        "param": "subject"
+       }
+      }
+     ],
+     "sort": [
+      {
+       "by": "event_date"
+      },
+      {
+       "by": "note_id"
+      },
+      {
+       "by": "start"
+      }
+     ],
+     "limit": 500
+    },
+    "labels": {
+     "note_id": {
+      "en": "Note",
+      "de": "Notiz"
+     },
+     "event_date": {
+      "en": "Date",
+      "de": "Datum"
+     },
+     "fact": {
+      "en": "Fact",
+      "de": "Aussage"
+     },
+     "kind": {
+      "en": "Kind",
+      "de": "Art"
+     },
+     "start": {
+      "en": "From character",
+      "de": "Von Zeichen"
+     },
+     "end": {
+      "en": "To character",
+      "de": "Bis Zeichen"
+     },
+     "text": {
+      "en": "Note text",
+      "de": "Text der Notiz"
+     }
+    }
+   }
+  },
+  {
+   "name": "a datachart of height 1200",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "height": 1200
+   }
+  },
+  {
+   "name": "a datachart with an x_order of numbers, booleans and texts",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "a",
+     1,
+     2.5,
+     true,
+     "1"
+    ]
+   }
+  },
+  {
+   "name": "a title with eight placeholders and plain braces",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "title": "{criteria.a} {criteria.b} {criteria.c} {criteria.d} {criteria.e} {criteria.f} {criteria.g} {criteria.h} {not a placeholder} }{ criteria",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "a network with the smallest keys",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product"
+    }
+   }
+  },
+  {
+   "name": "a network with a title, a description and a height",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product"
+    },
+    "title": {
+     "en": "Links",
+     "de": "Verbindungen"
+    },
+    "description": "Who sells what.",
+    "height": 1200
+   }
+  },
+  {
+   "name": "a text of 2000 characters in each language",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": {
+     "en": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "de": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+    }
+   }
+  },
+  {
+   "name": "a text in one language, as a plain string",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": "Plain text, {criteria.drug}."
+   }
+  },
+  {
+   "name": "a criteria node with no keys but its own",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria"
+   }
+  },
+  {
+   "name": "a datachart whose y label is a pair with a placeholder",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum",
+       "label": {
+        "en": "Hours on {criteria.drug}",
+        "de": "Stunden bei {criteria.drug}"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "refused": [
+  {
+   "name": "not an object",
+   "source": "sales",
+   "spec": [
+    1
+   ],
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "no node",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "node",
+   "code": "missing_field"
+  },
+  {
+   "name": "node not a text",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": 3,
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "node",
+   "code": "wrong_type"
+  },
+  {
+   "name": "an unknown node",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "chart",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "node",
+   "code": "unknown_node"
+  },
+  {
+   "name": "a node that stays unknown",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "marked_text",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "node",
+   "code": "unknown_node"
+  },
+  {
+   "name": "no version",
+   "source": "sales",
+   "spec": {
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "v",
+   "code": "missing_field"
+  },
+  {
+   "name": "version 2",
+   "source": "sales",
+   "spec": {
+    "v": 2,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "v",
+   "code": "unsupported_version"
+  },
+  {
+   "name": "version not a number",
+   "source": "sales",
+   "spec": {
+    "v": "1",
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "v",
+   "code": "wrong_type"
+  },
+  {
+   "name": "no binding",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    }
+   },
+   "path": "binding",
+   "code": "missing_field"
+  },
+  {
+   "name": "an unknown top-level key",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "extra": 1
+   },
+   "path": "extra",
+   "code": "unknown_field"
+  },
+  {
+   "name": "data on a datachart",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "data": {
+     "columns": [],
+     "rows": []
+    }
+   },
+   "path": "data",
+   "code": "unknown_field"
+  },
+  {
+   "name": "labels on a datachart",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "labels": {
+     "month": "M"
+    }
+   },
+   "path": "labels",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a mark on a table",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "mark": "bar"
+   },
+   "path": "mark",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a unit on a table",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "unit": "h"
+   },
+   "path": "unit",
+   "code": "unknown_field"
+  },
+  {
+   "name": "labels on a figure",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "title": "Total hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "unit": "h",
+    "label": {
+     "en": "Hours",
+     "de": "Stunden"
+    },
+    "labels": {}
+   },
+   "path": "labels",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a title that is a number",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": 3,
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "wrong_type"
+  },
+  {
+   "name": "an empty title",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "empty"
+  },
+  {
+   "name": "a blank title",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "   ",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "empty"
+  },
+  {
+   "name": "a title of 201 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "too_long"
+  },
+  {
+   "name": "a title with a NUL",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "a\u0000b",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "bad_text"
+  },
+  {
+   "name": "a title for a language that is not shipped",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "fr": "x"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title.fr",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a title with no language",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {},
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "empty"
+  },
+  {
+   "name": "a language's title that is not a text",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": 4
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title.en",
+   "code": "wrong_type"
+  },
+  {
+   "name": "select that is not an object",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "select": "region"
+   },
+   "path": "select",
+   "code": "wrong_type"
+  },
+  {
+   "name": "select with another key",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "select": {
+     "param": "a",
+     "column": "region",
+     "x": 1
+    }
+   },
+   "path": "select.x",
+   "code": "unknown_field"
+  },
+  {
+   "name": "select with no param",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "select": {
+     "column": "region"
+    }
+   },
+   "path": "select.param",
+   "code": "missing_field"
+  },
+  {
+   "name": "select with no column",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "select": {
+     "param": "a"
+    }
+   },
+   "path": "select.column",
+   "code": "missing_field"
+  },
+  {
+   "name": "select with a bad param name",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "select": {
+     "param": "Region",
+     "column": "region"
+    }
+   },
+   "path": "select.param",
+   "code": "bad_param_name"
+  },
+  {
+   "name": "select with a param starting with a digit",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "select": {
+     "param": "1a",
+     "column": "region"
+    }
+   },
+   "path": "select.param",
+   "code": "bad_param_name"
+  },
+  {
+   "name": "select with a column that is not an answer's",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "select": {
+     "param": "a",
+     "column": "nope"
+    }
+   },
+   "path": "select.column",
+   "code": "unknown_output"
+  },
+  {
+   "name": "a binding that is not an object",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": [
+     1
+    ]
+   },
+   "path": "binding",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a binding fault: an unknown field",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region"
+     ],
+     "x": 1
+    }
+   },
+   "path": "binding.x",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a binding fault: a condition's value",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region"
+     ],
+     "where": [
+      {
+       "column": "region",
+       "op": "in",
+       "value": []
+      }
+     ]
+    }
+   },
+   "path": "binding.where[0].value",
+   "code": "empty"
+  },
+  {
+   "name": "a binding fault: an unknown column",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "nope"
+     ]
+    }
+   },
+   "path": "binding.columns[0]",
+   "code": "unknown_column"
+  },
+  {
+   "name": "a binding fault: a value that does not fit",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region"
+     ],
+     "where": [
+      {
+       "column": "hours",
+       "op": "=",
+       "value": "x"
+      }
+     ]
+    }
+   },
+   "path": "binding.where[0].value",
+   "code": "value_not_for_kind"
+  },
+  {
+   "name": "a binding fault: a measure of the wrong kind",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "region",
+       "as": "t"
+      }
+     ]
+    }
+   },
+   "path": "binding.measures[0].column",
+   "code": "measure_not_for_kind"
+  },
+  {
+   "name": "a binding of the version 2",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 2,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region"
+     ]
+    }
+   },
+   "path": "binding.v",
+   "code": "unsupported_version"
+  },
+  {
+   "name": "a table's labels past 50",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "labels": {
+     "c0": "x",
+     "c1": "x",
+     "c2": "x",
+     "c3": "x",
+     "c4": "x",
+     "c5": "x",
+     "c6": "x",
+     "c7": "x",
+     "c8": "x",
+     "c9": "x",
+     "c10": "x",
+     "c11": "x",
+     "c12": "x",
+     "c13": "x",
+     "c14": "x",
+     "c15": "x",
+     "c16": "x",
+     "c17": "x",
+     "c18": "x",
+     "c19": "x",
+     "c20": "x",
+     "c21": "x",
+     "c22": "x",
+     "c23": "x",
+     "c24": "x",
+     "c25": "x",
+     "c26": "x",
+     "c27": "x",
+     "c28": "x",
+     "c29": "x",
+     "c30": "x",
+     "c31": "x",
+     "c32": "x",
+     "c33": "x",
+     "c34": "x",
+     "c35": "x",
+     "c36": "x",
+     "c37": "x",
+     "c38": "x",
+     "c39": "x",
+     "c40": "x",
+     "c41": "x",
+     "c42": "x",
+     "c43": "x",
+     "c44": "x",
+     "c45": "x",
+     "c46": "x",
+     "c47": "x",
+     "c48": "x",
+     "c49": "x",
+     "c50": "x"
+    }
+   },
+   "path": "labels",
+   "code": "too_many"
+  },
+  {
+   "name": "a table's label that is not a title",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "labels": {
+     "region": 3
+    }
+   },
+   "path": "labels.region",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a table's label for a column the answer lacks",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "labels": {
+     "nope": "x"
+    }
+   },
+   "path": "labels.nope",
+   "code": "unknown_output"
+  },
+  {
+   "name": "labels that are not an object",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": {
+     "en": "Sales",
+     "de": "Umsatz"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    },
+    "labels": [
+     "a"
+    ]
+   },
+   "path": "labels",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a figure's unit that is not a title",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "title": "Total hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "unit": 3,
+    "label": {
+     "en": "Hours",
+     "de": "Stunden"
+    }
+   },
+   "path": "unit",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a figure's label too long",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "title": "Total hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "unit": "h",
+    "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "path": "label",
+   "code": "too_long"
+  },
+  {
+   "name": "a datachart with no mark",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "mark",
+   "code": "missing_field"
+  },
+  {
+   "name": "a datachart with an unknown mark",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "radar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "mark",
+   "code": "unknown_value"
+  },
+  {
+   "name": "a datachart's mark that is not a text",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": 1,
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "mark",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a datachart with no encode",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar"
+   },
+   "path": "encode",
+   "code": "missing_field"
+  },
+  {
+   "name": "a datachart's encode that is not an object",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": [
+     1
+    ]
+   },
+   "path": "encode",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a datachart's encode with an unknown key",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "aggregate": "count"
+      }
+     ],
+     "z": 1
+    }
+   },
+   "path": "encode.z",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a datachart's encode with no x",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "y": [
+      {
+       "aggregate": "count"
+      }
+     ]
+    }
+   },
+   "path": "encode.x",
+   "code": "missing_field"
+  },
+  {
+   "name": "a datachart's encode with no y",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month"
+    }
+   },
+   "path": "encode.y",
+   "code": "missing_field"
+  },
+  {
+   "name": "a datachart's y that is not a list",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": {
+      "aggregate": "count"
+     }
+    }
+   },
+   "path": "encode.y",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a datachart's y that is empty",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": []
+    }
+   },
+   "path": "encode.y",
+   "code": "empty"
+  },
+  {
+   "name": "a datachart's y of nine measures",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "aggregate": "count",
+       "label": "m0"
+      },
+      {
+       "aggregate": "count",
+       "label": "m1"
+      },
+      {
+       "aggregate": "count",
+       "label": "m2"
+      },
+      {
+       "aggregate": "count",
+       "label": "m3"
+      },
+      {
+       "aggregate": "count",
+       "label": "m4"
+      },
+      {
+       "aggregate": "count",
+       "label": "m5"
+      },
+      {
+       "aggregate": "count",
+       "label": "m6"
+      },
+      {
+       "aggregate": "count",
+       "label": "m7"
+      },
+      {
+       "aggregate": "count",
+       "label": "m8"
+      }
+     ]
+    }
+   },
+   "path": "encode.y",
+   "code": "too_many"
+  },
+  {
+   "name": "a measure with no aggregate",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total"
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].aggregate",
+   "code": "missing_field"
+  },
+  {
+   "name": "a measure with an unknown aggregate",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "avg"
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].aggregate",
+   "code": "unknown_value"
+  },
+  {
+   "name": "a measure with an unknown key",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum",
+       "colour": "red"
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].colour",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a measure's field the answer lacks",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "nope",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].field",
+   "code": "unknown_output"
+  },
+  {
+   "name": "encode.x the answer lacks",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "day",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "encode.x",
+   "code": "unknown_output"
+  },
+  {
+   "name": "encode.series the answer lacks",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ],
+     "series": "product"
+    }
+   },
+   "path": "encode.series",
+   "code": "unknown_output"
+  },
+  {
+   "name": "encode.bucket unknown",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ],
+     "bucket": "hour"
+    }
+   },
+   "path": "encode.bucket",
+   "code": "unknown_value"
+  },
+  {
+   "name": "a format with an unknown style",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum",
+       "format": {
+        "style": "roman"
+       }
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].format.style",
+   "code": "unknown_value"
+  },
+  {
+   "name": "a format with decimals past 6",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum",
+       "format": {
+        "style": "number",
+        "decimals": 7
+       }
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].format.decimals",
+   "code": "out_of_range"
+  },
+  {
+   "name": "a label past 200 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum",
+       "label": "lllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll"
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].label",
+   "code": "too_long"
+  },
+  {
+   "name": "orientation unknown",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "orientation": "diagonal"
+   },
+   "path": "orientation",
+   "code": "unknown_value"
+  },
+  {
+   "name": "stack not a boolean",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "stack": "yes"
+   },
+   "path": "stack",
+   "code": "wrong_type"
+  },
+  {
+   "name": "height not a number",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "height": "tall"
+   },
+   "path": "height",
+   "code": "wrong_type"
+  },
+  {
+   "name": "height below 120",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "height": 100
+   },
+   "path": "height",
+   "code": "out_of_range"
+  },
+  {
+   "name": "height above 1200",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "height": 1201
+   },
+   "path": "height",
+   "code": "out_of_range"
+  },
+  {
+   "name": "a description past 500 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+   },
+   "path": "description",
+   "code": "too_long"
+  },
+  {
+   "name": "a sort with no order",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "sort": {
+     "by": "x"
+    }
+   },
+   "path": "sort.order",
+   "code": "missing_field"
+  },
+  {
+   "name": "a sort with an unknown order",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "sort": {
+     "by": "x",
+     "order": "up"
+    }
+   },
+   "path": "sort.order",
+   "code": "unknown_value"
+  },
+  {
+   "name": "a sort with an unknown key",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "sort": {
+     "by": "x",
+     "order": "asc",
+     "z": 1
+    }
+   },
+   "path": "sort.z",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a top of zero",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "top": {
+     "count": 0
+    }
+   },
+   "path": "top.count",
+   "code": "out_of_range"
+  },
+  {
+   "name": "a top of 51",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "top": {
+     "count": 51
+    }
+   },
+   "path": "top.count",
+   "code": "out_of_range"
+  },
+  {
+   "name": "a top that is not whole",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "top": {
+     "count": 1.5
+    }
+   },
+   "path": "top.count",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a top's rest that is not a boolean",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours by month",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ],
+     "group": [
+      "region"
+     ],
+     "grain": {
+      "column": "day",
+      "by": "month"
+     }
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "month",
+     "y": [
+      {
+       "field": "total",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "top": {
+     "count": 3,
+     "rest": 1
+    }
+   },
+   "path": "top.rest",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a text past 64 KiB",
+   "source": "sales",
+   "text": "{\"v\":1,\"node\":\"table\",\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+   "path": "",
+   "code": "too_large"
+  },
+  {
+   "name": "a text that is not JSON",
+   "source": "sales",
+   "text": "{not json",
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a text that is an empty string",
+   "source": "sales",
+   "text": "",
+   "path": "",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a placeholder with no name",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "figure",
+    "title": "On {criteria.}",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "measures": [
+      {
+       "fn": "sum",
+       "column": "hours",
+       "as": "total"
+      }
+     ]
+    }
+   },
+   "path": "title",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "a placeholder that is not closed",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "On {criteria.drug",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "title",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "a placeholder with a name that starts with a digit",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": {
+     "en": "On {criteria.9}",
+     "de": "Bei"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "title.en",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "a placeholder with a capital letter",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": {
+     "en": "On",
+     "de": "Bei {criteria.Drug}"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "title.de",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "a placeholder in a measure's label that is bad",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum",
+       "label": {
+        "en": "x {criteria.a b}"
+       }
+      }
+     ]
+    }
+   },
+   "path": "encode.y[0].label.en",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "a placeholder in a table's label that is bad",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "labels": {
+     "region": "{criteria.}"
+    }
+   },
+   "path": "labels.region",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "nine placeholders in one title",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "{criteria.a}{criteria.b}{criteria.c}{criteria.d}{criteria.e}{criteria.f}{criteria.g}{criteria.h}{criteria.i}",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "title",
+   "code": "too_many"
+  },
+  {
+   "name": "a placeholder in a text that is bad",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": {
+     "en": "fine",
+     "de": "{criteria.x"
+    }
+   },
+   "path": "text.de",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "x_order with a sort",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "a"
+    ],
+    "sort": {
+     "by": "x",
+     "order": "asc"
+    }
+   },
+   "path": "x_order",
+   "code": "x_order_with_sort"
+  },
+  {
+   "name": "x_order with a top",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "a"
+    ],
+    "top": {
+     "count": 3
+    }
+   },
+   "path": "x_order",
+   "code": "x_order_with_sort"
+  },
+  {
+   "name": "an empty x_order",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": []
+   },
+   "path": "x_order",
+   "code": "empty"
+  },
+  {
+   "name": "an x_order that is not a list",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": "a"
+   },
+   "path": "x_order",
+   "code": "wrong_type"
+  },
+  {
+   "name": "an x_order of 201 values",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     69,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99,
+     100,
+     101,
+     102,
+     103,
+     104,
+     105,
+     106,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     113,
+     114,
+     115,
+     116,
+     117,
+     118,
+     119,
+     120,
+     121,
+     122,
+     123,
+     124,
+     125,
+     126,
+     127,
+     128,
+     129,
+     130,
+     131,
+     132,
+     133,
+     134,
+     135,
+     136,
+     137,
+     138,
+     139,
+     140,
+     141,
+     142,
+     143,
+     144,
+     145,
+     146,
+     147,
+     148,
+     149,
+     150,
+     151,
+     152,
+     153,
+     154,
+     155,
+     156,
+     157,
+     158,
+     159,
+     160,
+     161,
+     162,
+     163,
+     164,
+     165,
+     166,
+     167,
+     168,
+     169,
+     170,
+     171,
+     172,
+     173,
+     174,
+     175,
+     176,
+     177,
+     178,
+     179,
+     180,
+     181,
+     182,
+     183,
+     184,
+     185,
+     186,
+     187,
+     188,
+     189,
+     190,
+     191,
+     192,
+     193,
+     194,
+     195,
+     196,
+     197,
+     198,
+     199,
+     200
+    ]
+   },
+   "path": "x_order",
+   "code": "too_many"
+  },
+  {
+   "name": "an x_order value that is a list",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "a",
+     [
+      "b"
+     ]
+    ]
+   },
+   "path": "x_order[1]",
+   "code": "wrong_type"
+  },
+  {
+   "name": "an x_order value past 200 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   },
+   "path": "x_order[0]",
+   "code": "too_long"
+  },
+  {
+   "name": "an x_order that repeats a value",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "a",
+     "b",
+     "a"
+    ]
+   },
+   "path": "x_order[2]",
+   "code": "duplicate"
+  },
+  {
+   "name": "value_labels for a column that is neither x nor series",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "value_labels": {
+     "product": {
+      "a": "A"
+     }
+    }
+   },
+   "path": "value_labels.product",
+   "code": "value_labels_column"
+  },
+  {
+   "name": "value_labels for four columns",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "series": "product",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "value_labels": {
+     "region": {},
+     "product": {},
+     "a": {},
+     "b": {}
+    }
+   },
+   "path": "value_labels",
+   "code": "too_many"
+  },
+  {
+   "name": "value_labels that is not an object",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "value_labels": [
+     1
+    ]
+   },
+   "path": "value_labels",
+   "code": "wrong_type"
+  },
+  {
+   "name": "value_labels of 201 values",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "value_labels": {
+     "region": {
+      "0": "L",
+      "1": "L",
+      "2": "L",
+      "3": "L",
+      "4": "L",
+      "5": "L",
+      "6": "L",
+      "7": "L",
+      "8": "L",
+      "9": "L",
+      "10": "L",
+      "11": "L",
+      "12": "L",
+      "13": "L",
+      "14": "L",
+      "15": "L",
+      "16": "L",
+      "17": "L",
+      "18": "L",
+      "19": "L",
+      "20": "L",
+      "21": "L",
+      "22": "L",
+      "23": "L",
+      "24": "L",
+      "25": "L",
+      "26": "L",
+      "27": "L",
+      "28": "L",
+      "29": "L",
+      "30": "L",
+      "31": "L",
+      "32": "L",
+      "33": "L",
+      "34": "L",
+      "35": "L",
+      "36": "L",
+      "37": "L",
+      "38": "L",
+      "39": "L",
+      "40": "L",
+      "41": "L",
+      "42": "L",
+      "43": "L",
+      "44": "L",
+      "45": "L",
+      "46": "L",
+      "47": "L",
+      "48": "L",
+      "49": "L",
+      "50": "L",
+      "51": "L",
+      "52": "L",
+      "53": "L",
+      "54": "L",
+      "55": "L",
+      "56": "L",
+      "57": "L",
+      "58": "L",
+      "59": "L",
+      "60": "L",
+      "61": "L",
+      "62": "L",
+      "63": "L",
+      "64": "L",
+      "65": "L",
+      "66": "L",
+      "67": "L",
+      "68": "L",
+      "69": "L",
+      "70": "L",
+      "71": "L",
+      "72": "L",
+      "73": "L",
+      "74": "L",
+      "75": "L",
+      "76": "L",
+      "77": "L",
+      "78": "L",
+      "79": "L",
+      "80": "L",
+      "81": "L",
+      "82": "L",
+      "83": "L",
+      "84": "L",
+      "85": "L",
+      "86": "L",
+      "87": "L",
+      "88": "L",
+      "89": "L",
+      "90": "L",
+      "91": "L",
+      "92": "L",
+      "93": "L",
+      "94": "L",
+      "95": "L",
+      "96": "L",
+      "97": "L",
+      "98": "L",
+      "99": "L",
+      "100": "L",
+      "101": "L",
+      "102": "L",
+      "103": "L",
+      "104": "L",
+      "105": "L",
+      "106": "L",
+      "107": "L",
+      "108": "L",
+      "109": "L",
+      "110": "L",
+      "111": "L",
+      "112": "L",
+      "113": "L",
+      "114": "L",
+      "115": "L",
+      "116": "L",
+      "117": "L",
+      "118": "L",
+      "119": "L",
+      "120": "L",
+      "121": "L",
+      "122": "L",
+      "123": "L",
+      "124": "L",
+      "125": "L",
+      "126": "L",
+      "127": "L",
+      "128": "L",
+      "129": "L",
+      "130": "L",
+      "131": "L",
+      "132": "L",
+      "133": "L",
+      "134": "L",
+      "135": "L",
+      "136": "L",
+      "137": "L",
+      "138": "L",
+      "139": "L",
+      "140": "L",
+      "141": "L",
+      "142": "L",
+      "143": "L",
+      "144": "L",
+      "145": "L",
+      "146": "L",
+      "147": "L",
+      "148": "L",
+      "149": "L",
+      "150": "L",
+      "151": "L",
+      "152": "L",
+      "153": "L",
+      "154": "L",
+      "155": "L",
+      "156": "L",
+      "157": "L",
+      "158": "L",
+      "159": "L",
+      "160": "L",
+      "161": "L",
+      "162": "L",
+      "163": "L",
+      "164": "L",
+      "165": "L",
+      "166": "L",
+      "167": "L",
+      "168": "L",
+      "169": "L",
+      "170": "L",
+      "171": "L",
+      "172": "L",
+      "173": "L",
+      "174": "L",
+      "175": "L",
+      "176": "L",
+      "177": "L",
+      "178": "L",
+      "179": "L",
+      "180": "L",
+      "181": "L",
+      "182": "L",
+      "183": "L",
+      "184": "L",
+      "185": "L",
+      "186": "L",
+      "187": "L",
+      "188": "L",
+      "189": "L",
+      "190": "L",
+      "191": "L",
+      "192": "L",
+      "193": "L",
+      "194": "L",
+      "195": "L",
+      "196": "L",
+      "197": "L",
+      "198": "L",
+      "199": "L",
+      "200": "L"
+     }
+    }
+   },
+   "path": "value_labels.region",
+   "code": "too_many"
+  },
+  {
+   "name": "a value_labels label that is bad",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "value_labels": {
+     "region": {
+      "north": {
+       "en": "x {criteria.A}"
+      }
+     }
+    }
+   },
+   "path": "value_labels.region.north.en",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "a value_labels value past 200 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "value_labels": {
+     "region": {
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": "X"
+     }
+    }
+   },
+   "path": "value_labels.region.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "code": "too_long"
+  },
+  {
+   "name": "a criteria widget other than terms",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "widget": {
+     "drug": "slider"
+    }
+   },
+   "path": "widget.drug",
+   "code": "unknown_value"
+  },
+  {
+   "name": "a criteria widget with a bad name",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "widget": {
+     "Drug": "terms"
+    }
+   },
+   "path": "widget.Drug",
+   "code": "bad_param_name"
+  },
+  {
+   "name": "a criteria widget of 17 names",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "widget": {
+     "p0": "terms",
+     "p1": "terms",
+     "p2": "terms",
+     "p3": "terms",
+     "p4": "terms",
+     "p5": "terms",
+     "p6": "terms",
+     "p7": "terms",
+     "p8": "terms",
+     "p9": "terms",
+     "p10": "terms",
+     "p11": "terms",
+     "p12": "terms",
+     "p13": "terms",
+     "p14": "terms",
+     "p15": "terms",
+     "p16": "terms"
+    }
+   },
+   "path": "widget",
+   "code": "too_many"
+  },
+  {
+   "name": "a criteria labels of 17 names",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "labels": {
+     "p0": "P",
+     "p1": "P",
+     "p2": "P",
+     "p3": "P",
+     "p4": "P",
+     "p5": "P",
+     "p6": "P",
+     "p7": "P",
+     "p8": "P",
+     "p9": "P",
+     "p10": "P",
+     "p11": "P",
+     "p12": "P",
+     "p13": "P",
+     "p14": "P",
+     "p15": "P",
+     "p16": "P"
+    }
+   },
+   "path": "labels",
+   "code": "too_many"
+  },
+  {
+   "name": "a criteria label with a bad name",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "labels": {
+     "1p": "P"
+    }
+   },
+   "path": "labels.1p",
+   "code": "bad_param_name"
+  },
+  {
+   "name": "a criteria label that is not a title",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "labels": {
+     "p": 3
+    }
+   },
+   "path": "labels.p",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a criteria with a select",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "select": {
+     "param": "p",
+     "column": "region"
+    }
+   },
+   "path": "select",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a criteria with a binding",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "criteria",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    }
+   },
+   "path": "binding",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a text with a binding",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": "x",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    }
+   },
+   "path": "binding",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a text with a title",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": "x",
+    "title": "T"
+   },
+   "path": "title",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a text with no text",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text"
+   },
+   "path": "text",
+   "code": "missing_field"
+  },
+  {
+   "name": "a text of 2001 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "path": "text",
+   "code": "too_long"
+  },
+  {
+   "name": "a text that is blank",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "text",
+    "text": "  "
+   },
+   "path": "text",
+   "code": "empty"
+  },
+  {
+   "name": "a datachart title of 201 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    }
+   },
+   "path": "title",
+   "code": "too_long"
+  },
+  {
+   "name": "a network with no binding",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "encode": {
+     "source": "region",
+     "target": "product"
+    }
+   },
+   "path": "binding",
+   "code": "missing_field"
+  },
+  {
+   "name": "a network with no encode",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    }
+   },
+   "path": "encode",
+   "code": "missing_field"
+  },
+  {
+   "name": "a network without encode.source",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "target": "product"
+    }
+   },
+   "path": "encode.source",
+   "code": "missing_field"
+  },
+  {
+   "name": "a network without encode.target",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region"
+    }
+   },
+   "path": "encode.target",
+   "code": "missing_field"
+  },
+  {
+   "name": "a network with an unknown encode key",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product",
+     "weight": "hours"
+    }
+   },
+   "path": "encode.weight",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a network with a select",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product"
+    },
+    "select": {
+     "param": "p",
+     "column": "region"
+    }
+   },
+   "path": "select",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a network with a mark",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product"
+    },
+    "mark": "bar"
+   },
+   "path": "mark",
+   "code": "unknown_field"
+  },
+  {
+   "name": "a network's encode column the answer lacks",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "nope"
+    }
+   },
+   "path": "encode.target",
+   "code": "unknown_output"
+  },
+  {
+   "name": "a network's relationship column the answer lacks",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product",
+     "relationship": "nope"
+    }
+   },
+   "path": "encode.relationship",
+   "code": "unknown_output"
+  },
+  {
+   "name": "a network's encode column that is not a text",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": 3
+    }
+   },
+   "path": "encode.target",
+   "code": "wrong_type"
+  },
+  {
+   "name": "a network's description past 500 characters",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product"
+    },
+    "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "path": "description",
+   "code": "too_long"
+  },
+  {
+   "name": "a network of height 1201",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product"
+    },
+    "height": 1201
+   },
+   "path": "height",
+   "code": "out_of_range"
+  },
+  {
+   "name": "a network of height 119",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "network",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "encode": {
+     "source": "region",
+     "target": "product"
+    },
+    "height": 119
+   },
+   "path": "height",
+   "code": "out_of_range"
+  },
+  {
+   "name": "a datachart of height 1201",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "height": 1201
+   },
+   "path": "height",
+   "code": "out_of_range"
+  },
+  {
+   "name": "a title of only U+FEFF (the byte order mark)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "\ufeff\ufeff\ufeff",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "empty"
+  },
+  {
+   "name": "a title of only U+0085 (next line)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "\u0085\u0085\u0085",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "empty"
+  },
+  {
+   "name": "a title of a no-break space, an ideographic space and U+FEFF",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "table",
+    "title": "\u00a0\u3000\ufeff",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "hours"
+     ]
+    }
+   },
+   "path": "title",
+   "code": "empty"
+  },
+  {
+   "name": "x_order that repeats a value with a sort (the sort is told first)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "a",
+     "a"
+    ],
+    "sort": {
+     "by": "x",
+     "order": "asc"
+    }
+   },
+   "path": "x_order",
+   "code": "x_order_with_sort"
+  },
+  {
+   "name": "x_order with a value that is a list and a top (the top is told first)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "datachart",
+    "title": "Hours",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours"
+     ]
+    },
+    "mark": "bar",
+    "encode": {
+     "x": "region",
+     "y": [
+      {
+       "field": "hours",
+       "aggregate": "sum"
+      }
+     ]
+    },
+    "x_order": [
+     "a",
+     [
+      1
+     ]
+    ],
+    "top": {
+     "count": 3
+    }
+   },
+   "path": "x_order",
+   "code": "x_order_with_sort"
+  }
+ ]
+}
