@@ -12,9 +12,9 @@ health_related = true
 
 [offer]
 question = "Which patients match my inclusion criteria, for example who takes warfarin together with an NSAID, and which note says so?"
-data = "It reads clinical notes, each with a patient, a date and the text, and the drugs and findings taken from them. The sample data is synthetic: no real patient is involved."
+data = "The app reads clinical notes, each with a patient, a date and the text, and the drugs and findings taken from them. The sample data is synthetic: no real patient is involved."
 question_de = "Welche Patienten erfüllen meine Einschlusskriterien, zum Beispiel wer Warfarin zusammen mit einem NSAR nimmt, und welche Notiz belegt es?"
-data_de = "Sie liest klinische Notizen, jede mit Patient, Datum und Text, und die daraus gewonnenen Arzneimittel und Befunde. Die Beispieldaten sind erfunden: Es ist kein echter Patient beteiligt."
+data_de = "Die App liest klinische Notizen, jede mit Patient, Datum und Text, und die daraus gewonnenen Arzneimittel und Befunde. Die Beispieldaten sind erfunden: Es ist kein echter Patient beteiligt."
 
 [guide]
 instructions = "skills/patient_cohort_engine.md"
