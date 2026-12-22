@@ -3,7 +3,7 @@
 id = "com.facthory.patient_cohort_engine"
 title = "Patient Cohort Engine"
 title_de = "Patientenkohorten-Engine"
-version = "0.5.0"
+version = "0.6.0"
 contract = "3"
 packs = ["healthcare"]
 schema = "patient_cohort_engine"
@@ -12,9 +12,9 @@ health_related = true
 
 [offer]
 question = "Which patients match my inclusion criteria, for example who takes warfarin together with an NSAID, and which note says so?"
-data = "Clinical notes with a patient, a date and the text, plus the drug-usage rows and clinical-entity rows extracted from them."
+data = "It reads clinical notes, each with a patient, a date and the text, and the drugs and findings taken from them. The sample data is synthetic: no real patient is involved."
 question_de = "Welche Patienten erfüllen meine Einschlusskriterien, zum Beispiel wer Warfarin zusammen mit einem NSAR nimmt, und welche Notiz belegt es?"
-data_de = "Klinische Notizen mit Patient, Datum und Text sowie die daraus extrahierten Zeilen zu Medikamenteneinnahme und klinischen Entitäten."
+data_de = "Sie liest klinische Notizen, jede mit Patient, Datum und Text, und die daraus gewonnenen Arzneimittel und Befunde. Die Beispieldaten sind erfunden: Es ist kein echter Patient beteiligt."
 
 [guide]
 instructions = "skills/patient_cohort_engine.md"
@@ -513,6 +513,7 @@ reads = ["evidence"]
 # What the platform runs on the samples when a member accepts the offer.
 [story]
 page = "pages/overview.md"
+page_de = "pages/overview.de.md"
 
 [[story.step]]
 query = "cohort_drug_interaction"

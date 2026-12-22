@@ -51,7 +51,7 @@ SPEC_PATH = REPO / "app" / "spec.json"
 VECTORS_SHA256 = "bb8de43a265652357d2a7e4e776f7221ae07e12fc0c770fab31bed5069689b36"
 # The platform's conformance vectors of a live block's whole spec, version 1, unmodified.
 LIVE_VECTORS = REPO / "tests" / "fixtures" / "live_spec.json"
-LIVE_VECTORS_SHA256 = "0590b1d3832fad9c029faf68361988ee4cf2d78055e081164d2fdf8a60c2a5a9"
+LIVE_VECTORS_SHA256 = "96ef6cc8a23691df6998fdee9b990c27cd2d37fefba52fc1c2f36e41af2955ef"
 
 with (REPO / "facthory.toml").open("rb") as handle:
     MANIFEST: dict[str, Any] = tomllib.load(handle)
@@ -93,7 +93,7 @@ NARROWING = block_index("datachart", "narrows")
 DRUGS = block_index("datachart", "who", 0)
 COHORT = block_index("table", "who")
 NETWORK = block_index("network", "connections")
-EVIDENCE = block_index("table", "evidence")
+EVIDENCE = block_index("passages", "evidence")
 TEXT = block_index("text", "who")
 
 
@@ -191,7 +191,7 @@ LIVE_REFUSED = live_vectors()["refused"]
 
 
 def test_the_live_spec_limits_are_the_vectors_count() -> None:
-    assert len(LIVE_ACCEPTED) == 35 and len(LIVE_REFUSED) == 135
+    assert len(LIVE_ACCEPTED) == 41 and len(LIVE_REFUSED) == 180
 
 
 @pytest.mark.parametrize("entry", LIVE_ACCEPTED, ids=[e["name"] for e in LIVE_ACCEPTED])
@@ -604,13 +604,30 @@ def test_a_param_no_block_selects_is_refused_at_its_use() -> None:
     )
 
 
-def test_two_blocks_may_not_set_the_same_param() -> None:
-    def twice(s: dict[str, Any]) -> None:
-        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "subject", "column": "note_id"}
+def second_table(s: dict[str, Any], **keys: Any) -> int:
+    """Appends a table over the evidence to the evidence section (a passages node takes no `select`,
+    so the tests of the page's parameters use a table for the second block) and gives its index."""
+    block = {
+        "v": 1,
+        "node": "table",
+        "binding": {
+            "v": 1,
+            "source": {"kind": "table", "id": "evidence"},
+            "columns": ["note_id"],
+        },
+    }
+    block["binding"].update(keys.pop("binding", {}))
+    block.update(keys)
+    s["blocks"].append({"section": "evidence", "block": block})
+    return len(s["blocks"]) - 1
 
+
+def test_two_blocks_may_not_set_the_same_param() -> None:
+    value = changed(lambda s: second_table(s, select={"param": "subject", "column": "note_id"}))
+    last = len(value["blocks"]) - 1
     refused(
-        changed(twice),
-        f"app.spec.blocks[{EVIDENCE}].select.param",
+        value,
+        f"app.spec.blocks[{last}].select.param",
         f"already set by blocks[{COHORT}]",
     )
 
@@ -730,12 +747,17 @@ def test_a_number_does_not_feed_a_text_slot_and_a_date_feeds_a_time_slot() -> No
 
 def test_a_block_that_uses_a_parameter_it_sets_itself_is_refused_at_the_use() -> None:
     def itself(s: dict[str, Any]) -> None:
-        s["blocks"][EVIDENCE]["block"]["binding"]["where"][0]["value"] = {"param": "me"}
-        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "me", "column": "note_id"}
+        second_table(
+            s,
+            select={"param": "me", "column": "note_id"},
+            binding={"where": [{"column": "note_id", "op": "=", "value": {"param": "me"}}]},
+        )
 
+    value = changed(itself)
+    last = len(value["blocks"]) - 1
     refused(
-        changed(itself),
-        f"app.spec.blocks[{EVIDENCE}].binding.where[0].value",
+        value,
+        f"app.spec.blocks[{last}].binding.where[0].value",
         "depends on itself: the block uses the page's parameter it sets itself",
     )
 
@@ -745,18 +767,24 @@ def test_two_blocks_that_set_each_others_parameters_are_refused_at_the_first_use
         s["blocks"][COHORT]["block"]["binding"]["where"] = [
             {"column": "subject_id", "op": "=", "value": {"param": "q"}}
         ]
-        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "q", "column": "note_id"}
+        second_table(
+            s,
+            select={"param": "q", "column": "note_id"},
+            binding={"where": [{"column": "subject_id", "op": "=", "value": {"param": "subject"}}]},
+        )
 
+    value = changed(around)
+    last = len(value["blocks"]) - 1
     refused(
-        changed(around),
+        value,
         f"app.spec.blocks[{COHORT}].binding.where[0].value",
-        f"depends on itself: blocks[{EVIDENCE}] sets it",
+        f"depends on itself: blocks[{last}] sets it",
     )
 
 
 def test_a_chain_of_parameters_that_ends_is_no_cycle() -> None:
     def chain(s: dict[str, Any]) -> None:
-        s["blocks"][EVIDENCE]["block"]["select"] = {"param": "q", "column": "note_id"}
+        second_table(s, select={"param": "q", "column": "note_id"})
         s["blocks"].append(
             {
                 "section": "evidence",

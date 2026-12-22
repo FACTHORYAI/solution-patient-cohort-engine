@@ -1554,11 +1554,13 @@ LIVE_NETWORK_ENCODE = (
     "relationship",
     "total",
 )
+LIVE_PASSAGES_KEYS = ("title", "binding", "encode", "value_labels")
+LIVE_PASSAGES_ENCODE = ("note", "text", "start", "end", "label", "kind", "date")
 LIVE_MARKS = ("bar", "line", "area", "pie", "scatter", "heatmap")
 LIVE_AGGREGATES = ("sum", "mean", "median", "min", "max", "count", "none")
 LIVE_BUCKETS = ("day", "week", "month", "quarter", "year")
 LIVE_STYLES = ("number", "percent", "currency")
-LIVE_NODES = ("datachart", "table", "figure", "network", "text", "criteria")
+LIVE_NODES = ("datachart", "table", "figure", "network", "passages", "text", "criteria")
 
 # Unicode `White_Space` (Rust's `char::is_whitespace`) and U+FEFF, which JavaScript's `trim` takes
 # for white space: one blank rule in the platform's checkers and its shell. Python's `isspace` also
@@ -1738,7 +1740,11 @@ def _live_x_order(value: Any, sorted_: bool) -> None:
         seen.add(key)
 
 
-def _live_value_labels(value: Any, named: list[tuple[str, str]]) -> None:
+def _live_value_labels(
+    value: Any,
+    named: list[tuple[str, str]],
+    paths: tuple[str, ...] = ("encode.x", "encode.series"),
+) -> None:
     labels = _object(value, "value_labels", "value_labels")
     if len(labels) > LIVE_MAX_VALUE_LABEL_COLUMNS:
         raise _refuse(
@@ -1746,14 +1752,14 @@ def _live_value_labels(value: Any, named: list[tuple[str, str]]) -> None:
             "too_many",
             f"value_labels name at most {LIVE_MAX_VALUE_LABEL_COLUMNS} columns",
         )
-    allowed = [column for path, column in named if path in ("encode.x", "encode.series")]
+    allowed = [column for path, column in named if path in paths]
     for column, values in labels.items():
         at = _join("value_labels", column)
         if column not in allowed:
             raise _refuse(
                 at,
                 "value_labels_column",
-                "a column of value_labels is the one encode.x or encode.series names",
+                f"a column of value_labels is the one {' or '.join(paths)} names",
             )
         values = _object(values, at, "a column's labels")
         if len(values) > LIVE_MAX_VALUES:
@@ -1863,6 +1869,36 @@ def _live_network(mapping: dict[str, Any]) -> list[tuple[str, str]]:
     return named
 
 
+def _live_passages_kinds(key: str) -> tuple[str, ...]:
+    """What kinds of column a passages node's `encode` key takes."""
+    if key in ("start", "end"):
+        return ("number",)
+    if key == "date":
+        return ("date", "timestamp", "text")
+    return ("text",)
+
+
+def _live_passages(
+    mapping: dict[str, Any],
+) -> tuple[list[tuple[str, str]], list[tuple[str, tuple[str, ...]]]]:
+    """A passages node's own keys: `encode` and `value_labels`. Gives the columns `encode` names
+    and the kinds they must have."""
+    named: list[tuple[str, str]] = []
+    kinds: list[tuple[str, tuple[str, ...]]] = []
+    encode = _object(_required(mapping, "encode", ""), "encode", "encode")
+    _only(encode, LIVE_PASSAGES_ENCODE, "encode")
+    for key in LIVE_PASSAGES_ENCODE[:5]:
+        _required(encode, key, "encode")
+    for key in LIVE_PASSAGES_ENCODE:
+        if key in encode:
+            place = _join("encode", key)
+            named.append((place, _live_text(encode[key], place, "a column name", LIVE_MAX_TEXT)))
+            kinds.append((place, _live_passages_kinds(key)))
+    if "value_labels" in mapping:
+        _live_value_labels(mapping["value_labels"], named, ("encode.kind",))
+    return named, kinds
+
+
 def _live_criteria(mapping: dict[str, Any]) -> None:
     for key in ("labels", "widget"):
         if key not in mapping:
@@ -1900,7 +1936,7 @@ def live_parse(value: Any) -> dict[str, Any]:
             "node",
             "unknown_node",
             f"{_shown(word)} is no node a live block draws; they are datachart, table, figure, "
-            "network, text and criteria",
+            "network, passages, text and criteria",
         )
     allowed = ["v", "node"]
     if word == "datachart":
@@ -1911,6 +1947,8 @@ def live_parse(value: Any) -> dict[str, Any]:
         allowed += ["title", "binding", "select", "unit", "label"]
     elif word == "network":
         allowed += ["title", *LIVE_NETWORK_KEYS]
+    elif word == "passages":
+        allowed += [*LIVE_PASSAGES_KEYS]
     elif word == "text":
         allowed += ["text"]
     else:
@@ -1921,7 +1959,7 @@ def live_parse(value: Any) -> dict[str, Any]:
         raise _refuse("v", "wrong_type", "v is a number")
     if float(version) != float(LIVE_VERSION):
         raise _refuse("v", "unsupported_version", f"this release reads version {LIVE_VERSION}")
-    out: dict[str, Any] = {"node": word, "binding": None, "named": []}
+    out: dict[str, Any] = {"node": word, "binding": None, "named": [], "kinds": []}
     if word == "text":
         _live_title(_required(mapping, "text", ""), "text", "a text", LIVE_MAX_TEXT_NODE)
         return out
@@ -1943,6 +1981,10 @@ def live_parse(value: Any) -> dict[str, Any]:
         named.extend(_live_datachart(mapping))
     elif word == "network":
         named.extend(_live_network(mapping))
+    elif word == "passages":
+        columns, expected = _live_passages(mapping)
+        named.extend(columns)
+        out["kinds"].extend(expected)
     elif word == "table":
         if "labels" in mapping:
             labels = _object(mapping["labels"], "labels", "labels")
@@ -1974,6 +2016,19 @@ def live_resolve(parsed: dict[str, Any], outputs: list[tuple[str, str]]) -> None
                 path,
                 "unknown_output",
                 f"{_shown(column)} is not a column of the block's answer; its columns are {listed}",
+            )
+    # The kinds a passages node's columns must have, once they are columns of the answer.
+    kinds = dict(outputs)
+    for path, allowed in parsed["kinds"]:
+        column = next(column for place, column in parsed["named"] if place == path)
+        kind = kinds[column]
+        if kind not in allowed:
+            key = path.rsplit(".", 1)[-1]
+            raise _refuse(
+                path,
+                "wrong_kind",
+                f"{_shown(column)} is a column of kind {kind}, and a passage's {key} is a "
+                f"column of kind {' or '.join(allowed)}",
             )
 
 

@@ -321,8 +321,8 @@
         "v": 1,
         "node": "table",
         "title": {
-          "en": "Patients in the cohort, oldest first",
-          "de": "Patienten der Kohorte, älteste zuerst"
+          "en": "Events that put patients in the cohort, oldest first",
+          "de": "Ereignisse, die Patienten in die Kohorte bringen, älteste zuerst"
         },
         "binding": {
           "v": 1,
@@ -430,8 +430,8 @@
         "v": 1,
         "node": "text",
         "text": {
-          "en": "Select a patient in the table above to read the notes behind them.",
-          "de": "Wählen Sie oben in der Tabelle einen Patienten, um die Notizen dahinter zu lesen."
+          "en": "Pick a patient in the table above to read the notes that put them in the cohort, with the evidence marked.",
+          "de": "Wählen Sie oben in der Tabelle einen Patienten, um die Notizen zu lesen, die ihn in die Kohorte bringen. Die Belege sind markiert."
         }
       }
     },
@@ -439,7 +439,7 @@
       "section": "evidence",
       "block": {
         "v": 1,
-        "node": "table",
+        "node": "passages",
         "title": {
           "en": "Where the notes support the cohort",
           "de": "Wo die Notizen die Kohorte belegen"
@@ -481,34 +481,33 @@
           ],
           "limit": 500
         },
-        "labels": {
-          "note_id": {
-            "en": "Note",
-            "de": "Notiz"
-          },
-          "event_date": {
-            "en": "Date",
-            "de": "Datum"
-          },
-          "fact": {
-            "en": "Fact",
-            "de": "Aussage"
-          },
+        "encode": {
+          "note": "note_id",
+          "text": "text",
+          "start": "start",
+          "end": "end",
+          "label": "fact",
+          "kind": "kind",
+          "date": "event_date"
+        },
+        "value_labels": {
           "kind": {
-            "en": "Kind",
-            "de": "Art"
-          },
-          "start": {
-            "en": "From character",
-            "de": "Von Zeichen"
-          },
-          "end": {
-            "en": "To character",
-            "de": "Bis Zeichen"
-          },
-          "text": {
-            "en": "Note text",
-            "de": "Text der Notiz"
+            "primary_drug": {
+              "en": "the drug asked for",
+              "de": "das gesuchte Arzneimittel"
+            },
+            "interacting_drug": {
+              "en": "an interacting drug",
+              "de": "ein wechselwirkendes Arzneimittel"
+            },
+            "primary_drug_strength": {
+              "en": "its strength",
+              "de": "dessen Stärke"
+            },
+            "interacting_drug_strength": {
+              "en": "its strength",
+              "de": "dessen Stärke"
+            }
           }
         }
       }
