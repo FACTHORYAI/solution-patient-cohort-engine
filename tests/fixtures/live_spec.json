@@ -1367,6 +1367,254 @@
      ]
     }
    }
+  },
+  {
+   "name": "passages as version 0.6.0 of the cohort solution has them in its block 12: a parameter in the where, kind words and a date",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "title": {
+     "en": "Where the notes support the cohort",
+     "de": "Wo die Notizen die Kohorte belegen"
+    },
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ],
+     "where": [
+      {
+       "column": "subject_id",
+       "op": "=",
+       "value": {
+        "param": "subject"
+       }
+      }
+     ],
+     "sort": [
+      {
+       "by": "event_date"
+      },
+      {
+       "by": "note_id"
+      },
+      {
+       "by": "start"
+      }
+     ],
+     "limit": 500
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "kind": {
+      "primary_drug": {
+       "en": "the drug asked for",
+       "de": "das gesuchte Arzneimittel"
+      },
+      "interacting_drug": {
+       "en": "an interacting drug",
+       "de": "ein wechselwirkendes Arzneimittel"
+      },
+      "primary_drug_strength": {
+       "en": "its strength",
+       "de": "dessen St\u00e4rke"
+      },
+      "interacting_drug_strength": {
+       "en": "its strength",
+       "de": "dessen St\u00e4rke"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "passages with the five required encode keys alone",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "fact",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact"
+    }
+   }
+  },
+  {
+   "name": "passages with a title that has a placeholder, and kind words with one",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "title": {
+     "en": "Notes on {criteria.drug}",
+     "de": "Notizen zu {criteria.drug}"
+    },
+    "value_labels": {
+     "kind": {
+      "primary_drug": {
+       "en": "{criteria.drug}, asked for",
+       "de": "{criteria.drug}, gesucht"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "passages whose date is a text column and whose other columns are texts and numbers (sales)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "at",
+      "hours",
+      "units",
+      "day"
+     ]
+    },
+    "encode": {
+     "note": "region",
+     "text": "product",
+     "start": "hours",
+     "end": "units",
+     "label": "product",
+     "kind": "region",
+     "date": "product"
+    }
+   }
+  },
+  {
+   "name": "passages whose date is a timestamp column (sales)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "at",
+      "hours",
+      "units"
+     ]
+    },
+    "encode": {
+     "note": "region",
+     "text": "product",
+     "start": "hours",
+     "end": "units",
+     "label": "product",
+     "date": "at"
+    }
+   }
+  },
+  {
+   "name": "passages with one column named for two roles: the same text column for the note, the text and the label, the same number column for the start and the end (sales)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "title": "Evidence",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours",
+      "units",
+      "paid",
+      "tags",
+      "day"
+     ]
+    },
+    "encode": {
+     "note": "region",
+     "text": "region",
+     "start": "hours",
+     "end": "hours",
+     "label": "region",
+     "kind": "region",
+     "date": "region"
+    }
+   }
   }
  ],
  "refused": [
@@ -5968,6 +6216,2184 @@
    },
    "path": "x_order",
    "code": "x_order_with_sort"
+  },
+  {
+   "name": "passages with no encode",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    }
+   },
+   "path": "encode",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with no binding",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "binding",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with an encode that is not an object",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": [
+     "note_id"
+    ]
+   },
+   "path": "encode",
+   "code": "wrong_type"
+  },
+  {
+   "name": "passages with no encode.note",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.note",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with no encode.text",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.text",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with no encode.start",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.start",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with no encode.end",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.end",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with no encode.label",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.label",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with an encode key it does not know",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date",
+     "color": "kind"
+    }
+   },
+   "path": "encode.color",
+   "code": "unknown_field"
+  },
+  {
+   "name": "passages with a key a table has (labels)",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "labels": {
+     "fact": "Fact"
+    }
+   },
+   "path": "labels",
+   "code": "unknown_field"
+  },
+  {
+   "name": "passages with a select (a note is not picked)",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "select": {
+     "param": "note",
+     "column": "note_id"
+    }
+   },
+   "path": "select",
+   "code": "unknown_field"
+  },
+  {
+   "name": "passages with a datachart's mark",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "mark": "bar"
+   },
+   "path": "mark",
+   "code": "unknown_field"
+  },
+  {
+   "name": "passages with an encode column that is not a text",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": 3,
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.start",
+   "code": "wrong_type"
+  },
+  {
+   "name": "passages with an empty encode column",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.label",
+   "code": "empty"
+  },
+  {
+   "name": "passages with a blank encode.kind",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "  ",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.kind",
+   "code": "empty"
+  },
+  {
+   "name": "passages with an encode column of 201 characters",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+   },
+   "path": "encode.date",
+   "code": "too_long"
+  },
+  {
+   "name": "passages with a start that is no column of the answer",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "from",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.start",
+   "code": "unknown_output"
+  },
+  {
+   "name": "passages with a text that is no column of the answer",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "body",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.text",
+   "code": "unknown_output"
+  },
+  {
+   "name": "passages with a kind that is no column of the answer",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.kind",
+   "code": "unknown_output"
+  },
+  {
+   "name": "passages with a column the binding leaves out",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "fact",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.date",
+   "code": "unknown_output"
+  },
+  {
+   "name": "passages: a column that is no column is told before the kind of another",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "fact",
+     "end": "nothing",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.end",
+   "code": "unknown_output"
+  },
+  {
+   "name": "passages with a start that is a text",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "fact",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.start",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with an end that is a date",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "event_date",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.end",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a note that is a number",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "start",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.note",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a text that is a number",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "end",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.text",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a label that is a date",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "event_date",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.label",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a kind that is a number",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "start",
+     "date": "event_date"
+    }
+   },
+   "path": "encode.kind",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a date that is a number",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "start"
+    }
+   },
+   "path": "encode.date",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a date that is a boolean (sales)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "at",
+      "hours",
+      "units",
+      "paid",
+      "day"
+     ]
+    },
+    "encode": {
+     "note": "region",
+     "text": "product",
+     "start": "hours",
+     "end": "units",
+     "label": "product",
+     "date": "paid"
+    }
+   },
+   "path": "encode.date",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a start that is a boolean (sales)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "wartung.husum.sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "at",
+      "hours",
+      "units",
+      "paid",
+      "day"
+     ]
+    },
+    "encode": {
+     "note": "region",
+     "text": "product",
+     "start": "paid",
+     "end": "units",
+     "label": "product"
+    }
+   },
+   "path": "encode.start",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with kind words for a column that is not encode.kind",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "fact": {
+      "a": "b"
+     }
+    }
+   },
+   "path": "value_labels.fact",
+   "code": "value_labels_column"
+  },
+  {
+   "name": "passages with kind words and no encode.kind",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact"
+    },
+    "value_labels": {
+     "kind": {
+      "a": "b"
+     }
+    }
+   },
+   "path": "value_labels.kind",
+   "code": "value_labels_column"
+  },
+  {
+   "name": "passages with kind words that are not an object",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": [
+     "a"
+    ]
+   },
+   "path": "value_labels",
+   "code": "wrong_type"
+  },
+  {
+   "name": "passages with the words of four columns",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "a": {},
+     "b": {},
+     "c": {},
+     "d": {}
+    }
+   },
+   "path": "value_labels",
+   "code": "too_many"
+  },
+  {
+   "name": "passages with a kind word that is no text",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "kind": {
+      "primary_drug": 3
+     }
+    }
+   },
+   "path": "value_labels.kind.primary_drug",
+   "code": "wrong_type"
+  },
+  {
+   "name": "passages with a kind word that is blank",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "kind": {
+      "primary_drug": " "
+     }
+    }
+   },
+   "path": "value_labels.kind.primary_drug",
+   "code": "empty"
+  },
+  {
+   "name": "passages with a kind word that holds a placeholder that is none",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "kind": {
+      "primary_drug": "{criteria.}"
+     }
+    }
+   },
+   "path": "value_labels.kind.primary_drug",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "passages with a kind word of a language it does not ship",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "kind": {
+      "primary_drug": {
+       "fr": "x"
+      }
+     }
+    }
+   },
+   "path": "value_labels.kind.primary_drug.fr",
+   "code": "unknown_field"
+  },
+  {
+   "name": "passages with a title with a placeholder that is none",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "title": "Notes on {criteria.Drug}"
+   },
+   "path": "title",
+   "code": "bad_placeholder"
+  },
+  {
+   "name": "passages with a title that is blank",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "title": " "
+   },
+   "path": "title",
+   "code": "empty"
+  },
+  {
+   "name": "passages with a title that is a number",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "title": 3
+   },
+   "path": "title",
+   "code": "wrong_type"
+  },
+  {
+   "name": "passages with a binding that is no binding",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "binding": {
+     "v": 1
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    }
+   },
+   "path": "binding.source",
+   "code": "missing_field"
+  },
+  {
+   "name": "passages with kind words for 201 values",
+   "source": "evidence",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "title": "Evidence",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "evidence"
+     },
+     "columns": [
+      "note_id",
+      "event_date",
+      "fact",
+      "kind",
+      "start",
+      "end",
+      "text"
+     ]
+    },
+    "encode": {
+     "note": "note_id",
+     "text": "text",
+     "start": "start",
+     "end": "end",
+     "label": "fact",
+     "kind": "kind",
+     "date": "event_date"
+    },
+    "value_labels": {
+     "kind": {
+      "0": {
+       "en": "Kind 0"
+      },
+      "1": {
+       "en": "Kind 1"
+      },
+      "2": {
+       "en": "Kind 2"
+      },
+      "3": {
+       "en": "Kind 3"
+      },
+      "4": {
+       "en": "Kind 4"
+      },
+      "5": {
+       "en": "Kind 5"
+      },
+      "6": {
+       "en": "Kind 6"
+      },
+      "7": {
+       "en": "Kind 7"
+      },
+      "8": {
+       "en": "Kind 8"
+      },
+      "9": {
+       "en": "Kind 9"
+      },
+      "10": {
+       "en": "Kind 10"
+      },
+      "11": {
+       "en": "Kind 11"
+      },
+      "12": {
+       "en": "Kind 12"
+      },
+      "13": {
+       "en": "Kind 13"
+      },
+      "14": {
+       "en": "Kind 14"
+      },
+      "15": {
+       "en": "Kind 15"
+      },
+      "16": {
+       "en": "Kind 16"
+      },
+      "17": {
+       "en": "Kind 17"
+      },
+      "18": {
+       "en": "Kind 18"
+      },
+      "19": {
+       "en": "Kind 19"
+      },
+      "20": {
+       "en": "Kind 20"
+      },
+      "21": {
+       "en": "Kind 21"
+      },
+      "22": {
+       "en": "Kind 22"
+      },
+      "23": {
+       "en": "Kind 23"
+      },
+      "24": {
+       "en": "Kind 24"
+      },
+      "25": {
+       "en": "Kind 25"
+      },
+      "26": {
+       "en": "Kind 26"
+      },
+      "27": {
+       "en": "Kind 27"
+      },
+      "28": {
+       "en": "Kind 28"
+      },
+      "29": {
+       "en": "Kind 29"
+      },
+      "30": {
+       "en": "Kind 30"
+      },
+      "31": {
+       "en": "Kind 31"
+      },
+      "32": {
+       "en": "Kind 32"
+      },
+      "33": {
+       "en": "Kind 33"
+      },
+      "34": {
+       "en": "Kind 34"
+      },
+      "35": {
+       "en": "Kind 35"
+      },
+      "36": {
+       "en": "Kind 36"
+      },
+      "37": {
+       "en": "Kind 37"
+      },
+      "38": {
+       "en": "Kind 38"
+      },
+      "39": {
+       "en": "Kind 39"
+      },
+      "40": {
+       "en": "Kind 40"
+      },
+      "41": {
+       "en": "Kind 41"
+      },
+      "42": {
+       "en": "Kind 42"
+      },
+      "43": {
+       "en": "Kind 43"
+      },
+      "44": {
+       "en": "Kind 44"
+      },
+      "45": {
+       "en": "Kind 45"
+      },
+      "46": {
+       "en": "Kind 46"
+      },
+      "47": {
+       "en": "Kind 47"
+      },
+      "48": {
+       "en": "Kind 48"
+      },
+      "49": {
+       "en": "Kind 49"
+      },
+      "50": {
+       "en": "Kind 50"
+      },
+      "51": {
+       "en": "Kind 51"
+      },
+      "52": {
+       "en": "Kind 52"
+      },
+      "53": {
+       "en": "Kind 53"
+      },
+      "54": {
+       "en": "Kind 54"
+      },
+      "55": {
+       "en": "Kind 55"
+      },
+      "56": {
+       "en": "Kind 56"
+      },
+      "57": {
+       "en": "Kind 57"
+      },
+      "58": {
+       "en": "Kind 58"
+      },
+      "59": {
+       "en": "Kind 59"
+      },
+      "60": {
+       "en": "Kind 60"
+      },
+      "61": {
+       "en": "Kind 61"
+      },
+      "62": {
+       "en": "Kind 62"
+      },
+      "63": {
+       "en": "Kind 63"
+      },
+      "64": {
+       "en": "Kind 64"
+      },
+      "65": {
+       "en": "Kind 65"
+      },
+      "66": {
+       "en": "Kind 66"
+      },
+      "67": {
+       "en": "Kind 67"
+      },
+      "68": {
+       "en": "Kind 68"
+      },
+      "69": {
+       "en": "Kind 69"
+      },
+      "70": {
+       "en": "Kind 70"
+      },
+      "71": {
+       "en": "Kind 71"
+      },
+      "72": {
+       "en": "Kind 72"
+      },
+      "73": {
+       "en": "Kind 73"
+      },
+      "74": {
+       "en": "Kind 74"
+      },
+      "75": {
+       "en": "Kind 75"
+      },
+      "76": {
+       "en": "Kind 76"
+      },
+      "77": {
+       "en": "Kind 77"
+      },
+      "78": {
+       "en": "Kind 78"
+      },
+      "79": {
+       "en": "Kind 79"
+      },
+      "80": {
+       "en": "Kind 80"
+      },
+      "81": {
+       "en": "Kind 81"
+      },
+      "82": {
+       "en": "Kind 82"
+      },
+      "83": {
+       "en": "Kind 83"
+      },
+      "84": {
+       "en": "Kind 84"
+      },
+      "85": {
+       "en": "Kind 85"
+      },
+      "86": {
+       "en": "Kind 86"
+      },
+      "87": {
+       "en": "Kind 87"
+      },
+      "88": {
+       "en": "Kind 88"
+      },
+      "89": {
+       "en": "Kind 89"
+      },
+      "90": {
+       "en": "Kind 90"
+      },
+      "91": {
+       "en": "Kind 91"
+      },
+      "92": {
+       "en": "Kind 92"
+      },
+      "93": {
+       "en": "Kind 93"
+      },
+      "94": {
+       "en": "Kind 94"
+      },
+      "95": {
+       "en": "Kind 95"
+      },
+      "96": {
+       "en": "Kind 96"
+      },
+      "97": {
+       "en": "Kind 97"
+      },
+      "98": {
+       "en": "Kind 98"
+      },
+      "99": {
+       "en": "Kind 99"
+      },
+      "100": {
+       "en": "Kind 100"
+      },
+      "101": {
+       "en": "Kind 101"
+      },
+      "102": {
+       "en": "Kind 102"
+      },
+      "103": {
+       "en": "Kind 103"
+      },
+      "104": {
+       "en": "Kind 104"
+      },
+      "105": {
+       "en": "Kind 105"
+      },
+      "106": {
+       "en": "Kind 106"
+      },
+      "107": {
+       "en": "Kind 107"
+      },
+      "108": {
+       "en": "Kind 108"
+      },
+      "109": {
+       "en": "Kind 109"
+      },
+      "110": {
+       "en": "Kind 110"
+      },
+      "111": {
+       "en": "Kind 111"
+      },
+      "112": {
+       "en": "Kind 112"
+      },
+      "113": {
+       "en": "Kind 113"
+      },
+      "114": {
+       "en": "Kind 114"
+      },
+      "115": {
+       "en": "Kind 115"
+      },
+      "116": {
+       "en": "Kind 116"
+      },
+      "117": {
+       "en": "Kind 117"
+      },
+      "118": {
+       "en": "Kind 118"
+      },
+      "119": {
+       "en": "Kind 119"
+      },
+      "120": {
+       "en": "Kind 120"
+      },
+      "121": {
+       "en": "Kind 121"
+      },
+      "122": {
+       "en": "Kind 122"
+      },
+      "123": {
+       "en": "Kind 123"
+      },
+      "124": {
+       "en": "Kind 124"
+      },
+      "125": {
+       "en": "Kind 125"
+      },
+      "126": {
+       "en": "Kind 126"
+      },
+      "127": {
+       "en": "Kind 127"
+      },
+      "128": {
+       "en": "Kind 128"
+      },
+      "129": {
+       "en": "Kind 129"
+      },
+      "130": {
+       "en": "Kind 130"
+      },
+      "131": {
+       "en": "Kind 131"
+      },
+      "132": {
+       "en": "Kind 132"
+      },
+      "133": {
+       "en": "Kind 133"
+      },
+      "134": {
+       "en": "Kind 134"
+      },
+      "135": {
+       "en": "Kind 135"
+      },
+      "136": {
+       "en": "Kind 136"
+      },
+      "137": {
+       "en": "Kind 137"
+      },
+      "138": {
+       "en": "Kind 138"
+      },
+      "139": {
+       "en": "Kind 139"
+      },
+      "140": {
+       "en": "Kind 140"
+      },
+      "141": {
+       "en": "Kind 141"
+      },
+      "142": {
+       "en": "Kind 142"
+      },
+      "143": {
+       "en": "Kind 143"
+      },
+      "144": {
+       "en": "Kind 144"
+      },
+      "145": {
+       "en": "Kind 145"
+      },
+      "146": {
+       "en": "Kind 146"
+      },
+      "147": {
+       "en": "Kind 147"
+      },
+      "148": {
+       "en": "Kind 148"
+      },
+      "149": {
+       "en": "Kind 149"
+      },
+      "150": {
+       "en": "Kind 150"
+      },
+      "151": {
+       "en": "Kind 151"
+      },
+      "152": {
+       "en": "Kind 152"
+      },
+      "153": {
+       "en": "Kind 153"
+      },
+      "154": {
+       "en": "Kind 154"
+      },
+      "155": {
+       "en": "Kind 155"
+      },
+      "156": {
+       "en": "Kind 156"
+      },
+      "157": {
+       "en": "Kind 157"
+      },
+      "158": {
+       "en": "Kind 158"
+      },
+      "159": {
+       "en": "Kind 159"
+      },
+      "160": {
+       "en": "Kind 160"
+      },
+      "161": {
+       "en": "Kind 161"
+      },
+      "162": {
+       "en": "Kind 162"
+      },
+      "163": {
+       "en": "Kind 163"
+      },
+      "164": {
+       "en": "Kind 164"
+      },
+      "165": {
+       "en": "Kind 165"
+      },
+      "166": {
+       "en": "Kind 166"
+      },
+      "167": {
+       "en": "Kind 167"
+      },
+      "168": {
+       "en": "Kind 168"
+      },
+      "169": {
+       "en": "Kind 169"
+      },
+      "170": {
+       "en": "Kind 170"
+      },
+      "171": {
+       "en": "Kind 171"
+      },
+      "172": {
+       "en": "Kind 172"
+      },
+      "173": {
+       "en": "Kind 173"
+      },
+      "174": {
+       "en": "Kind 174"
+      },
+      "175": {
+       "en": "Kind 175"
+      },
+      "176": {
+       "en": "Kind 176"
+      },
+      "177": {
+       "en": "Kind 177"
+      },
+      "178": {
+       "en": "Kind 178"
+      },
+      "179": {
+       "en": "Kind 179"
+      },
+      "180": {
+       "en": "Kind 180"
+      },
+      "181": {
+       "en": "Kind 181"
+      },
+      "182": {
+       "en": "Kind 182"
+      },
+      "183": {
+       "en": "Kind 183"
+      },
+      "184": {
+       "en": "Kind 184"
+      },
+      "185": {
+       "en": "Kind 185"
+      },
+      "186": {
+       "en": "Kind 186"
+      },
+      "187": {
+       "en": "Kind 187"
+      },
+      "188": {
+       "en": "Kind 188"
+      },
+      "189": {
+       "en": "Kind 189"
+      },
+      "190": {
+       "en": "Kind 190"
+      },
+      "191": {
+       "en": "Kind 191"
+      },
+      "192": {
+       "en": "Kind 192"
+      },
+      "193": {
+       "en": "Kind 193"
+      },
+      "194": {
+       "en": "Kind 194"
+      },
+      "195": {
+       "en": "Kind 195"
+      },
+      "196": {
+       "en": "Kind 196"
+      },
+      "197": {
+       "en": "Kind 197"
+      },
+      "198": {
+       "en": "Kind 198"
+      },
+      "199": {
+       "en": "Kind 199"
+      },
+      "200": {
+       "en": "Kind 200"
+      }
+     }
+    }
+   },
+   "path": "value_labels.kind",
+   "code": "too_many"
+  },
+  {
+   "name": "passages with a date that is a list (tags, sales)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "title": "Evidence",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours",
+      "units",
+      "paid",
+      "tags",
+      "day"
+     ]
+    },
+    "encode": {
+     "note": "region",
+     "text": "product",
+     "start": "hours",
+     "end": "units",
+     "label": "region",
+     "date": "tags"
+    }
+   },
+   "path": "encode.date",
+   "code": "wrong_kind"
+  },
+  {
+   "name": "passages with a kind that is a list (tags, sales)",
+   "source": "sales",
+   "spec": {
+    "v": 1,
+    "node": "passages",
+    "title": "Evidence",
+    "binding": {
+     "v": 1,
+     "source": {
+      "kind": "table",
+      "id": "sales"
+     },
+     "columns": [
+      "region",
+      "product",
+      "hours",
+      "units",
+      "paid",
+      "tags",
+      "day"
+     ]
+    },
+    "encode": {
+     "note": "region",
+     "text": "product",
+     "start": "hours",
+     "end": "units",
+     "label": "region",
+     "kind": "tags"
+    }
+   },
+   "path": "encode.kind",
+   "code": "wrong_kind"
   }
  ]
 }

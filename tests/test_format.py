@@ -202,7 +202,7 @@ def test_solution_table() -> None:
 
 
 def test_version_follows_the_conversion() -> None:
-    assert MANIFEST["solution"]["version"] == "0.5.0"
+    assert MANIFEST["solution"]["version"] == "0.6.0"
     assert MANIFEST["solution"]["packs"] == ["healthcare"]
     assert MANIFEST["solution"]["schema"] == "patient_cohort_engine"
 

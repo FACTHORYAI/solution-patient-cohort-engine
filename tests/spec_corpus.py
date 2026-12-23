@@ -95,7 +95,7 @@ def realize(case: dict[str, Any]) -> tuple[str, str | None, bytes]:
         obj = copy.deepcopy(BASE_SPEC_OBJ)
         for op in case["spec"]:
             if op[0] == "set":
-                _apply(obj, op[1], op[2])
+                _apply(obj, op[1], copy.deepcopy(op[2]))
             else:
                 _apply(obj, op[1], _DELETE)
         raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -110,6 +110,36 @@ def realize(case: dict[str, Any]) -> tuple[str, str | None, bytes]:
 
 
 # A block that reads a measures' answer names none of the plain table's columns in its labels.
+# Version 0.5.0 showed the evidence as a table; 0.6.0's block 11 is a passages node. The matrix of
+# kinds below is about the binding grammar over the evidence table's columns, which a passages node
+# cannot take (it has no `select` and names its columns in `encode`), so each of its cases starts
+# from that table block.
+_EVIDENCE_TABLE = {
+    "v": 1,
+    "node": "table",
+    "title": {
+        "en": "Where the notes support the cohort",
+        "de": "Wo die Notizen die Kohorte belegen",
+    },
+    "binding": {
+        "v": 1,
+        "source": {"kind": "table", "id": "evidence"},
+        "columns": ["note_id", "event_date", "fact", "kind", "start", "end", "text"],
+        "where": [{"column": "subject_id", "op": "=", "value": {"param": "subject"}}],
+        "sort": [{"by": "event_date"}, {"by": "note_id"}, {"by": "start"}],
+        "limit": 500,
+    },
+    "labels": {
+        "note_id": {"en": "Note", "de": "Notiz"},
+        "event_date": {"en": "Date", "de": "Datum"},
+        "fact": {"en": "Fact", "de": "Aussage"},
+        "kind": {"en": "Kind", "de": "Art"},
+        "start": {"en": "From character", "de": "Von Zeichen"},
+        "end": {"en": "To character", "de": "Bis Zeichen"},
+        "text": {"en": "Note text", "de": "Text der Notiz"},
+    },
+}
+_AS_TABLE = ["set", ["blocks", 11, "block"], _EVIDENCE_TABLE]
 _NO_LABELS = ["delete", ["blocks", 11, "block", "labels"]]
 
 
@@ -174,6 +204,7 @@ def kind_matrix() -> list[dict[str, Any]]:
                             [EVIDENCE_EVENT, EVIDENCE_EVENT.replace('"DATE"', f'"{used}"')],
                         ],
                         "spec": [
+                            _AS_TABLE,
                             _select(7, {"param": "subject", "column": "event_date"}),
                             _where(
                                 11,
@@ -189,6 +220,7 @@ def kind_matrix() -> list[dict[str, Any]]:
                     "name": f"kind measure {fn} of {kind}",
                     "manifest": [[EVIDENCE_EVENT, EVIDENCE_EVENT.replace('"DATE"', f'"{kind}"')]],
                     "spec": [
+                        _AS_TABLE,
                         _binding(
                             11,
                             {
@@ -208,6 +240,7 @@ def kind_matrix() -> list[dict[str, Any]]:
                 "name": f"kind grain of {kind}",
                 "manifest": [[EVIDENCE_EVENT, EVIDENCE_EVENT.replace('"DATE"', f'"{kind}"')]],
                 "spec": [
+                    _AS_TABLE,
                     _binding(
                         11,
                         {
@@ -237,15 +270,24 @@ def mutants() -> list[dict[str, Any]]:
         {"name": "block node empty", "spec": [["set", ["blocks", 3, "block", "node"], ""]]},
         {
             "name": "date 1900-02-29 in a condition",
-            "spec": [_where(11, [{"column": "event_date", "op": "=", "value": "1900-02-29"}])],
+            "spec": [
+                _AS_TABLE,
+                _where(11, [{"column": "event_date", "op": "=", "value": "1900-02-29"}]),
+            ],
         },
         {
             "name": "date 2000-02-29 in a condition",
-            "spec": [_where(11, [{"column": "event_date", "op": "=", "value": "2000-02-29"}])],
+            "spec": [
+                _AS_TABLE,
+                _where(11, [{"column": "event_date", "op": "=", "value": "2000-02-29"}]),
+            ],
         },
         {
             "name": "date 2001-02-29 in a condition",
-            "spec": [_where(11, [{"column": "event_date", "op": "=", "value": "2001-02-29"}])],
+            "spec": [
+                _AS_TABLE,
+                _where(11, [{"column": "event_date", "op": "=", "value": "2001-02-29"}]),
+            ],
         },
     ]
     # the block of exactly 64 KiB of bytes, with two-byte characters, and one byte more
@@ -504,13 +546,16 @@ def values() -> list[dict[str, Any]]:
         cases.append(
             {
                 "name": f"value {label} in a text column",
-                "spec": [_where(11, [{"column": "subject_id", "op": "=", "value": value}])],
+                "spec": [
+                    _AS_TABLE,
+                    _where(11, [{"column": "subject_id", "op": "=", "value": value}]),
+                ],
             }
         )
     cases.append(
         {
             "name": "value 1.5 in a date column",
-            "spec": [_where(11, [{"column": "event_date", "op": "=", "value": 1.5}])],
+            "spec": [_AS_TABLE, _where(11, [{"column": "event_date", "op": "=", "value": 1.5}])],
         }
     )
     return cases
@@ -525,6 +570,7 @@ def selects() -> list[dict[str, Any]]:
         {
             "name": "two blocks set one parameter",
             "spec": [
+                _AS_TABLE,
                 _select(7, {"param": "subject", "column": "subject_id"}),
                 _select(11, {"param": "subject", "column": "note_id"}),
             ],
@@ -536,6 +582,7 @@ def selects() -> list[dict[str, Any]]:
         {
             "name": "select of a number feeding a text slot",
             "spec": [
+                _AS_TABLE,
                 _select(7, {"param": "subject", "column": "event_date"}),
                 _where(11, [{"column": "subject_id", "op": "=", "value": {"param": "subject"}}]),
             ],
@@ -543,6 +590,7 @@ def selects() -> list[dict[str, Any]]:
         {
             "name": "select of a text feeding a date slot",
             "spec": [
+                _AS_TABLE,
                 _select(7, {"param": "subject", "column": "subject_id"}),
                 _where(11, [{"column": "event_date", "op": "=", "value": {"param": "subject"}}]),
             ],
@@ -566,7 +614,7 @@ def live_rules() -> list[dict[str, Any]]:
     """The rules a block's own spec carries (the live block's: its nodes, keys, texts, placeholders
     and the columns it names), each broken on this solution's own blocks: 0 the criteria node, 2
     the narrowing chart, 3 a text, 6 the chart with `x_order` and `value_labels`, 7 the cohort
-    table, 9 the network, 11 the evidence table."""
+    table, 9 the network, 11 the evidence (passages)."""
     figure = {
         "v": 1,
         "node": "figure",
@@ -611,7 +659,7 @@ def live_rules() -> list[dict[str, Any]]:
         ),
         (
             "placeholder of an unknown criterion in a table label",
-            [_set(11, ["labels", "text", "en"], "{criteria.nope}")],
+            [_set(7, ["labels", "subject_id", "en"], "{criteria.nope}")],
         ),
         (
             "placeholder in a text node",
@@ -740,11 +788,61 @@ def live_rules() -> list[dict[str, Any]]:
         ),
         ("value_labels not an object", [_set(6, ["value_labels"], [])]),
         # the table
-        ("table labels of a column the answer lacks", [_set(11, ["labels", "nope"], "x")]),
-        ("table labels of 50 columns", [_set(11, ["labels"], {f"c{i}": "x" for i in range(50)})]),
-        ("table with a datachart key", [_set(11, ["mark"], "bar")]),
-        ("table without a binding", [_gone(11, "binding")]),
-        ("table with a figure key", [_set(11, ["unit"], "x")]),
+        ("table labels of a column the answer lacks", [_set(7, ["labels", "nope"], "x")]),
+        ("table labels of 50 columns", [_set(7, ["labels"], {f"c{i}": "x" for i in range(50)})]),
+        ("table with a datachart key", [_set(7, ["mark"], "bar")]),
+        ("table without a binding", [_gone(7, "binding")]),
+        ("table with a figure key", [_set(7, ["unit"], "x")]),
+        ("table with a passages key", [_set(7, ["value_labels"], {"kind": {"a": "b"}})]),
+        # the passages node (the evidence block)
+        ("passages encode a column the answer lacks", [_set(11, ["encode", "text"], "nope")]),
+        ("passages encode without a start", [_gone(11, "encode", "start")]),
+        ("passages encode without an end", [_gone(11, "encode", "end")]),
+        ("passages encode without a label", [_gone(11, "encode", "label")]),
+        (
+            "passages encode without the optional keys",
+            [_gone(11, "encode", "kind"), _gone(11, "encode", "date"), _gone(11, "value_labels")],
+        ),
+        ("passages encode key it does not take", [_set(11, ["encode", "colour"], "kind")]),
+        ("passages start a text column", [_set(11, ["encode", "start"], "fact")]),
+        ("passages end a date column", [_set(11, ["encode", "end"], "event_date")]),
+        ("passages note a number column", [_set(11, ["encode", "note"], "start")]),
+        ("passages text a number column", [_set(11, ["encode", "text"], "end")]),
+        ("passages label a date column", [_set(11, ["encode", "label"], "event_date")]),
+        ("passages kind a number column", [_set(11, ["encode", "kind"], "start")]),
+        ("passages date a number column", [_set(11, ["encode", "date"], "start")]),
+        ("passages date a text column", [_set(11, ["encode", "date"], "fact")]),
+        ("passages with a select", [_set(11, ["select"], {"param": "a", "column": "note_id"})]),
+        ("passages with a label list", [_set(11, ["labels"], {"fact": "x"})]),
+        ("passages without encode", [_gone(11, "encode")]),
+        ("passages encode not an object", [_set(11, ["encode"], ["a"])]),
+        (
+            "passages value_labels of a column that is not encode.kind",
+            [_set(11, ["value_labels", "fact"], {"a": "b"})],
+        ),
+        ("passages value_labels for a missing encode.kind", [_gone(11, "encode", "kind")]),
+        (
+            "passages value_labels with a placeholder of an unknown criterion",
+            [_set(11, ["value_labels", "kind", "primary_drug", "en"], "{criteria.nope}")],
+        ),
+        (
+            "passages value_labels with a placeholder of a declared criterion",
+            [
+                _set(
+                    11,
+                    ["value_labels", "kind", "primary_drug", "en"],
+                    "{criteria.primary_drug}, asked for",
+                )
+            ],
+        ),
+        (
+            "passages title with a placeholder of an unknown criterion",
+            [_set(11, ["title", "en"], "{criteria.nope}")],
+        ),
+        ("passages title of 201 characters", [_set(11, ["title"], "t" * 201)]),
+        ("passages without a title", [_gone(11, "title")]),
+        ("passages without a binding", [_gone(11, "binding")]),
+        ("passages with a datachart key", [_set(11, ["mark"], "bar")]),
         # the network
         ("network encode a column the answer lacks", [_set(9, ["encode", "source"], "nope")]),
         ("network encode without a target", [_gone(9, "encode", "target")]),
