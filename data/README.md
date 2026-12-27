@@ -26,3 +26,11 @@ To regenerate (the same seed always gives the same files):
 ```
 uv run python data/generate_sample.py
 ```
+
+## A second hospital's layout
+
+[`../tools/second_hospital.py`](../tools/second_hospital.py) writes the same kind of data as
+another system might keep it (other table and column names, integer patient numbers, dates as
+German or slash-separated text), from the same generator with another seed, with the mapping of
+columns that reads it as the solution's layout and the rows each cohort query must answer,
+computed in Python without SQL. The platform's tests carry its output.

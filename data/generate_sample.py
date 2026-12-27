@@ -196,9 +196,9 @@ def _list_text(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def _make_patients(rng: random.Random) -> list[dict]:
+def _make_patients(rng: random.Random, n_patients: int) -> list[dict]:
     patients = []
-    for index in range(N_PATIENTS):
+    for index in range(n_patients):
         if index < len(SCENARIOS):
             conditions, forced, procedure = SCENARIOS[index]
             conditions = list(conditions)
@@ -349,13 +349,14 @@ def _write_note(rng: random.Random, patient: dict, visit: int, short_course: str
     return {"text": " ".join(sentences), "entities": entities, "posology": posology}
 
 
-def generate() -> dict[str, list[dict]]:
-    rng = random.Random(SEED)
+def generate(seed: int = SEED, n_patients: int = N_PATIENTS) -> dict[str, list[dict]]:
+    """The three tables. The defaults give the sample; another seed or size another data set."""
+    rng = random.Random(seed)
     notes: list[dict] = []
     posology: list[dict] = []
     entities: list[dict] = []
     answers: dict[str, dict[str, str]] = {"posology": {}, "clinical_entities": {}}
-    for patient in _make_patients(rng):
+    for patient in _make_patients(rng, n_patients):
         for visit, day in enumerate(_visit_dates(rng)):
             short_course = ""
             if visit > 0 and rng.random() < 0.12:
