@@ -3,7 +3,7 @@
 id = "com.facthory.patient_cohort_engine"
 title = "Patient Cohort Engine"
 title_de = "Patientenkohorten-Engine"
-version = "0.6.0"
+version = "0.7.0"
 contract = "3"
 packs = ["healthcare"]
 schema = "patient_cohort_engine"
