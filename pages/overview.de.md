@@ -18,7 +18,7 @@ Die App liest drei Tabellen. Laden Sie sie im Datenkatalog aus einer Datei oder 
 - **Arzneimittel:** eine Zeile je Angabe zu einem Arzneimittel, das eine Notiz nennt (das Mittel wie geschrieben und dazu Dosis, Häufigkeit, Art der Einnahme oder Grund), mit der Notiz, aus der sie stammt, dem Datum und einem Arzneimittelcode.
 - **Befunde:** eine Zeile je Symptom, Eingriff, Erkrankung oder Untersuchung, die eine Notiz nennt, mit der Notiz, aus der sie stammt, und dem Datum.
 
-Arzneimittel und Befunde liest ein Schritt zur Textauswertung, den Ihre Organisation betreibt, aus den Notizen, oder sie stammen aus codierten Daten, die ihre Notiz nennen. Diese App liest sie nicht selbst aus Ihren Notizen. Fehlt eine Spalte, hält die App vor der Ausführung an und nennt sie.
+Arzneimittel und Befunde liest ein Schritt zur Textauswertung, den Ihre Organisation betreibt, aus den Notizen, oder sie stammen aus codierten Daten, die ihre Notiz nennen. Diese App liest sie nicht selbst aus Ihren Notizen. Fehlt eine Spalte, hält die App vor der Ausführung an und nennt sie. Heißen Ihre Spalten anders, bitten Sie den Agenten, die App auf Ihren Tabellen auszuführen: Er schlägt vor, welche Spalte welche ist, und Sie bestätigen das, bevor etwas läuft.
 
 ## Grenzen
 

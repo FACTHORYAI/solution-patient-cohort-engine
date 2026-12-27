@@ -18,7 +18,7 @@ The app reads three tables. Load them in the data catalog from a file, or use a 
 - **Medicines:** one row per detail of a medicine a note mentions (the drug as written, and its dose, how often, how it is taken or why), with the note it comes from, the date and a drug code.
 - **Findings:** one row per symptom, procedure, condition or test a note mentions, with the note it comes from and the date.
 
-The medicines and findings are read out of the notes by a text-extraction step your organisation runs, or come from coded records that name their note. This app does not read them out of your notes itself. A missing column stops the app before it runs, and it says which one.
+The medicines and findings are read out of the notes by a text-extraction step your organisation runs, or come from coded records that name their note. This app does not read them out of your notes itself. A missing column stops the app before it runs, and it says which one. If your columns are named differently, ask the agent to run the app on your tables: it proposes which column is which, and you accept that before anything runs.
 
 ## Limits
 
