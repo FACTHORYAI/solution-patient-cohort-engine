@@ -202,7 +202,7 @@ def test_solution_table() -> None:
 
 
 def test_version_follows_the_conversion() -> None:
-    assert MANIFEST["solution"]["version"] == "0.6.0"
+    assert MANIFEST["solution"]["version"] == "0.7.0"
     assert MANIFEST["solution"]["packs"] == ["healthcare"]
     assert MANIFEST["solution"]["schema"] == "patient_cohort_engine"
 
@@ -225,7 +225,13 @@ def test_guide_table() -> None:
 
 def test_guide_speaks_the_platform_tools() -> None:
     text = (REPO / MANIFEST["guide"]["instructions"]).read_text(encoding="utf-8")
-    for tool in ("describe_solution", "run_solution_sample", "run_solution"):
+    for tool in (
+        "describe_solution",
+        "open_solution_app",
+        "run_solution_sample",
+        "run_solution",
+        "map_solution_tables",
+    ):
         assert tool in text
     assert "uv run" not in text and "python -m" not in text
 
