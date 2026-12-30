@@ -9,9 +9,9 @@
 
 Build and compare patient cohorts from records and clinical notes, with inclusion and exclusion criteria, as tables in Facthory.
 
-![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue) ![Runs on Facthory](https://img.shields.io/badge/runs%20on-Facthory-1f6feb) ![Status: install coming](https://img.shields.io/badge/status-install%20coming-lightgrey)
+![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue) ![Runs on Facthory](https://img.shields.io/badge/runs%20on-Facthory-1f6feb) ![Status: on request](https://img.shields.io/badge/status-on%20request-1f6feb)
 
-> **Install coming.** This is a Facthory solution: its data, verified queries, agent guide and starting page load into a Facthory workspace as a ready project. Installing from this page is not available yet; this repository is being prepared for it.
+> **Ready in Facthory, on request.** This is a Facthory solution: its data, verified queries, agent guide and starting page load into a Facthory workspace as a ready project. We switch it on for an organization on request: [book a demo](https://facthory.com/resource/request-a-demo/). It cannot be installed from this page.
 
 ## What it does
 
@@ -93,7 +93,7 @@ uv run pytest
 
 `uv run pytest` also runs `tests/test_format.py`, which checks `facthory.toml` against the format and runs every case in `cases/` over the sample tables. `uv run python tools/make_cases.py` regenerates the expected tables of the cases from independent Python logic.
 
-`uv run python -m patient_cohort_engine --help` lists every job; each job has its own `--help`. The extraction jobs additionally take `--model-answers <file>` with a recorded-answers JSON (see `tests/recorded_answers.json`), since they need a model behind `text.interface`. Verified on the synthetic sample data only, not yet in a Facthory workspace.
+`uv run python -m patient_cohort_engine --help` lists every job; each job has its own `--help`. The extraction jobs additionally take `--model-answers <file>` with a recorded-answers JSON (see `tests/recorded_answers.json`), since they need a model behind `text.interface`. The jobs are verified on the synthetic sample data only.
 
 ## Open points
 
@@ -103,7 +103,7 @@ uv run pytest
 - **Patient gender and date of birth** are in `graph_nodes.properties` as JSON text, as the contract asks; filter them with `json_extract_string`.
 - **A query that reads `graph_edges` several times** (the drug cohorts do) counts it as one dataset in the analytics engine, from reading the engine's request format; this has not been run against the engine.
 - **No graph algorithms** are included. Paths, similarity and communities would be added as jobs over the edge tables.
-- **Installing into Facthory is not available yet.** The code is verified on the sample data on a laptop only.
+- **There is no install from this repository.** Facthory switches the solution on for an organization on request. The code is verified on the sample data.
 - **The sample is invented and small.** It is generated from templates, so its notes are cleaner than real clinical text, and it shows the shape of the tables, not realistic volumes or accuracy. The extracted rows are exact by construction, not model output.
 - **The Dockerfile has not been built or verified.**
 - **DuckDB 2.x only.** The code uses the DuckDB 2.0 Arrow API (`to_arrow_table`).
