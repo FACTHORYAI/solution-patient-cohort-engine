@@ -9,9 +9,9 @@
 
 Build and compare patient cohorts from records and clinical notes, with inclusion and exclusion criteria, as tables in Facthory.
 
-![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue) ![Runs on Facthory](https://img.shields.io/badge/runs%20on-Facthory-1f6feb) ![Status: install coming](https://img.shields.io/badge/status-install%20coming-lightgrey)
+![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue) ![Runs on Facthory](https://img.shields.io/badge/runs%20on-Facthory-1f6feb) ![Status: on request](https://img.shields.io/badge/status-on%20request-1f6feb)
 
-> **Install coming.** This is a Facthory solution: its data, verified queries, agent guide and starting page load into a Facthory workspace as a ready project. Installing from this page is not available yet; this repository is being prepared for it.
+> **Ready in Facthory, on request.** This is a Facthory solution: its data, verified queries, agent guide and starting page load into a Facthory workspace as a ready project. We switch it on for an organization on request: [book a demo](https://facthory.com/resource/request-a-demo/). It cannot be installed from this page. In Facthory it works on medicines and findings already taken from your texts; it does not read raw notes.
 
 ## What it does
 
@@ -33,7 +33,7 @@ Step 1 needs a text model. Steps 2 and 3 are plain SQL on DuckDB and need none.
 
 - Jobs read tables and write tables. They draw no screens and own no storage; querying, charting, joining with your own data, permissions and audit belong to the platform.
 - The knowledge graph is two tables, not a graph database. See "Graph tables" below. Any graph view can be drawn from them.
-- The manifest `facthory.toml` declares the offer, the tables, the verified SQL queries (run as written, with parameters filled in), a sample story and the cases that prove them. From version 0.3.0 it is solution format 2: it also declares the table lineage, an analysis (`drug_interaction`: the tables an app needs to show a patient cohort) and the app that reads them. From version 0.5.0 it is solution format 3: the app is a spec. Version 0.6.0 (planning#564) makes the app read for a clinician: the evidence is the live block's `passages` node (each note once, its text with the passages marked and what each shows), the cohort table says it lists events, the kinds of evidence have plain words in both languages, and the starting page (`pages/overview.md`, with a German page) is written for the person who reads the app, not the developer, so the query and file names stay in this README. Version 0.7.0 (planning#503) says what to load for your own data: the three tables, their columns and where they usually come from, in the guide and on the starting page; no query, table or case changes. Formats 1 and 2 stay valid; see [docs/solution-format.md](docs/solution-format.md).
+- The manifest `facthory.toml` declares the offer, the tables, the verified SQL queries (run as written, with parameters filled in), a sample story and the cases that prove them. From version 0.3.0 it is solution format 2: it also declares the table lineage, an analysis (`drug_interaction`: the tables an app needs to show a patient cohort) and the app that reads them. From version 0.5.0 it is solution format 3: the app is a spec. Version 0.6.0 makes the app read for a clinician: the evidence is the live block's `passages` node (each note once, its text with the passages marked and what each shows), the cohort table says it lists events, the kinds of evidence have plain words in both languages, and the starting page (`pages/overview.md`, with a German page) is written for the person who reads the app, not the developer, so the query and file names stay in this README. Version 0.7.0 says what to load for your own data: the three tables, their columns and where they usually come from, in the guide and on the starting page; no query, table or case changes. Formats 1 and 2 stay valid; see [docs/solution-format.md](docs/solution-format.md).
 - The app is `app/spec.json`, named by `[app].spec`: twelve blocks in five sections (the criteria of the run; how the cohort narrows; who is in it; connections; evidence, one `passages` block that marks each supporting passage in its note) over the kept tables of the `drug_interaction` analysis, with every title and label in English and German. It holds no code: the platform writes each block into an app page and fills it from the tables a run keeps. Picking a patient in the cohort table sets a page parameter that the evidence block filters on. What a spec may hold and how it is checked is in [docs/solution-format.md](docs/solution-format.md) ("Format 3: the app as a spec"); `tests/formatcheck.py` is a Python port of the platform's checker, held to the platform's conformance vectors for the binding grammar and for a block's spec by `tests/test_spec.py`. Version 0.4.0 had a code app with browser tests; it is gone, and nothing in a cell serves one.
 - The agent guide in `skills/` describes how to work with the tables and the queries. The starting page in `pages/` (English and German) is for the person who reads the app: it says what the app answers, what data it reads and where its limits are, and names no table, query or file.
 - Sample data in this repository is synthetic. No real patient data.
@@ -93,7 +93,7 @@ uv run pytest
 
 `uv run pytest` also runs `tests/test_format.py`, which checks `facthory.toml` against the format and runs every case in `cases/` over the sample tables. `uv run python tools/make_cases.py` regenerates the expected tables of the cases from independent Python logic.
 
-`uv run python -m patient_cohort_engine --help` lists every job; each job has its own `--help`. The extraction jobs additionally take `--model-answers <file>` with a recorded-answers JSON (see `tests/recorded_answers.json`), since they need a model behind `text.interface`. Verified on the synthetic sample data only, not yet in a Facthory workspace.
+`uv run python -m patient_cohort_engine --help` lists every job; each job has its own `--help`. The extraction jobs additionally take `--model-answers <file>` with a recorded-answers JSON (see `tests/recorded_answers.json`), since they need a model behind `text.interface`. The jobs are verified on the synthetic sample data only.
 
 ## Open points
 
@@ -103,7 +103,7 @@ uv run pytest
 - **Patient gender and date of birth** are in `graph_nodes.properties` as JSON text, as the contract asks; filter them with `json_extract_string`.
 - **A query that reads `graph_edges` several times** (the drug cohorts do) counts it as one dataset in the analytics engine, from reading the engine's request format; this has not been run against the engine.
 - **No graph algorithms** are included. Paths, similarity and communities would be added as jobs over the edge tables.
-- **Installing into Facthory is not available yet.** The code is verified on the sample data on a laptop only.
+- **There is no install from this repository.** Facthory switches the solution on for an organization on request. The code is verified on the sample data.
 - **The sample is invented and small.** It is generated from templates, so its notes are cleaner than real clinical text, and it shows the shape of the tables, not realistic volumes or accuracy. The extracted rows are exact by construction, not model output.
 - **The Dockerfile has not been built or verified.**
 - **DuckDB 2.x only.** The code uses the DuckDB 2.0 Arrow API (`to_arrow_table`).
